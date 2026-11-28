@@ -20,7 +20,8 @@ public class FirebaseConfig {
 
     @PostConstruct
     public void initialize() {
-        if (!credentialsResource.exists()) {
+        // 값이 비어 있으면 Spring이 null을 넣는다. Firebase는 쓰지 않을 수 있으니 멈추지 말고 끈다
+        if (credentialsResource == null || !credentialsResource.exists()) {
             log.warn("Firebase 서비스 계정 키 파일을 찾을 수 없습니다. FCM 푸시 알림이 비활성화됩니다.");
             return;
         }
