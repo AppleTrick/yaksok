@@ -5,7 +5,9 @@ import com.ssafy.yaksok.analyze.dto.SimulationProductRequest;
 import com.ssafy.yaksok.analyze.service.OverdoseCheckService;
 import com.ssafy.yaksok.global.dto.ApiResponse;
 import com.ssafy.yaksok.global.util.ResponseUtil;
+import com.ssafy.yaksok.security.principal.UserPrincipal;
 import lombok.RequiredArgsConstructor;
+import org.springframework.security.core.annotation.AuthenticationPrincipal;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 
@@ -24,12 +26,12 @@ public class OverdoseController {
     /**
      * 사용자의 성분별 과복용 여부 확인
      *
-     * @param userId 사용자 ID
      * @return 성분별 과복용 boolean 목록
      */
     @GetMapping("/check")
-    public ResponseEntity<ApiResponse<OverdoseCheckResponse>> checkOverdose(@RequestParam Long userId) {
-        OverdoseCheckResponse response = overdoseCheckService.checkOverdose(userId);
+    public ResponseEntity<ApiResponse<OverdoseCheckResponse>> checkOverdose(@AuthenticationPrincipal UserPrincipal principal) {
+        // 주소의 userId가 아니라 로그인한 사람 기준 (예전에는 아무 번호나 넣어 남의 정보를 볼 수 있었다)
+        OverdoseCheckResponse response = overdoseCheckService.checkOverdose(principal.getUserId());
         return ResponseUtil.ok(response);
     }
 
@@ -37,15 +39,14 @@ public class OverdoseController {
      * 시뮬레이션 포함 과복용 체크
      * 기존 복용 제품 + 추가 예정 제품을 함께 계산
      *
-     * @param userId             사용자 ID
      * @param additionalProducts 추가할 제품 목록
      * @return 성분별 과복용 boolean 목록
      */
     @PostMapping("/simulate")
     public ResponseEntity<ApiResponse<OverdoseCheckResponse>> checkOverdoseWithaddProduct(
-            @RequestParam Long userId,
+            @AuthenticationPrincipal UserPrincipal principal,
             @RequestBody List<SimulationProductRequest> additionalProducts) {
-        OverdoseCheckResponse response = overdoseCheckService.checkOverdoseWithaddProduct(userId, additionalProducts);
+        OverdoseCheckResponse response = overdoseCheckService.checkOverdoseWithaddProduct(principal.getUserId(), additionalProducts);
         return ResponseUtil.ok(response);
     }
 }
