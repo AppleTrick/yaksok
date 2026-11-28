@@ -1,96 +1,104 @@
 # 약속 (Yak-Sok)
 
-> 영양제 병을 카메라로 비추면 인식·분석하고, 접속 상태에 맞춰 알림 방식을 바꿔주는 영양제 관리 서비스
+> 영양제 병을 찍으면 어떤 제품인지 찾아 성분을 보여 주고, 지금 먹는 것과 합쳐 하루 상한을 넘는지 알려 주고, 먹을 시간에 알려 주는 앱
 
-🔗 **직접 써보기**: [https://yaksok.changhee.dev](https://yaksok.changhee.dev)
+🔗 **써 보기**: https://yaksok.changhee.dev
 
-<!-- TODO: 카메라 인식 / 알림 / 분석 리포트 화면 스크린샷 2~3장 -->
+![약속 화면: 홈, 스캔 결과, 리포트, 알림, 내 영양제](./docs/assets/screens.png)
 
-## 어떤 문제를 풀었나요?
+## 무엇을 하나요
 
-### 1. "이거 무슨 영양제였지?"를 카메라로
+| 기능 | 내용 |
+|---|---|
+| 찍어서 찾기 | 사진에서 영양제 병·상자를 찾고(YOLO), 라벨 글자를 읽어(OCR), 식약처 제품 목록에서 이름을 찾는다. 확실하지 않으면 사람이 고른다 |
+| 안전 확인 | 지금 먹는 영양제와 합친 성분량을 하루 상한과 비교해 신호등으로 보여 준다 |
+| 제때 알림 | 앱을 보고 있으면 화면 안 알림(SSE), 닫혀 있으면 푸시(FCM). 안 먹으면 10분 간격으로 세 번까지 |
 
-영양제 병을 촬영하면 YOLOv11m가 병을 탐지하고, OCR이 라벨의 성분을 읽어 분석합니다. 이 과정에서 가장 어려웠던 것은 **"영양제가 아닌 것을 영양제로 착각하는 오탐지"** 였습니다. 텀블러, 컵처럼 비슷하게 생긴 물체가 문제였죠.
+## 지금 상태 (2026-11-29)
 
-데이터 파이프라인을 V1 → V3로 개선하며 이 문제를 다뤘습니다:
+SSAFY 프로젝트(2026-01~02)와 운영 대응(~06)을 거쳐 2026-11부터 다시 고치고 있다. 운영에 올라간 것과 코드에만 있는 것을 나눠 적는다.
 
-| 버전 | 데이터 | mAP@50 | Precision | 핵심 변화 |
-|---|---|---|---|---|
-| V1 (Baseline) | 520장 | - | - | 공개 데이터셋 기반 초기 학습 |
-| V2 (Augmented) | 1,250장 | - | - | 조명/각도 증강 → 컵·텀블러 오탐지 발생 |
-| V3 (Final) | 2,480장 | **0.814** | **0.921** | Hard Negative Mining + 라벨 검수 |
+| 부분 | 운영 | 코드 (배포 전) |
+|---|---|---|
+| AI 분석 | YOLO + **Google Vision + Gemini** (`/ai/v1/analyze2`) | 외부 API 없는 **YOLO(ONNX) + RapidOCR + 제품명 맞추기** (`/ai/v1/analyze3`). 측정까지 끝남 |
+| 화면 | Astryx 디자인 시스템 + 방향 A(따뜻한 루틴 + AI 신호) | 같음 |
+| 알림 | 시각·요일·방해금지 저장, 10분 간격 최대 3회 | 같음 |
+| 제품 DB | **제품 1개** (적재 코드가 주석 처리돼 있었다) | 다시 만드는 계획: [DB 재구축 계획](./docs/plan/DB_REBUILD_PLAN.md) |
 
-V2에서 생긴 False Positive를 잡기 위해, **영양제가 없는 배경 이미지(COCO 등)를 학습에 포함(Negative Sampling)** 하고 `review_labels.py` 검수 도구로 라벨을 정제했습니다. 상세는 [데이터 파이프라인 리포트](./DataPipeLine/PROJECT_REPORT.md) 참고.
+## 숫자로 본 개선
 
-### 2. "알림이 두 번 울린다" — 접속 상태에 맞춘 지능형 라우팅
+같은 PC(Ryzen 5 7640HS)에서 AI 서버만 잰 값이다. 운영 서버(ARM)에서는 아직 재지 않았다.
 
-앱을 보고 있는데 시스템 푸시까지 오면 알림이 중복됩니다. 약속은 사용자의 실시간 연결 상태에 따라 채널을 자동 전환합니다:
+| 항목 | 프로젝트 당시 (YOLO PyTorch + PaddleOCR) | 지금 (ONNX + RapidOCR) |
+|---|---|---|
+| 사진 한 장, 혼자 쓸 때 p50 | 10.5초 | **1.6초** |
+| 처리량 | 초당 0.12장 | 초당 약 1.4장 |
+| 동시 4명 p95 | 53.1초 | 3.9초 |
+| 메모리 | 2.6~2.8GB | 1.8GB 이하 |
+| 몰릴 때 | 메모리가 계속 늘어남 (32명에서 9.8GB) | 동시 12건 넘으면 503 + 다시 시도 시각 |
+
+정확도는 아직 자랑할 수준이 아니다. 이름이 보이는 실제 사진 18장 중 **정답 8, 판별 불가 6, 틀린 후보 4**다. 병 사진이 적어 병 인식률은 아직 모른다. 자세한 내용: [AI 분석 리포트](./docs/report/AI_ONNX_REPORT.md), [부하 시험 리포트](./docs/report/LOAD_TEST_REPORT.md)
+
+## 구조
 
 ```
-알림 발송 시점
-  ├─ SSE 연결됨(앱 접속 중)  → SSE로만 발송, FCM 푸시 생략 → 인앱 토스트
-  └─ SSE 연결 없음(백그라운드) → FCM 푸시로 확실히 전달
-프론트: 화면 활성(Visible)이면 토스트만, 숨김(Hidden)이면 시스템 알림
+사용자 (PWA)
+  │ HTTPS
+Cloudflare → Traefik (ARM 서버, Docker Compose)
+  ├─ yaksok-front    Next.js 16 · React 19 · Astryx
+  ├─ yaksok-back     Spring Boot 3.5 · Java 17 · MySQL ── FCM, Groq(성분 정제, 옛 경로)
+  └─ yaksok-fastapi  AI 서버 (사진 분석)
+배포: master에 머지하면 Jenkins가 바로 빌드·배포
 ```
 
-여기에 **묶음 발송(Bundling)** 을 더했습니다. 같은 시간에 먹어야 할 영양제 3개를 각각 울리는 대신 "비타민C 외 2건 섭취 시간입니다"로 통합합니다. 상세는 [알림 시스템 리포트](./notification_optimization_report.md) 참고.
-
-## OCR 파이프라인을 관리형 API로 전환한 기록
-
-초기 파이프라인은 `YOLO11 → PaddleOCR(자체 호스팅)` 구조였습니다. 곡면 병에 인쇄된 작은 글씨·장식 폰트 때문에 정확도가 낮았고, CPU에서 멀티모델 체인(문서 방향 → 곡면 보정 → 라인 방향 → 검출 → 인식)을 매 요청마다 돌아 느렸습니다.
-
-Google Vision API로 전환하는 과정에서 **PaddleOCR을 계속 썼다면 배포 시 서버가 통째로 죽었을** 버전 호환성 문제까지 추적해 문서화했습니다 (`paddleocr>=2.9.0` 하한 핀 드리프트 → PIR 포맷 불일치 → ARM 환경 추론 시 세그폴트). → [OCR 파이프라인 기술 리포트](./docs/report/OCR_PIPELINE_TECHNICAL_REPORT.md)
-
-## 핵심 기능
-
-- **AI 영양제 인식** — YOLOv11m 객체 탐지 + Google Vision OCR + Gemini 제품명 정제 (`/ai/v1/analyze2` 경로)
-- **지능형 알림** — SSE/FCM 자동 라우팅 + 가시성 필터링 + 묶음 발송, 방해금지 시간대 지원
-- **분석 리포트** — 일일 섭취량 vs 상한 섭취량 비교, 과다 섭취 경고, Recharts 시각화
-- **PWA** — 앱 수준 사용자 경험, 다크/라이트 모드
+자세한 흐름: [시스템 아키텍처](./docs/ARCHITECTURE.md)
 
 ## 기술 스택
 
 | 영역 | 기술 |
 |---|---|
-| Frontend | Next.js 16 (React 19, TS) · Tailwind CSS · Framer Motion · PWA · Recharts · Firebase FCM |
-| Backend | Spring Boot (Java) · JPA/Hibernate · SSE · FCM 토큰 관리 · MySQL |
-| AI Server | FastAPI (Python) · YOLOv11m (PyTorch/Ultralytics) · Google Vision API · Gemini |
-| Data Pipeline | Ultralytics YOLO · Albumentations · OpenCV · 커스텀 라벨링/검수 도구 |
-| Infra | Docker · Jenkins · Traefik · Groq(백엔드 성분 정제 LLM) |
-
-## 주요 기술적 의사결정
-
-**자체 OCR 대신 관리형 API** — 영양제 라벨 OCR은 범용 모델의 한계가 뚜렷하고, 자체 호스팅은 CPU 멀티모델 체인으로 느렸습니다. 연산 비용을 Google 인프라로 넘겨 정확도·속도를 동시에 확보했습니다. 파인튜닝(근본 해결)과 관리형 API의 트레이드오프를 저울질한 결과입니다.
-
-**SSE + FCM 하이브리드 알림** — 실시간성이 필요한 접속 중 사용자는 SSE로 즉시, 백그라운드 사용자는 FCM으로 확실하게. 하나의 채널만으로는 "즉시성"과 "도달성"을 동시에 만족할 수 없어 상태 기반으로 분기했습니다.
-
-**Negative Sampling으로 오탐지 제어** — 데이터를 늘리는 것(V2)만으로는 유사 물체 오탐지가 오히려 늘었습니다. "영양제가 없는 이미지"를 학습에 넣어 모델에게 "이건 영양제가 아니다"를 가르쳤습니다.
+| 프론트 | Next.js 16 (App Router) · React 19 · TypeScript · [Astryx](https://github.com/meta/astryx) · Framer Motion · PWA · Firebase FCM |
+| 백엔드 | Spring Boot 3.5 · Java 17 · JPA · MySQL · Spring Security(JWT, 카카오) · SSE · Resilience4j · ShedLock |
+| AI 서버 | FastAPI · YOLO11 · ONNX Runtime · RapidOCR(PP-OCRv5 한국어) / 옛 경로: Google Vision · Gemini · PaddleOCR |
+| 데이터 | Ultralytics · Albumentations · OpenCV · 직접 만든 라벨 검수 도구 |
+| 인프라 | Docker · Jenkins · Traefik · Cloudflare |
 
 ## 문서
 
 | 문서 | 내용 |
 |---|---|
-| [시스템 아키텍처](./docs/ARCHITECTURE.md) | 4-tier 구성도, AI 분석/알림 요청 흐름, 배포 |
-| [OCR 파이프라인 기술 리포트](./docs/report/OCR_PIPELINE_TECHNICAL_REPORT.md) | PaddleOCR → Vision API 전환 + 호환성 세그폴트 분석 |
-| [데이터 파이프라인 리포트](./DataPipeLine/PROJECT_REPORT.md) | YOLO 모델 V1→V3 개선 성과 |
-| [알림 시스템 리포트](./notification_optimization_report.md) | 지능형 라우팅·번들링 개선 |
-| [트러블슈팅 사례집](./docs/TROUBLESHOOTING.md) | 버그별 증상 → 추적 → 원인 → 수정 기록 |
-| [개발 여정](./docs/DEVELOPMENT_HISTORY.md) | 커밋 로그로 재구성한 의사결정의 흐름 |
-| [작업 히스토리](./docs/history/) | 날짜별 작업 기록 |
+| [시스템 아키텍처](./docs/ARCHITECTURE.md) | 구성, 분석·알림·인증 흐름, 배포 |
+| [개발 여정](./docs/DEVELOPMENT_HISTORY.md) | 프로젝트 기간부터 이후 개선까지, 왜 그렇게 했는지 |
+| [트러블슈팅](./docs/TROUBLESHOOTING.md) | 문제별 증상 → 원인 → 수정 |
+| **보고서** | |
+| [AI 분석: 외부 API 없이](./docs/report/AI_ONNX_REPORT.md) | ONNX + RapidOCR로 바꾼 이유, 방식, 정확도, 한계 (2026-11) |
+| [부하 시험과 임계점](./docs/report/LOAD_TEST_REPORT.md) | 동시 처리 한계, 입장 제한과 토큰 버킷 (2026-11) |
+| [알림 시스템](./docs/report/NOTIFICATION_REPORT.md) | SSE/FCM 라우팅, 묶음 발송, 알림이 안 오던 원인 12가지 |
+| [디자인 개선](./docs/report/DESIGN_REPORT.md) | 로딩 깜빡임, 휴대폰 크기 대응, Astryx, 방향 A (2026-11) |
+| [OCR: PaddleOCR → Google Vision](./docs/report/OCR_PIPELINE_TECHNICAL_REPORT.md) | 프로젝트 당시의 전환과 ARM 세그폴트 분석 (2026-06 기록) |
+| [데이터 파이프라인](./DataPipeLine/PROJECT_REPORT.md) | YOLO 모델 V1 → V3 (mAP@50 0.814) |
+| **계획** | |
+| [DB 재구축 계획](./docs/plan/DB_REBUILD_PLAN.md) | 성분 적재율 52% → 80% 이상, 제품 구분 키 |
+| **작업 규칙** | |
+| [CLAUDE.md](./CLAUDE.md), [디자인 문서](./frontend/DESIGN.md) | 화면 작업 규칙, 디자인 토큰, 검사 방법 |
+| [작업 기록](./docs/history/) | 날짜별 작업 내역 |
 
 ## 시작하기
 
 ```bash
-# Frontend
-cd frontend && npm install && npm run dev
+# 프론트 (http://localhost:3000)
+cd frontend && npm ci && npm run dev
 
-# Backend
+# 백엔드 (MySQL, JWT_SECRET 등 환경변수 필요: backend/yaksok/README.md)
 cd backend/yaksok && ./gradlew bootRun
 
-# AI Server
-cd fastapi && pip install -r requirements.txt && uvicorn app.main:app --reload
+# AI 서버 — 새 경로 (외부 API 없음, 모델 파일 필요: fastapi/README.md)
+cd fastapi && pip install -r requirements-onnx.txt && uvicorn app.main_onnx:app --port 8000
+
+# AI 서버 — 운영 중인 옛 경로 (Google Vision 키 필요)
+cd fastapi && pip install -r requirements.txt && uvicorn app.main:app --port 8000
 ```
 
 ## 팀
 
-팀장 박창희 · 팀원 하윤철, 박종현, 이유정, 허승, 김태희
+팀장 박창희 · 팀원 하윤철, 박종현, 이유정, 허승, 김태희 (SSAFY 2026-01~02). 2026-11 이후 개선은 박창희.

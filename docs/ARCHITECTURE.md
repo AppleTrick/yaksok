@@ -1,133 +1,112 @@
 # 시스템 아키텍처
 
-약속(Yak-Sok)의 4-tier 구성, AI 분석·알림 요청 흐름, 배포 파이프라인 정리. AI 관련 상세는 [OCR 파이프라인 리포트](./report/OCR_PIPELINE_TECHNICAL_REPORT.md)와 [데이터 파이프라인 리포트](../DataPipeLine/PROJECT_REPORT.md), 알림은 [알림 시스템 리포트](../notification_optimization_report.md) 참고.
+2026-11-29 기준. 운영에 올라간 것과 코드에만 있는 것(배포 전)을 나눠 적는다.
 
-## 전체 구성도
+## 전체 구성
 
 ```
 사용자 (PWA / 브라우저)
-        │ HTTPS
-        ▼
-┌─────────────────────────┐
-│ Traefik (리버스 프록시, TLS)  │
-└──────────┬──────────────┘
-     ┌─────┼───────────────┐
-     ▼     ▼               ▼
-yaksok-front  yaksok-back ──────────┐   yaksok-fastapi
-Next.js(PWA)  Spring Boot           │   FastAPI (AI 서버)
-              │        │            │        │
-     ┌────────┘        │            │        ▼
-     ▼                 ▼            ▼   ┌──────────────┐
-  MySQL           Firebase FCM    Groq │ YOLOv11m      │
- (사용자/영양제/    (푸시 알림)     (성분  │ Google Vision │
-  알림/로그)                       정제)  │ Gemini        │
-                                        └──────────────┘
-        ▲
-        │ SSE (실시간 알림, 앱 접속 중)
-  yaksok-front
+   │ HTTPS
+Cloudflare
+   │
+Traefik (리버스 프록시, TLS) ── ARM(linux/arm64) 서버, Docker Compose
+   ├─ yaksok-front    Next.js 16 · React 19 · Astryx (화면)
+   │       │  /api/v1/*  (쿠키의 JWT)
+   ├─ yaksok-back     Spring Boot 3.5 · Java 17
+   │       ├─ MySQL           사용자, 제품·성분, 내 영양제, 알림
+   │       ├─ Firebase FCM    푸시 (운영에 키 없음)
+   │       ├─ Groq            옛 분석 경로의 성분 정제 LLM
+   │       └─ SSE             앱을 연 동안의 알림
+   └─ yaksok-fastapi  AI 서버 (사진 분석)
+           운영: YOLO + Google Vision + Gemini   (/ai/v1/analyze2)
+           코드: YOLO(ONNX) + RapidOCR + 제품명 맞추기 (/ai/v1/analyze3, 배포 전)
+
+배포: master 푸시 → Jenkins → git pull → docker compose up -d --build (back, fastapi, front)
 ```
 
-- **알림은 두 채널**: 접속 중(SSE)이면 백엔드가 SSE로, 백그라운드면 Firebase FCM으로 발송
-- **AI 분석은 별도 FastAPI 서버**: 백엔드가 이미지를 FastAPI로 넘기고, FastAPI가 YOLO→Vision→Gemini 체인을 실행
-- **LLM 두 군데**: 백엔드는 성분 정제에 Groq, FastAPI는 제품명 정제에 Gemini (둘 다 외부 API)
+- AI 분석은 별도 서버다. 파이썬 생태계에서 모델을 돌리고, CPU를 많이 쓰는 분석이 로그인·알림 API를 느리게 하거나 같이 죽이지 않게 한다.
+- AI 서버는 DB를 모른다. 제품 이름 후보만 돌려주고, DB 조회·섭취량 계산·저장은 백엔드가 한다.
+- 운영 compose 파일과 환경변수는 서버에 있고 저장소에는 없다.
 
-## 저장소 구조 (모노레포)
+## 저장소 구조
 
 ```
 yaksok/
-├── backend/yaksok/       # Spring Boot (Java) — API, 알림, DB
+├── backend/yaksok/          Spring Boot
 │   └── src/main/java/com/ssafy/yaksok/
-│       ├── notification/ # 알림 도메인 (SSE/FCM 라우팅, 번들링)
-│       ├── ...           # 사용자, 영양제, 분석 등
-│       └── global/       # 공통 설정·예외·보안
-├── frontend/             # Next.js 16 (PWA)
-├── fastapi/              # AI 서버 (Python)
-│   └── app/
-│       ├── main.py       # FastAPI 엔트리
-│       ├── api/          # 엔드포인트 (/ai/v1/analyze, /analyze2)
-│       └── services/     # yolo / vision / ocr / llm / analysis 서비스
-├── DataPipeLine/         # YOLO 학습 데이터 구축·파이프라인 (오프라인)
-│   └── Main_Pipeline/    # 전처리·라벨링·학습 스크립트
-└── docs/
+│       ├── analyze/         사진 분석 요청, 결과 정리(ScanResultService), 과다 섭취 계산
+│       ├── notification/    알림 스케줄·라우팅·묶음, 방해금지
+│       ├── product/ intake/ ingredient/ disease/ user/ auth/
+│       └── global/          보안, 요청 제한(RateLimiter), LLM, 공통
+├── frontend/                Next.js (화면 작업 규칙: frontend/DESIGN.md)
+│   ├── src/app/             화면 (App Router)
+│   ├── src/features/        화면별 기능
+│   ├── src/themes/yaksok/   Astryx 테마 (앱이 읽는 복사본, 편집기가 씀)
+│   ├── themes/yaksok/       Astryx 테마 원본
+│   └── tools/visual/        화면 비교, 크기 검사
+├── fastapi/
+│   ├── app/main.py          옛 AI 서버 (analyze, analyze2)
+│   ├── app/main_onnx.py     새 AI 서버 (analyze3), onnx.Dockerfile
+│   └── app/scan/            ONNX 파이프라인, 제품명 맞추기
+├── DataPipeLine/            YOLO 학습 데이터·파이프라인 (오프라인)
+└── docs/                    문서
 ```
 
-## 핵심 요청 흐름
+## 흐름
 
-### 1. 영양제 분석 (권장 경로: /ai/v1/analyze2)
-
-```
-카메라 촬영 → 백엔드 → FastAPI POST /ai/v1/analyze2
-  ▼
-[1] YOLOv11m — 이미지에서 영양제 병 탐지 (bounding box)
-  ▼
-[2] Google Vision Object Localization + 개별 OCR — 라벨 텍스트 추출
-  ▼
-[3] Gemini — OCR 원문에서 제품명 정제 (예: "센트룸 멀티 구미")
-  ▼
-백엔드 — 제품명으로 성분 DB 조회 → 성분 정제(Groq LLM) → 저장
-  ▼
-분석 리포트 (일일 섭취량 vs 상한, 과다 경고, Recharts)
-
-※ 레거시 경로 /ai/v1/analyze (YOLO + 자체 PaddleOCR)는 OCR 실패 시 빈 값 반환하는
-   안전 상태로 유지. ARM 세그폴트 이슈로 PaddleOCR 버전 핀은 미적용
-   (→ OCR_PIPELINE_TECHNICAL_REPORT.md)
-```
-
-### 2. 지능형 알림 (스케줄러 → 라우팅)
+### 1. 사진 분석
 
 ```
-스케줄러 (매분) → processNotifications() [@Async]
-  ▼
-발송 대상 조회 (enabled=true, intaken=false, 시각 도래)
-  ▼
-사용자별 그룹화 (Bundling — 같은 시간 여러 영양제를 하나로)
-  ▼
-방해금지 시간대(quietTime) 체크 → 해당 시 스킵
-  ▼
-채널 라우팅:
-  ├─ SSE 연결됨   → SSE로만 발송 (FCM 생략)
-  └─ SSE 없음     → 활성 FCM 토큰 전체로 푸시
-  ▼
-rescheduleAfterSend() — 발송 후 snooze로 쿨다운 (매분 재발송 방지)
-
-프론트: 화면 Visible → 인앱 토스트만 / Hidden → 시스템 알림
-        + 동일 알림 ID 10초 중복 차단
+카메라 / 갤러리 → 사진 확인 → POST /api/v1/analyze (백엔드)
+  → 토큰 버킷 (사용자별: 5장까지 바로, 그 뒤 10초에 1장. 넘으면 429)
+  → AI 서버 호출 (서킷 브레이커: 10건 중 50% 실패면 10초 차단)
+       새 경로 analyze3: 입장 제한 (동시 4, 대기 8, 넘으면 503 + Retry-After)
+         YOLO(ONNX)로 병·상자 찾기 → RapidOCR로 글자 읽기 → 이름 39,805개와 비교
+       옛 경로 analyze2: YOLO → Google Vision(물체 + OCR) → Gemini로 제품명 정제
+  → 백엔드: 후보를 DB에서 찾고 내 섭취량과 합쳐 성분별 상태(안전/상한 넘음/상한 모름)
+       (옛 경로는 DB에 없는 제품의 성분을 Groq LLM이 만들어 저장한다. 새 경로는 하지 않는다)
+  → 화면: 분석 결과 (찾은 상자, 단계별 시간, 후보 고르기) → 리포트 → 등록 (알림 자동 생성)
 ```
+
+자세한 내용: [AI 분석 리포트](./report/AI_ONNX_REPORT.md), [부하 시험 리포트](./report/LOAD_TEST_REPORT.md)
+
+### 2. 알림
+
+```
+스케줄러 (매분, ShedLock) → 보낼 알림 (켜짐, 안 먹음, 시각·요일, 미룸 시각 지남)
+  → 사용자·시각별 묶기 → 방해금지 확인
+  → SSE 연결됨 → SSE만 / 없음 → FCM 푸시
+  → 실제로 보냈을 때만 기록, 10분 뒤 다시 (최대 3회). 날짜가 바뀌면 새로 시작
+화면: 보고 있으면 토스트, 숨겨져 있으면 시스템 알림. 같은 ID는 10초에 한 번
+```
+
+자세한 내용: [알림 리포트](./report/NOTIFICATION_REPORT.md)
 
 ### 3. 인증
 
 ```
-카카오 소셜 로그인 → JWT 발급 → JwtAuthenticationFilter로 요청 인증
-프론트 라우팅 가드로 보호 경로 접근 제어
+이메일 로그인 또는 카카오 → 백엔드가 JWT를 쿠키(HttpOnly, SameSite=Lax)로 심음
+→ JwtAuthenticationFilter가 요청마다 확인. 로그인 시도는 계정별 10번, 30초에 1번
 ```
+
+- 서명 키(`JWT_SECRET`)가 비어 있거나 공개된 값이면 백엔드가 시작하지 않는다.
+- 시험 로그인은 `TEST_LOGIN_ENABLED=true`일 때만 열린다.
 
 ## 데이터 파이프라인 (오프라인, DataPipeLine/)
 
-서비스 런타임과 분리된 YOLO 모델 학습 과정:
-
 ```
-공개 데이터셋 수집 → YOLO-World 자동 라벨링 → review_labels.py 수동 검수
-  → Albumentations 증강 → Negative Sampling(배경 이미지 추가) → YOLOv11m 학습
-  → 최종 모델(.pt)을 fastapi/model/로 배포
+공개 데이터 수집 → YOLO-World 자동 라벨링 → review_labels.py 사람 검수
+  → Albumentations 증강 → Negative Sampling(영양제 없는 배경) → YOLO11m 학습 (V3 mAP@50 0.814)
+  → Version3.pt → (새 경로) ONNX로 변환 (fastapi/tools/export_onnx.py)
 ```
 
-## 배포 파이프라인
+## 한계와 다음 단계
 
-```
-GitHub (master)
-  ▼
-Jenkins: git pull → docker compose build/up (yaksok-back / yaksok-front / yaksok-fastapi)
-  ▼
-Traefik 라우팅 (yaksok.changhee.dev)
-```
-
-운영 호스트는 **linux/arm64** (docker ps로 확인됨). 이 아키텍처가 PaddleOCR 추론 세그폴트의 근본 원인이라 레거시 OCR 경로를 비활성 상태로 둔 배경이 됨.
-
-## 현재 한계와 확장 경로
-
-| 한계 | 원인 | 확장 시 전환 경로 |
+| 한계 | 원인 | 다음 단계 |
 |---|---|---|
-| 레거시 PaddleOCR 경로 위험 | ARM 추론 세그폴트 | ONNX export + onnxruntime, 또는 경로 제거 |
-| AI 분석이 외부 API 의존 | Vision/Gemini 호출 비용·지연 | 영양제 라벨 crop 데이터로 OCR 파인튜닝 |
-| 알림 스케줄러 단일 인스턴스 | 매분 배치 | 수평 확장 시 분산 락 / 메시지 큐 |
-| SSE 연결 상태 단일 서버 관리 | 인메모리 연결 맵 | 다중 서버 시 Redis 등 공유 상태 |
+| 운영 AI가 외부 API에 의존 | 새 AI 서버를 아직 배포하지 않음 | `onnx.Dockerfile`, `FASTAPI_URL=/ai/v1/analyze3`, 모델 파일 배치 |
+| 운영 제품 DB 1개 | 적재 코드가 주석 처리돼 있었음 | [DB 재구축 계획](./plan/DB_REBUILD_PLAN.md) |
+| 푸시가 운영에서 안 감 | Firebase 키 없음 | VAPID 키, 서비스 계정 키 |
+| 요청 제한, SSE 연결이 서버 메모리에 있음 | 서버 한 대 기준 | 여러 대로 늘릴 때 Redis |
+| `ddl-auto: update`와 `schema.sql` 병행 | | Flyway |
+| 백엔드 테스트 48개 중 13개 실패 | 프로젝트 기간부터 | 고치고 배포 전에 돌리기 (지금 배포는 `-x test`) |

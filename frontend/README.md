@@ -1,75 +1,59 @@
-# 약속 (Yak-Sok) — Frontend
+# 약속 프론트엔드
 
-영양제 병 촬영·인식부터 지능형 복약 알림까지 제공하는 PWA 프론트엔드입니다.
+Next.js PWA. 화면은 [Astryx](https://github.com/meta/astryx) 디자인 시스템 위에 약속 테마(방향 A: 따뜻한 루틴 + AI 신호)로 짰다.
 
-- **전체 서비스 문서**: 상위 [../README.md](../README.md) · [아키텍처](../docs/ARCHITECTURE.md)
+**화면을 만들거나 고치기 전에 [DESIGN.md](./DESIGN.md)와 [AGENTS.md](./AGENTS.md)(Astryx 안내)를 읽는다.** 디자인을 바꾼 과정은 [디자인 리포트](../docs/report/DESIGN_REPORT.md)에 있다.
 
-## 핵심 기능
+## 화면
 
-### 1. 🔔 지능형 알림 — 접속 상태에 맞춘 채널 전환
-앱을 보고 있는데 시스템 푸시까지 오면 알림이 중복됩니다. 프론트는 백엔드의 채널 라우팅(SSE/FCM)에 더해, **화면 활성 여부로 표시 방식을 한 번 더 거릅니다.**
+| 경로 | 화면 |
+|---|---|
+| `/` | 홈: 지금 먹을 차례, 오늘 일정 |
+| `/camera` → `/report` | 찍기 → 분석 결과(찾은 상자, 단계별 시간, 후보 고르기) → 리포트(결론, 성분별 하루 상한) → 등록 |
+| `/my-supplements` | 내 영양제 (약장 카드, 직접 추가) |
+| `/reminders` | 알림 (다음 알림, 하루 일정, 방해금지) |
+| `/settings` | 나 (정보, 질환, 어두운 화면, 로그아웃) |
+| `/login` `/signup` `/find-password` | 로그인·가입 |
 
-```
-SSE 연결(useSSE) — 앱 접속 중 실시간 수신
-  ├─ 화면 Visible → 인앱 토스트만 (시스템 알림 중복 차단)
-  └─ 화면 Hidden  → 브라우저 시스템 알림
-FCM(useFCM) — 백그라운드/미접속 시 푸시 (firebase-messaging-sw.js)
-+ 동일 알림 ID 10초 중복 차단 (데드락 방지)
-```
+## 기술
 
-관련 코드: [src/features/notification/](src/features/notification/) — `useSSE`, `useFCM`, `useNotificationHandlers`
+Next.js 16 (App Router) · React 19 · TypeScript · Astryx(`@astryxdesign/core`, 베타라 버전 고정) · Pretendard · Framer Motion · PWA(`@ducanh2912/next-pwa`) · Firebase FCM + SSE · Axios
 
-### 2. 📷 카메라 영양제 인식
-카메라로 영양제 병을 촬영해 AI 서버(FastAPI)로 전송하고, 촬영→리뷰→분석→결과 단계별 UI로 흐름을 안내합니다. SSR 환경에서 브라우저 전용 API(`window`, `navigator.mediaDevices`) 접근 가드를 적용했습니다.
-
-### 3. 📊 분석 리포트
-**Recharts**로 일일 섭취량 vs 상한 섭취량을 시각화하고 과다 섭취를 경고합니다.
-
-### 4. 📱 PWA
-`@ducanh2912/next-pwa`로 앱 수준 설치·오프라인 경험을 제공하고, 다크/라이트 모드를 지원합니다.
-
-## 기술 스택
-
-| Layer | Technology |
-| :--- | :--- |
-| Framework | Next.js 16 (App Router) · React 19 · TypeScript |
-| Animation | Framer Motion |
-| PWA | @ducanh2912/next-pwa |
-| Notification | Firebase (FCM) + SSE |
-| Visualization | Recharts |
-| State | Context API + Custom Hooks |
-| Network | Axios |
-
-## 프로젝트 구조
+## 구조
 
 ```
 src/
-├── app/            # Next.js App Router (페이지·레이아웃)
-├── features/       # 도메인별 기능
-│   ├── camera/         # 카메라 촬영·분석 흐름
-│   ├── notification/   # SSE/FCM 알림, 복약 처리
-│   ├── reminders/      # 복용 알림 설정
-│   ├── report/         # 분석 리포트
-│   ├── my-supplements/ # 보유 영양제 관리
-│   ├── login / signup / kakao_login / find-password  # 인증
-│   └── home / mypage
-├── components/     # 공통 UI 컴포넌트 (NotificationModal 등)
-├── contexts/       # 전역 Context
-├── hooks/          # 공통 훅
-├── services/       # API 클라이언트
-├── lib/            # firebase 등 초기화
-└── layout/         # 레이아웃 구성
-
-public/
-├── firebase-messaging-sw.js  # FCM 백그라운드 수신·다중 복용 처리
-└── icons / assets
+├── app/                  화면 (App Router), AstryxRoot(테마·한국어·밝은/어두운 모드)
+├── features/             화면별 기능 (home, scan, report, alarms, my-supplements, mypage, login, notification …)
+├── components/           여러 화면이 쓰는 부품 (SubPageHeader, 복용 알림 창)
+├── layout/               탭바
+├── services/             API, 사용자 정보 공유(useUserInfo)
+├── styles/tokens.css     화면 틀 토큰과 예전 이름 연결
+└── themes/yaksok/        Astryx 테마 (앱이 읽는 복사본. 편집기만 쓴다, 손대지 않는다)
+themes/yaksok/            Astryx 테마 원본 (편집기로 고친다)
+tools/visual/             화면 비교, 7가지 크기 검사
+tools/astryx-check.cjs    테마 원본과 복사본이 같은지
+public/firebase-messaging-sw.js   푸시 받기, 묶음 알림의 "먹었어요"
 ```
 
-## 시작하기
+## 실행
 
 ```bash
-npm install
-npm run dev   # http://localhost:3000
+npm ci
+npm run dev            # http://localhost:3000, /api는 백엔드(localhost:8080)로
 ```
 
-> FCM을 사용하려면 Firebase 환경 변수 설정이 필요합니다. 미설정 시에도 앱이 크래시하지 않도록 방어되어 있습니다(FCM 비활성 처리).
+푸시를 쓰려면 Firebase 값과 VAPID 키(빌드 인자)가 필요하다. 없어도 앱은 동작하고, 알림 화면에 "앱을 닫으면 알림이 오지 않아요"를 보여 준다.
+
+## 점검
+
+```bash
+npx tsc --noEmit && npm run build
+npx astryx doctor --built .          # fail이 없어야 한다
+npm run astryx:check                 # 테마를 고쳤다면
+npx next start -p 3000 &             # 아래 두 개는 서버를 띄운 뒤
+node tools/visual/capture.cjs ../.visual/after && python tools/visual/diff.py ../.visual/before ../.visual/after
+node tools/visual/responsive.cjs ../.visual/resp
+```
+
+Astryx CLI(`@astryxdesign/cli`)는 Node 22.13 이상이 필요하다. 빌드에는 쓰이지 않아 배포 이미지(Node 20)에는 영향이 없다.
