@@ -96,7 +96,7 @@ YOLO 탓은 아니었다. 2026-06 ARM 서버의 세그폴트는 버전 고정 �
 
 | 할 일 | 끝났다고 볼 기준 |
 |---|---|
-| 운영 반영: `onnx.Dockerfile`, `FASTAPI_URL=/ai/v1/analyze3`, 모델 파일(80MB, 저장소 밖) | 운영에서 analyze3 응답 |
+| 운영 반영: `onnx.Dockerfile`, `FASTAPI_URL=/ai/v1/analyze3` (모델 파일은 2026-11-29 서버에 올림) | 운영에서 analyze3 응답 |
 | 제품 DB 재구축 ([계획](../plan/DB_REBUILD_PLAN.md)) | 운영 DB 제품 수, 성분 적재율 80% 이상 |
 | 정답 세트: 사진 30장 이상, 조정용과 채점용 분리 | 채점용 1위 정답률 |
 | 운영 서버(ARM)에서 같은 측정 | 부하 리포트 표를 운영 값으로 |

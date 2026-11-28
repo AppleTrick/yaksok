@@ -14,7 +14,6 @@ Traefik (리버스 프록시, TLS) ── ARM(linux/arm64) 서버, Docker Compos
    │       │  /api/v1/*  (쿠키의 JWT)
    ├─ yaksok-back     Spring Boot 3.5 · Java 17
    │       ├─ MySQL           사용자, 제품·성분, 내 영양제, 알림
-   │       ├─ Firebase FCM    푸시 (운영에 키 없음)
    │       ├─ Groq            옛 분석 경로의 성분 정제 LLM
    │       └─ SSE             앱을 연 동안의 알림
    └─ yaksok-fastapi  AI 서버 (사진 분석)
@@ -25,6 +24,7 @@ Traefik (리버스 프록시, TLS) ── ARM(linux/arm64) 서버, Docker Compos
 ```
 
 - AI 분석은 별도 서버다. 파이썬 생태계에서 모델을 돌리고, CPU를 많이 쓰는 분석이 로그인·알림 API를 느리게 하거나 같이 죽이지 않게 한다.
+- AI 서버는 밖으로 열려 있지 않다. 백엔드만 도커 안쪽 주소(`yaksok-fastapi:8000`)로 부른다.
 - AI 서버는 DB를 모른다. 제품 이름 후보만 돌려주고, DB 조회·섭취량 계산·저장은 백엔드가 한다.
 - 운영 compose 파일과 환경변수는 서버에 있고 저장소에는 없다.
 
@@ -75,7 +75,7 @@ yaksok/
 ```
 스케줄러 (매분, ShedLock) → 보낼 알림 (켜짐, 안 먹음, 시각·요일, 미룸 시각 지남)
   → 사용자·시각별 묶기 → 방해금지 확인
-  → SSE 연결됨 → SSE만 / 없음 → FCM 푸시
+  → SSE 연결됨 → SSE로 보냄 (FCM 푸시 경로는 구현만 있고 운영에서는 쓰지 않음)
   → 실제로 보냈을 때만 기록, 10분 뒤 다시 (최대 3회). 날짜가 바뀌면 새로 시작
 화면: 보고 있으면 토스트, 숨겨져 있으면 시스템 알림. 같은 ID는 10초에 한 번
 ```
@@ -85,12 +85,13 @@ yaksok/
 ### 3. 인증
 
 ```
-이메일 로그인 또는 카카오 → 백엔드가 JWT를 쿠키(HttpOnly, SameSite=Lax)로 심음
+이메일 로그인 → 백엔드가 JWT를 쿠키(HttpOnly, SameSite=Lax)로 심음
 → JwtAuthenticationFilter가 요청마다 확인. 로그인 시도는 계정별 10번, 30초에 1번
 ```
 
 - 서명 키(`JWT_SECRET`)가 비어 있거나 공개된 값이면 백엔드가 시작하지 않는다.
 - 시험 로그인은 `TEST_LOGIN_ENABLED=true`일 때만 열린다.
+- Firebase 푸시와 카카오 로그인은 구현만 두고 운영에서는 쓰지 않는다 (2026-11-29 결정, 운영 변수는 빈 값).
 
 ## 데이터 파이프라인 (오프라인, DataPipeLine/)
 
@@ -106,7 +107,6 @@ yaksok/
 |---|---|---|
 | 운영 AI가 외부 API에 의존 | 새 AI 서버를 아직 배포하지 않음 | `onnx.Dockerfile`, `FASTAPI_URL=/ai/v1/analyze3`, 모델 파일 배치 |
 | 운영 제품 DB 1개 | 적재 코드가 주석 처리돼 있었음 | [DB 재구축 계획](./plan/DB_REBUILD_PLAN.md) |
-| 푸시가 운영에서 안 감 | Firebase 키 없음 | VAPID 키, 서비스 계정 키 |
 | 요청 제한, SSE 연결이 서버 메모리에 있음 | 서버 한 대 기준 | 여러 대로 늘릴 때 Redis |
 | `ddl-auto: update`와 `schema.sql` 병행 | | Flyway |
-| 백엔드 테스트 48개 중 13개 실패 | 프로젝트 기간부터 | 고치고 배포 전에 돌리기 (지금 배포는 `-x test`) |
+| 백엔드 테스트 48개 중 17개 실패 | 모두 테스트용 스프링 환경 기동 실패 | 고치고 배포 전에 돌리기 (지금 배포는 `-x test`) |

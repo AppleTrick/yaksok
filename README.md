@@ -12,7 +12,7 @@
 |---|---|
 | 찍어서 찾기 | 사진에서 영양제 병·상자를 찾고(YOLO), 라벨 글자를 읽어(OCR), 식약처 제품 목록에서 이름을 찾는다. 확실하지 않으면 사람이 고른다 |
 | 안전 확인 | 지금 먹는 영양제와 합친 성분량을 하루 상한과 비교해 신호등으로 보여 준다 |
-| 제때 알림 | 앱을 보고 있으면 화면 안 알림(SSE), 닫혀 있으면 푸시(FCM). 안 먹으면 10분 간격으로 세 번까지 |
+| 제때 알림 | 먹을 시간에 앱 안에서 알린다(SSE). 안 먹으면 10분 간격으로 세 번까지. 푸시(FCM)는 구현만 있고 운영에서는 쓰지 않는다 |
 
 ## 지금 상태 (2026-11-29)
 
@@ -46,7 +46,7 @@ SSAFY 프로젝트(2026-01~02)와 운영 대응(~06)을 거쳐 2026-11부터 다
   │ HTTPS
 Cloudflare → Traefik (ARM 서버, Docker Compose)
   ├─ yaksok-front    Next.js 16 · React 19 · Astryx
-  ├─ yaksok-back     Spring Boot 3.5 · Java 17 · MySQL ── FCM, Groq(성분 정제, 옛 경로)
+  ├─ yaksok-back     Spring Boot 3.5 · Java 17 · MySQL ── Groq(성분 정제, 옛 경로)
   └─ yaksok-fastapi  AI 서버 (사진 분석)
 배포: master에 머지하면 Jenkins가 바로 빌드·배포
 ```
@@ -57,8 +57,8 @@ Cloudflare → Traefik (ARM 서버, Docker Compose)
 
 | 영역 | 기술 |
 |---|---|
-| 프론트 | Next.js 16 (App Router) · React 19 · TypeScript · [Astryx](https://github.com/meta/astryx) · Framer Motion · PWA · Firebase FCM |
-| 백엔드 | Spring Boot 3.5 · Java 17 · JPA · MySQL · Spring Security(JWT, 카카오) · SSE · Resilience4j · ShedLock |
+| 프론트 | Next.js 16 (App Router) · React 19 · TypeScript · [Astryx](https://github.com/meta/astryx) · Framer Motion · PWA |
+| 백엔드 | Spring Boot 3.5 · Java 17 · JPA · MySQL · Spring Security(JWT) · SSE · Resilience4j · ShedLock |
 | AI 서버 | FastAPI · YOLO11 · ONNX Runtime · RapidOCR(PP-OCRv5 한국어) / 옛 경로: Google Vision · Gemini · PaddleOCR |
 | 데이터 | Ultralytics · Albumentations · OpenCV · 직접 만든 라벨 검수 도구 |
 | 인프라 | Docker · Jenkins · Traefik · Cloudflare |

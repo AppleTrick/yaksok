@@ -55,7 +55,7 @@ pytest tests
 
 ### 운영으로 바꾸려면
 
-1. 빌드 서버에 `model/Version3.onnx`를 둔다.
+1. 빌드 서버에 `model/Version3.onnx`를 둔다. (운영 서버에는 2026-11-29에 올림, 해시 `87f6e1cf…`)
 2. 운영 compose에서 `yaksok-fastapi`를 `onnx.Dockerfile`로 빌드하고 healthcheck를 `/ready`로 바꾼다.
 3. 백엔드 `FASTAPI_URL`을 `http://<AI 서버>:8000/ai/v1/analyze3`으로 바꾼다.
 4. 제품 DB를 먼저 채운다. 지금 운영 DB에는 제품이 1개라, 이름을 맞혀도 대부분 "DB에 없는 제품"이 된다 ([DB 재구축 계획](../docs/plan/DB_REBUILD_PLAN.md)).
@@ -69,4 +69,4 @@ uvicorn app.main:app --port 8000
 
 `fastapi/.env`에 `GOOGLE_APPLICATION_CREDENTIALS`(Vision 서비스 계정 키 경로)와 `GEMINI_API_KEY`(Google AI Studio 키)가 필요하다. `GET /test`에서 사진을 올려 볼 수 있다. `/ai/v1/analyze`(PaddleOCR)는 ARM 서버에서 세그폴트가 나서 OCR 없이 빈 값만 돌려준다 ([OCR 리포트](../docs/report/OCR_PIPELINE_TECHNICAL_REPORT.md)).
 
-`venv/`를 빌드 컨텍스트에 넣지 않는다 (과거 6.56GB). `.dockerignore`는 아직 없다.
+빌드에서 빼는 파일은 이미지마다 따로 둔다: 옛 이미지 `.dockerignore`(가상환경·새 모델 제외, `.env`와 Google 키는 이미지 안에서 읽으므로 둔다), 새 이미지 `onnx.Dockerfile.dockerignore`(키와 `.env`도 제외).

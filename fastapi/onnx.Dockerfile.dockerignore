@@ -1,0 +1,13 @@
+# 새 AI 서버(onnx.Dockerfile)용. BuildKit은 <Dockerfile 이름>.dockerignore를 먼저 쓴다
+# 외부 키가 필요 없으므로 비밀 파일을 이미지에 넣지 않는다
+venv/
+.venv/
+__pycache__/
+*.pyc
+.pytest_cache/
+.env
+visionkey.json
+*.pt
+Sample_Image/
+app/SaveImage/
+ijip-naejip-*.json
