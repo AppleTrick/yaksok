@@ -58,7 +58,7 @@ pytest tests
 1. 빌드 서버에 `model/Version3.onnx`를 둔다. (운영 서버에는 2026-11-29에 올림, 해시 `87f6e1cf…`)
 2. 운영 compose에서 `yaksok-fastapi`를 `onnx.Dockerfile`로 빌드하고 healthcheck를 `/ready`로 바꾼다.
 3. 백엔드 `FASTAPI_URL`을 `http://<AI 서버>:8000/ai/v1/analyze3`으로 바꾼다.
-4. 제품 DB를 먼저 채운다. 지금 운영 DB에는 제품이 1개라, 이름을 맞혀도 대부분 "DB에 없는 제품"이 된다 ([DB 재구축 계획](../docs/plan/DB_REBUILD_PLAN.md)).
+4. 제품 DB는 2026-11-29에 채웠다 (제품 39,794개). AI 서버의 이름 목록 39,805개와 같은 CSV에서 왔다 ([적재 도구](../backend/yaksok/tools/db-load/README.md)).
 
 ## 옛 서버
 
