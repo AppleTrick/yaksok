@@ -18,7 +18,6 @@ import java.util.Map;
  * 기능: 공통(LLM)
  * 하는 일: Groq(OpenAI 호환 API)를 부른다. 첫 모델이 실패하면 예비 모델로 다시 부른다.
  * 연결: LLMServiceFacade. 설정 groq.api.key, groq.model.primary/fallback
- * 주의: 시작할 때 API 키 앞뒤 몇 글자를 로그에 남긴다
  *
  * Groq LLM 서비스 구현체 (OpenAI 호환 API)
  * - 기본 모델(openai/gpt-oss-120b) 호출이 실패하면 폴백 모델(openai/gpt-oss-20b)로 자동 전환
