@@ -1,4 +1,8 @@
 """
+기능: 사진 분석 (AI 서버, 예전 방식)
+하는 일: ultralytics YOLO(.pt)로 병을 찾는다
+연결: analysis_service
+
 YOLO 객체탐지 서비스 - UPDATED BY Z-MINAI
 """
 
@@ -29,6 +33,7 @@ except Exception as e:
 # ============================================================
 
 def detect_supplements(image_input, confidence_threshold: float = 0.3) -> dict:
+    """사진에서 병 상자를 찾는다"""
     if model is None:
         return {"detected": False, "objects": []}
     
@@ -74,7 +79,7 @@ def detect_supplements(image_input, confidence_threshold: float = 0.3) -> dict:
         scale_info["scale_y"] = orig_height / new_h
         scale_info["processed_size"] = {"width": new_w, "height": new_h}
     else:
-        print(f"[YOLO] 원본 크기 유지")
+        print("[YOLO] 원본 크기 유지")
 
     # YOLO 추론
     print(f"[YOLO] 추론 시작 (imgsz=640, conf={confidence_threshold})...")

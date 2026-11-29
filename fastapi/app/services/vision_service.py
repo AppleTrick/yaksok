@@ -1,4 +1,9 @@
 """
+기능: 사진 분석 (AI 서버, 예전 방식)
+하는 일: Google Cloud Vision으로 병을 찾고 잘라 글자를 읽는다
+연결: api/endpoints, main.py(analyze2)
+주의: Google 서비스 계정 키가 필요하다
+
 Google Cloud Vision API 서비스
 이미지 내 영양제 개체 인식 및 제품명 추출을 담당합니다.
 """
@@ -123,6 +128,7 @@ def extract_candidate_name(text_annotations) -> str:
     # 휴리스틱: 높이가 큰 순서대로 정렬 (폰트 크기 추정)
     # 각 annotation의 bounding_poly를 사용하여 높이 계산
     def get_height(annotation):
+        """글자 상자의 높이"""
         vertices = annotation.bounding_poly.vertices
         y_coords = [v.y for v in vertices]
         return max(y_coords) - min(y_coords)
@@ -291,9 +297,9 @@ def analyze_logic(image_content: bytes) -> List[Dict[str, Any]]:
 
     # 3. Object Localization (정규화된 이미지로 호출)
     image = vision.Image(content=normalized_content)
-    print(f"[Vision Service] Object Localization API 호출 중...")
+    print("[Vision Service] Object Localization API 호출 중...")
     objects = vision_client.object_localization(image=image).localized_object_annotations
-    print(f"[Vision Service] ✅ 객체 탐지 응답 수신 완료")
+    print("[Vision Service] ✅ 객체 탐지 응답 수신 완료")
     
     print(f"[Vision Service] 탐지된 전체 객체 수: {len(objects)}")
     for obj in objects:

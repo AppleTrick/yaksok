@@ -1,3 +1,8 @@
+"""
+기능: 사진 분석 (AI 서버, 운영)
+하는 일: 이름 맞추기, 파일 확인, 몰릴 때 거절, 줄 묶기를 시험한다
+연결: app/scan/*, app/admission
+"""
 import asyncio
 
 import pytest

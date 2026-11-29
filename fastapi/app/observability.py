@@ -1,4 +1,9 @@
 """
+기능: 사진 분석 (AI 서버, 예전 방식)
+하는 일: /metrics(Prometheus)와 트레이싱(OpenTelemetry)을 붙인다
+연결: main.py만 부른다
+주의: 운영 서버(main_onnx)에는 붙어 있지 않다
+
 관측성 설정 — 메트릭(Prometheus)과 분산 트레이싱(OpenTelemetry → Tempo)
 
 - /metrics: Prometheus 수집용. Traefik은 /ai/v1 경로만 라우팅하므로 외부에 노출되지 않는다.
@@ -12,6 +17,7 @@ from prometheus_fastapi_instrumentator import Instrumentator
 
 
 def setup_observability(app: FastAPI) -> None:
+    """메트릭을 켜고, 주소가 있으면 트레이싱도 켠다"""
     Instrumentator(excluded_handlers=["/metrics"]).instrument(app).expose(app, endpoint="/metrics", include_in_schema=False)
 
     endpoint = os.getenv("OTEL_EXPORTER_OTLP_ENDPOINT")

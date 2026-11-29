@@ -1,3 +1,8 @@
+"""
+기능: 사진 분석 (AI 서버, 예전 방식)
+하는 일: 예전 서버의 /ai/v1/analyze, /ai/v1/analyze2
+연결: main.py, services/analysis_service, vision_service, llm_service
+"""
 
 from fastapi import APIRouter, UploadFile, File, HTTPException
 from fastapi.responses import JSONResponse
@@ -6,7 +11,6 @@ from app.services.analysis_service import analyze_image
 from app.services.vision_service import analyze_with_vision_api
 from app.services.llm_service import extract_product_name_with_llm
 import asyncio
-import json
 
 router = APIRouter()
 
@@ -43,6 +47,7 @@ def make_json_serializable(obj):
 
 @router.post("/analyze")
 async def analyze_supplement(file: UploadFile = File(...)):
+    """YOLO로 병을 찾고 PaddleOCR로 읽는다"""
     print(f"[DEBUG] Received analysis request: {file.filename}, type: {file.content_type}")
     
     if not file.content_type.startswith("image/"):
@@ -61,7 +66,7 @@ async def analyze_supplement(file: UploadFile = File(...)):
         # JSON 직렬화 안전 처리
         try:
             safe_result = make_json_serializable(result)
-            print(f"[DEBUG] JSON serialization complete")
+            print("[DEBUG] JSON serialization complete")
             return JSONResponse(content=safe_result)
         except Exception as json_err:
             print(f"[DEBUG] JSON serialization error: {json_err}")
@@ -81,7 +86,7 @@ async def analyze_image_vision_api(file: UploadFile = File(...)):
     Google Cloud Vision API 기반 영양제 분석 엔드포인트
     (Vision API Object Detection -> Individual OCR -> LLM Refinement)
     """
-    print(f"\n[API] === /ai/v1/analyze2 요청 수신 (Vision API) ===")
+    print("\n[API] === /ai/v1/analyze2 요청 수신 (Vision API) ===")
     print(f"[API] 파일명: {file.filename}, 컨텐츠 타입: {file.content_type}")
     
     if not file.content_type or not file.content_type.startswith("image/"):
@@ -113,7 +118,7 @@ async def analyze_image_vision_api(file: UploadFile = File(...)):
                 "ocr_text": item.get("full_text", "")
             })
             
-        print(f"[API] === /ai/v1/analyze2 처리 완료 ===")
+        print("[API] === /ai/v1/analyze2 처리 완료 ===")
         return {
             "success": True,
             "message": "Vision API & LLM Analysis Successful",

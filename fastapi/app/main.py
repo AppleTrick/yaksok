@@ -1,4 +1,9 @@
 """
+기능: 사진 분석 (AI 서버, 예전 방식)
+하는 일: 예전 AI 서버의 시작점. /ai/v1/analyze(YOLO+PaddleOCR), /ai/v1/analyze2(Google Vision+Gemini), 시험 화면 /test, /test2
+연결: api/endpoints, services/*, observability, Dockerfile
+주의: 운영은 main_onnx로 바꿨다 (2026-11-29). 되돌릴 때만 쓴다.
+
 Yaksok AI Server - 메인 애플리케이션
 
 영양제 이미지 분석을 위한 FastAPI 서버입니다.
@@ -98,7 +103,7 @@ async def analyze_image_endpoint(file: UploadFile = File(...)):
         raise HTTPException(status_code=400, detail="이미지 파일만 업로드 가능합니다")
     
     try:
-        print(f"\n[API] === /analyze 요청 수신 ===")
+        print("\n[API] === /analyze 요청 수신 ===")
         print(f"[API] 파일명: {file.filename}, 컨텐츠 타입: {file.content_type}")
         
         image_bytes = await file.read()
@@ -106,7 +111,7 @@ async def analyze_image_endpoint(file: UploadFile = File(...)):
         # CPU 집약적 작업을 스레드풀에서 실행 (비동기 블로킹 방지)
         result = await run_in_threadpool(analyze_supplement, image_bytes)
         
-        print(f"[API] === /analyze 처리 완료 ===")
+        print("[API] === /analyze 처리 완료 ===")
         return result
         
     except Exception as e:
@@ -135,7 +140,7 @@ async def analyze_image_vision_api(file: UploadFile = File(...)):
         raise HTTPException(status_code=400, detail="이미지 파일만 업로드 가능합니다")
         
     try:
-        print(f"\n[API] === /v1/analyze2 요청 수신 (Vision API) ===")
+        print("\n[API] === /v1/analyze2 요청 수신 (Vision API) ===")
         print(f"[API] 파일명: {file.filename}, 컨텐츠 타입: {file.content_type}")
         
         image_bytes = await file.read()
