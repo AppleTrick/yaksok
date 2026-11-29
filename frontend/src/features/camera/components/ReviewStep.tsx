@@ -1,3 +1,8 @@
+/**
+ * 기능: 사진 분석 (예전 화면)
+ * 하는 일: 찍은 사진을 확인하는 예전 화면
+ * 주의: 아무도 쓰지 않는 camera/index에서만 쓴다
+ */
 import { RotateCcw, Sparkles } from 'lucide-react';
 import CameraHeader from './common/CameraHeader';
 import RatioBox from './common/RatioBox';
@@ -11,6 +16,7 @@ interface ReviewStepProps {
     onConfirm: () => void;
 }
 
+/** 사진 확인 화면 */
 export default function ReviewStep({ imageSrc, isAnalyzing, onRetake, onConfirm }: ReviewStepProps) {
     return (
         <div className="camera-container theme-dark">

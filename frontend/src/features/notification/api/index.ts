@@ -1,3 +1,8 @@
+/**
+ * 기능: 복용 알림 (예전)
+ * 하는 일: 알림 설정을 브라우저에 저장하고 방해금지만 서버에 보낸다
+ * 주의: 쓰는 곳은 useNotificationSettings뿐인데 그 훅도 아무도 쓰지 않는다
+ */
 import { NotificationSettings, DEFAULT_SETTINGS } from '../types';
 import { createNotificationSetting, NotificationSettingRequest } from './notificationApi';
 

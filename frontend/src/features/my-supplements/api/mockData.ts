@@ -1,3 +1,8 @@
+/**
+ * 기능: 내 영양제 (예전)
+ * 하는 일: 검색 흉내용 가짜 영양제 목록
+ * 주의: 아무도 쓰지 않는 searchApi에서만 쓴다
+ */
 import { MedicationItem } from '@/features/notification/types';
 
 // Omit 'id', 'isTaken', 'cycle', 'status' as they will be set upon registration

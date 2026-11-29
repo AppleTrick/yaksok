@@ -1,3 +1,8 @@
+/**
+ * 기능: 로그인
+ * 하는 일: 로그인 쿠키가 없으면 보호된 화면에서 /login으로 보낸다 (Next 16 proxy)
+ * 주의: 쿠키가 있는지만 본다. 토큰이 맞는지는 백엔드가 본다
+ */
 import { NextResponse } from 'next/server';
 import type { NextRequest } from 'next/server';
 
@@ -18,6 +23,7 @@ const authRoutes = [
     '/find-password'
 ];
 
+/** 요청마다 로그인 쿠키를 보고 보낼 곳을 정한다 */
 export function proxy(request: NextRequest) {
     const { pathname } = request.nextUrl;
 

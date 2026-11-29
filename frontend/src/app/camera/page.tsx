@@ -1,3 +1,8 @@
+/**
+ * 기능: 사진 분석
+ * 하는 일: /camera 화면. 촬영한 사진을 분석 화면으로 넘기고, 고른 제품을 리포트로 보낸다
+ * 연결: features/camera/components/CaptureStep, features/scan/ScanScreen, features/report/contexts/ReportContext
+ */
 "use client";
 
 import { useState } from "react";

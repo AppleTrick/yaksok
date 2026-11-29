@@ -1,3 +1,8 @@
+/**
+ * 기능: 홈
+ * 하는 일: 오늘 일정을 시간 순으로 보여 주고 먹음 표시를 받는다
+ * 연결: ScheduleContext
+ */
 import { Pill } from "lucide-react";
 import { VStack } from '@astryxdesign/core/VStack';
 import { HStack } from '@astryxdesign/core/HStack';

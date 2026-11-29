@@ -1,3 +1,7 @@
+/**
+ * 기능: 화면 공통
+ * 하는 일: 뒤로 가기 버튼이 있는 하위 화면 머리
+ */
 "use client";
 
 import { useRouter } from 'next/navigation';

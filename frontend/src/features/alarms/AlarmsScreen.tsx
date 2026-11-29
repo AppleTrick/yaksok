@@ -1,3 +1,9 @@
+/**
+ * 기능: 복용 알림
+ * 하는 일: 알림 목록, 켜고 끄기, 시간·요일 고치기, 삭제, 방해금지 시간을 한 화면에서 한다
+ * 연결: features/alarms/api, PushStatus, 백엔드 NotificationController
+ * 주의: 이 기능의 대표 화면. 알림을 실제로 보내는 일은 백엔드 스케줄러가 한다 (SSE 우선, 없으면 FCM)
+ */
 'use client';
 
 import { useCallback, useEffect, useState } from 'react';
@@ -38,11 +44,13 @@ function until(hhmm: string, now: Date) {
     return d >= 60 ? `${Math.floor(d / 60)}시간${d % 60 ? ` ${d % 60}분` : ''} 뒤` : `${d}분 뒤`;
 }
 
+/** 알림 시간으로 아침·점심·저녁을 고른다 */
 const SLOT = (t: string | null) => {
     const h = Number((t ?? '09').slice(0, 2));
     return h >= 18 ? { Icon: Moon, cls: 'night' } : h >= 12 ? { Icon: CloudSun, cls: 'lunch' } : { Icon: Sun, cls: 'morning' };
 };
 
+/** 알림 화면 */
 export default function AlarmsScreen() {
     const [alarms, setAlarms] = useState<Alarm[] | null>(null);
     const [quiet, setQuiet] = useState<QuietHours | null>(null);
@@ -50,6 +58,7 @@ export default function AlarmsScreen() {
     const [error, setError] = useState('');
     const [now, setNow] = useState<Date | null>(null);
 
+    /** 알림 목록과 방해금지 시간을 읽는다 */
     const load = useCallback(async () => {
         try {
             const [a, q] = await Promise.all([fetchAlarms(), fetchQuietHours()]);
@@ -164,6 +173,7 @@ export default function AlarmsScreen() {
     );
 }
 
+/** 알림 하나를 고치는 아래 창 */
 function EditSheet({ alarm, onClose, onSave, onDelete }: {
     alarm: Alarm;
     onClose: () => void;

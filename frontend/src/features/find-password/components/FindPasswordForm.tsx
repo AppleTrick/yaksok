@@ -1,4 +1,8 @@
-import React, { useState } from 'react';
+/**
+ * 기능: 비밀번호 찾기
+ * 하는 일: 이메일 입력 폼
+ */
+import { useState } from 'react';
 import { VStack } from '@astryxdesign/core/VStack';
 import { TextInput } from '@astryxdesign/core/TextInput';
 import { Button } from '@astryxdesign/core/Button';
@@ -9,6 +13,7 @@ interface FindPasswordFormProps {
     isLoading: boolean;
 }
 
+/** 이메일 입력 폼 */
 export default function FindPasswordForm({ onSubmit, isLoading }: FindPasswordFormProps) {
     const [email, setEmail] = useState('');
     return (

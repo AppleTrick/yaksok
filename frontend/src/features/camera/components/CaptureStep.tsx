@@ -1,3 +1,9 @@
+/**
+ * 기능: 사진 분석
+ * 하는 일: 카메라로 찍거나 앨범 사진을 골라 정사각형으로 맞춘다
+ * 연결: app/camera/page, common/CameraHeader, common/RatioBox
+ * 주의: 큰 사진은 줄이고 방향(EXIF)을 바로 세워 넘긴다
+ */
 "use client";
 
 import React, { useRef, useState, useEffect } from 'react';
@@ -12,6 +18,7 @@ interface CaptureStepProps {
     onFileUpload: (imageSrc: string) => void;
 }
 
+/** 촬영 화면 */
 export default function CaptureStep({ onCapture, onFileUpload }: CaptureStepProps) {
     const router = useRouter();
     const videoRef = useRef<HTMLVideoElement>(null);
@@ -27,6 +34,7 @@ export default function CaptureStep({ onCapture, onFileUpload }: CaptureStepProp
         return () => stopCamera();
     }, []);
 
+    /** 뒤쪽 카메라를 켠다 */
     const startCamera = async () => {
         try {
             const constraints = {
@@ -50,6 +58,7 @@ export default function CaptureStep({ onCapture, onFileUpload }: CaptureStepProp
         }
     };
 
+    /** 카메라를 끈다 */
     const stopCamera = () => {
         if (streamRef.current) {
             streamRef.current.getTracks().forEach(track => {
@@ -65,6 +74,7 @@ export default function CaptureStep({ onCapture, onFileUpload }: CaptureStepProp
         setIsStreaming(false);
     };
 
+    /** 지금 화면을 사진으로 찍는다 */
     const handleCapture = () => {
         if (!videoRef.current || !canvasRef.current || !isStreaming) return;
 
@@ -104,6 +114,7 @@ export default function CaptureStep({ onCapture, onFileUpload }: CaptureStepProp
         });
     };
 
+    /** 앨범에서 고른 사진을 읽는다 */
     const handleFileChange = async (event: React.ChangeEvent<HTMLInputElement>) => {
         const file = event.target.files?.[0];
         if (file) {

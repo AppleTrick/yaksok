@@ -1,3 +1,8 @@
+/**
+ * 기능: 비밀번호 찾기
+ * 하는 일: 새 비밀번호 입력 폼
+ * 주의: 아무도 쓰지 않는 find-password/index에서만 쓴다
+ */
 import React, { useState } from 'react';
 import { VStack } from '@astryxdesign/core/VStack';
 import { TextInput } from '@astryxdesign/core/TextInput';
@@ -9,11 +14,13 @@ interface ResetPasswordFormProps {
     isLoading: boolean;
 }
 
+/** 새 비밀번호 폼 */
 export default function ResetPasswordForm({ onSubmit, isLoading }: ResetPasswordFormProps) {
     const [password, setPassword] = useState('');
     const [confirmPassword, setConfirmPassword] = useState('');
     const [error, setError] = useState('');
 
+    /** 두 비밀번호가 같은지 보고 넘긴다 */
     const handleSubmit = (e: React.FormEvent) => {
         e.preventDefault();
         setError('');

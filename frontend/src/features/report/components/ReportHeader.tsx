@@ -1,6 +1,10 @@
+/**
+ * 기능: 영양제 리포트 (예전)
+ * 하는 일: 리포트 머리
+ * 주의: 어디서도 쓰지 않는다
+ */
 "use client";
 
-import React from 'react';
 import { ArrowLeft } from 'lucide-react';
 
 interface ReportHeaderProps {
@@ -9,6 +13,7 @@ interface ReportHeaderProps {
     subtitle?: string;
 }
 
+/** 리포트 머리 */
 export default function ReportHeader({ onBack, title, subtitle }: ReportHeaderProps) {
     return (
         <header className="report-header">

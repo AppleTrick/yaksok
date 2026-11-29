@@ -1,3 +1,9 @@
+/**
+ * 기능: 복용 알림
+ * 하는 일: 이 기기에서 푸시를 받을 수 있는지 보여 주고 권한을 요청한다
+ * 연결: notification/hooks/useFCM
+ * 주의: 운영에서는 Firebase 값을 넣지 않아 꺼 둔 상태로 보인다
+ */
 'use client';
 
 import { useSyncExternalStore } from 'react';
@@ -8,6 +14,7 @@ import { BellOff, BellRing, TriangleAlert } from 'lucide-react';
 import { pushConfigured } from '@/lib/firebase';
 import { useFCM } from '@/features/notification/hooks/useFCM';
 
+/** 바뀔 일이 없는 값을 읽을 때 쓰는 빈 구독 */
 const noSubscribe = () => () => {};
 
 /** 푸시가 왜 안 오는지 알 수 있게, 실제 상태를 그대로 보여 준다 */

@@ -1,3 +1,7 @@
+/**
+ * 기능: 사진 분석
+ * 하는 일: 사진 위에 찾은 제품 상자와 분석 단계를 그린다
+ */
 'use client';
 
 import { useEffect, useState } from 'react';
@@ -14,6 +18,7 @@ export default function ScanStage({ src, phase, result, selected, onSelect }: {
     const products = result?.products ?? [];
     const showBox = phase === 'detect' || phase === 'read' || phase === 'done';
     const showText = phase === 'read' || phase === 'done';
+    /** 고르지 않은 상자는 흐리게 */
     const dim = (i: number) => phase === 'done' && i !== selected;
 
     return (

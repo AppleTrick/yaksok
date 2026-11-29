@@ -1,3 +1,7 @@
+/**
+ * 기능: 화면 공통
+ * 하는 일: 쿠키를 함께 보내는 axios. 401이면 로그인 화면으로 보낸다
+ */
 import axios from 'axios';
 
 const axiosInstance = axios.create({

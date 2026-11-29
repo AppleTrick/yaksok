@@ -1,3 +1,7 @@
+/**
+ * 기능: 홈
+ * 하는 일: 인사와 오늘 날짜
+ */
 import { VStack } from '@astryxdesign/core/VStack';
 import { Heading } from '@astryxdesign/core/Heading';
 import { Text } from '@astryxdesign/core/Text';
@@ -10,6 +14,7 @@ interface HomeHeaderProps {
     isLoading: boolean;
 }
 
+/** 홈 머리 */
 export default function HomeHeader({ userName, greetingText, dateText, isLoading }: HomeHeaderProps) {
     return (
         <VStack gap={1} as="header">

@@ -1,3 +1,7 @@
+/**
+ * 기능: 사진 분석
+ * 하는 일: 정사각형 사진 틀
+ */
 "use client";
 
 import React from 'react';
@@ -8,6 +12,7 @@ interface RatioBoxProps {
     className?: string;
 }
 
+/** 정사각형 틀 */
 export default function RatioBox({ children, overlay, className = "" }: RatioBoxProps) {
     return (
         <div className={`camera-ratio-box ${className}`}>

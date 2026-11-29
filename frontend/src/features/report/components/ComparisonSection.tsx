@@ -1,6 +1,10 @@
+/**
+ * 기능: 영양제 리포트 (예전)
+ * 하는 일: 권장량 비교 칸
+ * 주의: 어디서도 쓰지 않는다. 지금 리포트는 app/report/page 한 파일이다
+ */
 "use client";
 
-import React from 'react';
 import { Scale, Info, Sparkles, AlertCircle } from 'lucide-react';
 
 interface ComparisonItem {
@@ -15,6 +19,7 @@ interface ComparisonSectionProps {
     comparisonData: ComparisonItem[];
 }
 
+/** 권장량 비교 */
 export default function ComparisonSection({ comparisonData }: ComparisonSectionProps) {
     return (
         <section className="report-section-wrap">

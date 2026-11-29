@@ -1,6 +1,10 @@
+/**
+ * 기능: 영양제 리포트 (예전)
+ * 하는 일: 함께 먹을 때 주의, 복용량 안내 칸
+ * 주의: 어디서도 쓰지 않는다
+ */
 "use client";
 
-import React from 'react';
 import { Shield, Zap, CheckCircle2, AlertTriangle, TrendingUp, Info } from 'lucide-react';
 
 interface Interaction {
@@ -23,6 +27,7 @@ interface RecommendationSectionProps {
     productNotes: string[];
 }
 
+/** 주의와 안내 */
 export default function RecommendationSection({ interactions, dosageInfo, productNotes }: RecommendationSectionProps) {
     return (
         <section className="report-section-wrap">

@@ -1,3 +1,8 @@
+/**
+ * 기능: 화면 공통
+ * 하는 일: 밝은·어두운 모드를 기억하고 나눠 준다
+ * 연결: AstryxRoot, MyPageScreen(바꾸는 버튼)
+ */
 "use client";
 
 import React, { createContext, useContext, useEffect, useState } from 'react';
@@ -12,9 +17,9 @@ interface ThemeContextType {
 
 const ThemeContext = createContext<ThemeContextType | undefined>(undefined);
 
+/** 모드 상태를 화면 전체에 나눠 준다 */
 export function ThemeProvider({ children }: { children: React.ReactNode }) {
     const [theme, setThemeState] = useState<Theme>('light');
-    const [mounted, setMounted] = useState(false);
 
     useEffect(() => {
         // Initialize theme
@@ -28,15 +33,16 @@ export function ThemeProvider({ children }: { children: React.ReactNode }) {
             setThemeState(initialTheme);
             document.documentElement.setAttribute('data-theme', initialTheme);
         }
-        setMounted(true);
     }, []);
 
+    /** 모드를 정하고 기억한다 */
     const setTheme = (newTheme: Theme) => {
         setThemeState(newTheme);
         localStorage.setItem('theme', newTheme);
         document.documentElement.setAttribute('data-theme', newTheme);
     };
 
+    /** 밝은·어두운 모드를 바꾼다 */
     const toggleTheme = () => {
         const newTheme = theme === 'light' ? 'dark' : 'light';
         setTheme(newTheme);
@@ -53,6 +59,7 @@ export function ThemeProvider({ children }: { children: React.ReactNode }) {
     );
 }
 
+/** 지금 모드를 읽는 훅 */
 export function useTheme() {
     const context = useContext(ThemeContext);
     if (context === undefined) {

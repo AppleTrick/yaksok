@@ -1,3 +1,8 @@
+/**
+ * 기능: 복용 알림 (예전)
+ * 하는 일: 브라우저에 저장하던 알림 설정 훅
+ * 주의: 쓰는 곳은 아무도 쓰지 않는 파일(FCMPermissionRequest, useNotification)뿐이다
+ */
 "use client";
 
 import { useState, useEffect, useCallback } from 'react';
@@ -5,6 +10,7 @@ import { NotificationSettings, DEFAULT_SETTINGS, MedicationSchedule } from '../t
 import { getNotificationSettings, saveNotificationSettings } from '../api';
 import { useFCM } from './useFCM';
 
+/** 알림 설정 훅 */
 export function useNotificationSettings() {
     const [settings, setSettings] = useState<NotificationSettings>(DEFAULT_SETTINGS);
     const [isLoading, setIsLoading] = useState(true);
@@ -77,10 +83,12 @@ export function useNotificationSettings() {
         }
     };
 
+    /** 놓친 알림 켜고 끄기 */
     const toggleMissed = (enabled: boolean) => save({ ...settings, missedNotification: enabled });
 
     // DND Updaters
     const toggleDnd = (enabled: boolean) => save({ ...settings, dndEnabled: enabled });
+    /** 방해금지 시각 바꾸기 */
     const updateDndTime = (key: 'dndStartTime' | 'dndEndTime', value: string) => {
         save({ ...settings, [key]: value });
     };
@@ -93,6 +101,7 @@ export function useNotificationSettings() {
         save({ ...settings, schedules: newSchedules });
     };
 
+    /** 복용 시간 하나 더하기 */
     const addSchedule = () => {
         const newId = Date.now().toString();
         const newSchedule: MedicationSchedule = {
@@ -105,6 +114,7 @@ export function useNotificationSettings() {
         save({ ...settings, schedules: [...settings.schedules, newSchedule] });
     };
 
+    /** 복용 시간 하나 빼기 */
     const removeSchedule = (id: string) => {
         const newSchedules = settings.schedules.filter(s => s.id !== id);
         save({ ...settings, schedules: newSchedules });

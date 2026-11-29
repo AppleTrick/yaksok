@@ -1,8 +1,14 @@
+/**
+ * 기능: 복용 알림
+ * 하는 일: 먹음·나중에 처리와 나중에 띠 상태
+ * 연결: NotificationManagerEnhanced, intakeApi, notificationApi
+ */
 import { useState, useCallback } from 'react';
 import { useScheduleContext } from '../contexts/ScheduleContext';
 import { checkIntake } from '../api/intakeApi';
 import { snoozeNotification } from '../api/notificationApi';
 
+/** 알림 버튼 처리 훅 */
 export function useNotificationHandlers() {
     const { toggleItemTaken } = useScheduleContext();
     const [snoozeBanner, setSnoozeBanner] = useState<{
@@ -50,6 +56,7 @@ export function useNotificationHandlers() {
         }
     }, []);
 
+    /** 나중에 띠를 닫는다 */
     const dismissSnoozeBanner = useCallback(() => {
         setSnoozeBanner({ visible: false, snoozedUntil: null });
     }, []);

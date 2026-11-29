@@ -1,3 +1,8 @@
+/**
+ * 기능: 사진 분석
+ * 하는 일: 분석·찾아보기·등록 API와 응답을 화면 모양으로 바꾸기
+ * 연결: POST /api/v1/analyze, POST /api/v1/products/lookup, POST /api/v1/products/user
+ */
 export interface Ingredient {
     name: string;
     amount: string;
@@ -74,6 +79,7 @@ interface RawProduct {
     intakeCategory?: string | null;
 }
 
+/** 상자 좌표가 네 개인지 */
 const isBox = (b: RawProduct['box']): b is [number, number, number, number] => Array.isArray(b) && b.length === 4;
 
 /**
@@ -93,6 +99,7 @@ function normalize(p: RawProduct): Found {
     };
 }
 
+/** 사진을 분석 서버에 보낸다 */
 export async function analyze(blob: Blob): Promise<ScanResult> {
     const form = new FormData();
     form.append('file', blob, 'photo.jpg');
@@ -116,6 +123,7 @@ export async function analyze(blob: Blob): Promise<ScanResult> {
     };
 }
 
+/** 고른 제품을 알림 시간과 함께 등록한다 */
 export async function register(item: ReportItem, time: string, category: string): Promise<void> {
     const res = await fetch('/api/v1/products/user', {
         method: 'POST',
@@ -140,6 +148,7 @@ export interface LookupResult {
 
 /** 사진에서 읽은 글자 중 가장 크게 쓰인 두 줄 (제품명일 가능성이 크다) */
 export function guessQuery(found: Found): string {
+    /** 글자 줄의 높이 */
     const height = (t: TextLine) => Math.abs((t.quad[3]?.[1] ?? 0) - (t.quad[0]?.[1] ?? 0));
     const lines = found.texts
         .filter((t) => t.score >= 0.7 && /[가-힣A-Za-z]{2,}/.test(t.text) && !/건강기능식품|섭취|주의|원재료/.test(t.text))

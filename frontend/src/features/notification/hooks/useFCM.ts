@@ -1,3 +1,9 @@
+/**
+ * 기능: 복용 알림 (푸시)
+ * 하는 일: 푸시 권한을 묻고 FCM 토큰을 받아 서버에 저장한다
+ * 연결: lib/firebase, api/fcmApi
+ * 주의: Firebase 값이 없으면 지원 안 함으로 끝난다 (운영에서 꺼 둠)
+ */
 'use client';
 
 import { useEffect, useState, useCallback } from 'react';
@@ -30,9 +36,10 @@ export function useFCM(onNotification?: (data: any) => void): UseFCMReturn {
     const [permission, setPermission] = useState<NotificationPermission>('default');
     const [isSupported, setIsSupported] = useState(false);
     const [isLoading, setIsLoading] = useState(true);
-    const [error, setError] = useState<string | null>(null);
+    const [error] = useState<string | null>(null);   // 지금은 오류를 채우는 곳이 없다
     const [messaging, setMessaging] = useState<Messaging | null>(null);
 
+    /** 토큰을 받아 서버에 저장한다 */
     const fetchAndSaveToken = useCallback(async (msgInstance: Messaging) => {
         try {
             const token = await getFCMToken(msgInstance);
@@ -98,6 +105,7 @@ export function useFCM(onNotification?: (data: any) => void): UseFCMReturn {
         return unsubscribe;
     }, [messaging, onNotification]);
 
+    /** 브라우저 알림 권한을 묻는다 */
     const requestPermission = useCallback(async (): Promise<boolean> => {
         if (!messaging) return false;
         try {
@@ -110,18 +118,19 @@ export function useFCM(onNotification?: (data: any) => void): UseFCMReturn {
             }
             setIsLoading(false);
             return false;
-        } catch (err) {
+        } catch {
             setIsLoading(false);
             return false;
         }
     }, [messaging, fetchAndSaveToken]);
 
+    /** 토큰을 지운다 */
     const clearToken = useCallback(async () => {
         try {
             if (fcmToken) await deleteFCMToken();
             setFcmToken(null);
             localStorage.removeItem('fcmToken');
-        } catch (err) {
+        } catch {
             setFcmToken(null);
             localStorage.removeItem('fcmToken');
         }

@@ -1,3 +1,8 @@
+/**
+ * 기능: 복용 알림 (푸시)
+ * 하는 일: FCM 토큰 저장·삭제·확인, 시험 알림
+ * 연결: /api/v1/notification/token, verify, test, notification/hooks/useFCM
+ */
 import axiosInstance from '@/lib/axios';
 
 /**

@@ -1,4 +1,8 @@
-import React, { useState, useMemo, useRef, useEffect } from 'react';
+/**
+ * 기능: 내 영양제
+ * 하는 일: 복용 중·중단 탭과 영양제 목록 (더 보기)
+ */
+import { useState, useMemo, useRef, useEffect } from 'react';
 import { CloudSun, Moon, Pill, Plus, Sun } from 'lucide-react';
 import { VStack } from '@astryxdesign/core/VStack';
 import { HStack } from '@astryxdesign/core/HStack';
@@ -21,17 +25,22 @@ interface SupplementListProps {
 
 // 카드 그림 색: 이름으로 고정해 매번 같은 색이 나오게
 const TONES = ['orange', 'blue', 'yellow', 'green', 'purple', 'pink'];
+/** 이름으로 아이콘 색을 고른다 (같은 이름은 같은 색) */
 const toneOf = (name: string) => TONES[[...name].reduce((n, c) => n + c.charCodeAt(0), 0) % TONES.length];
+/** 시각으로 아침·점심·저녁 아이콘 */
 const slot = (t: string) => { const h = Number(t.slice(0, 2)); return h >= 18 ? { Icon: Moon, label: '저녁' } : h >= 12 ? { Icon: CloudSun, label: '점심' } : { Icon: Sun, label: '아침' }; };
 
 type TabType = 'taking' | 'stopped';
 
 const ITEMS_PER_PAGE = 10;
 
+/** 영양제 목록 */
 export default function SupplementList({ items, onItemClick, onAddClick, activeTab, onTabChange, timeOf }: SupplementListProps) {
     const [displayLimit, setDisplayLimit] = useState(ITEMS_PER_PAGE);
 
+    /** 고른 탭의 영양제만 */
     const filteredItems = useMemo(() => items.filter((item) => (item.status || 'taking') === activeTab), [items, activeTab]);
+    /** 보여 줄 만큼만 자른다 */
     const displayedItems = useMemo(() => filteredItems.slice(0, displayLimit), [filteredItems, displayLimit]);
     const hasMore = displayedItems.length < filteredItems.length;
 
@@ -45,6 +54,7 @@ export default function SupplementList({ items, onItemClick, onAddClick, activeT
         return () => observer.disconnect();
     }, [hasMore]);
 
+    /** 탭을 바꾸고 더 보기를 처음으로 */
     const changeTab = (tab: TabType) => {
         setDisplayLimit(ITEMS_PER_PAGE);
         onTabChange(tab);

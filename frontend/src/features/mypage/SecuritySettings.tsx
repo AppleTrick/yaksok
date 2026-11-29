@@ -1,7 +1,12 @@
+/**
+ * 기능: 내 정보
+ * 하는 일: 비밀번호 변경과 회원 탈퇴
+ * 연결: services/userService.changePassword, WithdrawalModal
+ * 주의: 비밀번호 변경 API(PUT /api/v1/user/password)가 백엔드에 없어 늘 실패한다
+ */
 'use client';
 
 import React, { useState } from 'react';
-import { useRouter } from 'next/navigation';
 import { ShieldCheck, UserX } from 'lucide-react';
 import { VStack } from '@astryxdesign/core/VStack';
 import { HStack } from '@astryxdesign/core/HStack';
@@ -16,8 +21,8 @@ import { useUserInfo } from '@/services/useUserInfo';
 import WithdrawalModal from './WithdrawalModal';
 import '@/features/page.css';
 
+/** 보안 설정 화면 */
 export default function SecuritySettings() {
-    const router = useRouter();
     const [submitting, setSubmitting] = useState(false);
 
     // User info for withdrawal verification
@@ -30,11 +35,13 @@ export default function SecuritySettings() {
     const [confirmPassword, setConfirmPassword] = useState('');
 
 
+    /** 8자 이상, 영문·숫자·특수문자 */
     const validatePassword = (password: string) => {
         const regex = /^(?=.*[a-zA-Z])(?=.*[0-9])(?=.*[!@#$%^&*]).{8,}$/;
         return regex.test(password);
     };
 
+    /** 비밀번호 변경을 요청한다 */
     const handlePasswordChange = async (e: React.FormEvent) => {
         e.preventDefault();
         if (!currentPassword || !newPassword || !confirmPassword) {
@@ -65,6 +72,7 @@ export default function SecuritySettings() {
         setSubmitting(false);
     };
 
+    /** 탈퇴 확인 창을 연다 */
     const handleWithdrawalClick = () => {
         if (!userEmail) {
             alert("사용자 정보를 불러오는 중입니다. 잠시 후 다시 시도해주세요.");

@@ -1,3 +1,8 @@
+/**
+ * 기능: 내 영양제
+ * 하는 일: 이름과 알림 시간으로 영양제를 직접 등록하거나 고친다
+ * 연결: supplementApi.createUserProduct, notificationApi, ScheduleContext
+ */
 import React, { useState } from 'react';
 import { useRouter } from 'next/navigation';
 import { useScheduleContext } from '@/features/notification/contexts/ScheduleContext';
@@ -30,6 +35,7 @@ const MEAL_LABELS: Record<MealCategory, { label: string; icon: React.ReactNode }
     'pre_sleep': { label: '취침전', icon: <Clock size={16} /> }
 };
 
+/** 직접 등록 폼 */
 export default function ManualRegistrationForm({ onClose, initialData }: ManualRegistrationFormProps) {
     const router = useRouter();
     const { addMedication } = useScheduleContext();
@@ -38,6 +44,7 @@ export default function ManualRegistrationForm({ onClose, initialData }: ManualR
     const [mealCategory, setMealCategory] = useState<MealCategory>('post_meal');
     const [isSaving, setIsSaving] = useState(false);
 
+    /** 영양제를 만들고 알림을 맞춘다 */
     const handleSubmit = async (e: React.FormEvent) => {
         e.preventDefault();
 

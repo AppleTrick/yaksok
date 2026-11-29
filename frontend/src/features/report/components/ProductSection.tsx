@@ -1,6 +1,10 @@
+/**
+ * 기능: 영양제 리포트 (예전)
+ * 하는 일: 제품 목록 칸
+ * 주의: 어디서도 쓰지 않는다
+ */
 "use client";
 
-import React from 'react';
 import { Pill, Sparkles } from 'lucide-react';
 
 interface Product {
@@ -12,6 +16,7 @@ interface ProductSectionProps {
     products: Product[];
 }
 
+/** 제품 목록 */
 export default function ProductSection({ products }: ProductSectionProps) {
     return (
         <section className="report-section-wrap">

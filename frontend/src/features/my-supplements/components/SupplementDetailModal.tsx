@@ -1,3 +1,7 @@
+/**
+ * 기능: 내 영양제
+ * 하는 일: 영양제 하나의 요일과 복용 상태를 보고 고친다
+ */
 import React, { useState, useEffect } from 'react';
 import { Pill, Coffee, Moon, Sun, Trash2 } from 'lucide-react';
 import { Dialog, DialogHeader } from '@astryxdesign/core/Dialog';
@@ -61,6 +65,7 @@ const SupplementDetailModal: React.FC<SupplementDetailModalProps> = ({
         }
     }, [isOpen, item, schedules]);
 
+    /** 고른 요일을 주기로 저장한다 */
     const handleSave = () => {
         const newCycle: Cycle = { type: 'weekly', daysOfWeek: selectedDays };
         const updatedItem: MedicationItem = { ...item, nickname: name, ingredients, cautions, cycle: newCycle };

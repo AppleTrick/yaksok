@@ -1,4 +1,9 @@
-import React, { useState } from 'react';
+/**
+ * 기능: 복용 알림
+ * 하는 일: 알림 일정 하나를 보여 주고 먹음·나중에를 고르는 창
+ * 주의: 어느 화면도 쓰지 않는다 (지금은 NotificationToast가 이 일을 한다)
+ */
+import { useState } from 'react';
 import { Dialog, DialogHeader } from '@astryxdesign/core/Dialog';
 import { VStack } from '@astryxdesign/core/VStack';
 import { HStack } from '@astryxdesign/core/HStack';
@@ -21,6 +26,7 @@ interface NotificationModalProps {
 export default function NotificationModal({ isOpen, onClose, schedule, eventId, onConfirm, onSnooze }: NotificationModalProps) {
     const [isProcessing, setIsProcessing] = useState(false);
 
+    /** 먹음을 눌렀을 때 */
     const handleConfirmClick = async () => {
         setIsProcessing(true);
         for (const item of schedule.items) {
@@ -31,6 +37,7 @@ export default function NotificationModal({ isOpen, onClose, schedule, eventId, 
         onClose();
     };
 
+    /** 나중에를 눌렀을 때 */
     const handleSnoozeClick = async () => {
         setIsProcessing(true);
         await onSnooze(eventId);

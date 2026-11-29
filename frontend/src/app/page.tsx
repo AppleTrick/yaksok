@@ -1,3 +1,8 @@
+/**
+ * 기능: 홈
+ * 하는 일: / 화면. 인사, 지금 먹을 영양제, 오늘 일정을 보여 주고 먹음 표시를 한다
+ * 연결: ScheduleContext, features/home/components/*, services/useUserInfo
+ */
 "use client";
 
 import { useState, useEffect } from "react";
@@ -18,6 +23,7 @@ const getGreeting = (date: Date): string => {
   return "편안한 밤 되세요,";
 };
 
+/** 홈 화면 */
 export default function Home() {
   const [userName, setUserName] = useState("사용자");
   const [isLoading, setIsLoading] = useState(true);
@@ -28,6 +34,7 @@ export default function Home() {
     setToday(new Date());
     refreshSchedules();
 
+    /** 사용자 이름과 오늘 일정을 다시 읽는다 */
     const loadData = async () => {
       setIsLoading(true);
       try {
