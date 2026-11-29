@@ -1,4 +1,4 @@
-# 운영 서버 compose 중 약속 부분 (2026-11-29 기준 운영과 같다)
+# 운영 서버 compose 중 약속 부분 (2026-11-29, 새 AI 서버 전환 반영)
 #
 # 운영 서버의 /home/ubuntu/project/docker-compose.yml 은 git이 아니고 다른 서비스와 함께 쓰는 파일이다.
 # 약속 부분을 바꿀 때는 이 파일을 먼저 PR로 고치고, 머지한 뒤 서버 파일에 같은 내용을 옮긴다.
@@ -31,13 +31,26 @@ services:
       - "traefik.http.services.yaksok-back.loadbalancer.server.port=8080"
 
   yaksok-fastapi:
+    # 2026-11-29: 새 AI 서버(ONNX + RapidOCR, 외부 API 없음)로 전환. 모델 파일 model/Version3.onnx 는 서버에만 있다.
+    # 되돌리기: dockerfile 줄, ANALYZE_WORKERS·ORT_THREADS, 한도, healthcheck를 빼고 백엔드 FASTAPI_URL을 /ai/v1/analyze2로
     build:
       context: ./apps/yaksok/fastapi
+      dockerfile: onnx.Dockerfile
     container_name: yaksok-fastapi
     restart: always
     environment:
       - OTEL_EXPORTER_OTLP_ENDPOINT=http://tempo:4318
       - OTEL_SERVICE_NAME=yaksok-fastapi
+      - ANALYZE_WORKERS=2   # 2코어 서버에서 k6로 잰 값 (docs/report/LOAD_TEST_REPORT.md 5절)
+      - ORT_THREADS=1
+    cpus: 1.5               # 같은 서버의 다른 서비스 몫을 남긴다
+    mem_limit: 1536m
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8000/ready')"]
+      interval: 15s
+      timeout: 5s
+      start_period: 30s
+      retries: 3
     logging: *default-logging
     networks:
       - proxy

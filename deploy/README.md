@@ -21,3 +21,4 @@
 
 - `yaksok-fastapi`: `traefik.enable=false`. AI 서버를 밖으로 내보내지 않는다 (백엔드는 도커 안쪽 주소로 부른다)
 - 백엔드 `.env`: Groq 모델 `openai/gpt-oss-120b` / `openai/gpt-oss-20b`, Firebase·카카오 관련 값 비움 (운영에서 꺼 둠)
+- `yaksok-fastapi`: 새 AI 서버로 전환 (`onnx.Dockerfile`, 동시 2, 연산 스레드 1, CPU 1.5, 메모리 1.5GB, `/ready` healthcheck). 백엔드 `FASTAPI_URL`은 `/ai/v1/analyze3`. 측정 근거: [부하 시험 리포트 5절](../docs/report/LOAD_TEST_REPORT.md)
