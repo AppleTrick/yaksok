@@ -79,6 +79,8 @@ Cloudflare → Traefik (ARM 서버, Docker Compose)
 | [데이터 파이프라인](./DataPipeLine/PROJECT_REPORT.md) | YOLO 모델 V1 → V3 (mAP@50 0.814) |
 | **계획** | |
 | [DB 재구축 계획](./docs/plan/DB_REBUILD_PLAN.md) | 성분 적재율 52% → 80% 이상, 제품 구분 키 |
+| **운영** | |
+| [배포 설정](./deploy/README.md) | 운영 서버의 약속 compose와 변수 이름. 서버를 바꾸는 순서 |
 | **작업 규칙** | |
 | [CLAUDE.md](./CLAUDE.md), [디자인 문서](./frontend/DESIGN.md) | 화면 작업 규칙, 디자인 토큰, 검사 방법 |
 | [작업 기록](./docs/history/) | 날짜별 작업 내역 |
