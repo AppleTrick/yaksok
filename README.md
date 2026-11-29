@@ -131,6 +131,7 @@ Cloudflare → Traefik (ARM 서버, Docker Compose)
 | [시스템 아키텍처](./docs/ARCHITECTURE.md) | 구성, 분석·알림·인증 흐름, 배포 |
 | [개발 여정](./docs/DEVELOPMENT_HISTORY.md) | 프로젝트 기간부터 이후 개선까지, 왜 그렇게 했는지 |
 | [트러블슈팅](./docs/TROUBLESHOOTING.md) | 문제별 증상 → 원인 → 수정 |
+| [기능 지도](./docs/FEATURES.md) | 기능별 요구사항과 상태, 흐름, 코드에 박힌 값, 알려진 문제, 파일·함수별 설명 |
 | **보고서** | |
 | [AI 분석: 외부 API 없이](./docs/report/AI_ONNX_REPORT.md) | ONNX + RapidOCR로 바꾼 이유, 방식, 정확도, 한계 (2026-11) |
 | [부하 시험과 임계점](./docs/report/LOAD_TEST_REPORT.md) | k6로 운영 서버에서 잰 한계, 토큰 버킷·입장 제한·서킷 브레이커 (2026-11) |
