@@ -17,7 +17,8 @@ import java.util.List;
 public class OverdoseCheckResponse {
     private Long userId; // 사용자 ID
     private boolean hasAnyOverdose; // 하나라도 과복용인지
-    private int overdoseCount; // 과복용 성분 개수
+    private int overdoseCount; // 식약처 범위를 넘은 성분 개수 (주의)
+    private int dangerCount; // 상한섭취량을 넘은 성분 개수 (위험)
     private int totalIngredientCount; // 전체 성분 개수
     private List<IngredientOverdoseResult> results; // 성분별 결과
 }

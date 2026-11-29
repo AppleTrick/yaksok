@@ -3,7 +3,9 @@
 .rp-icon { flex: none; width: 48px; height: 48px; display: grid; place-items: center; border-radius: var(--radius-element); background: var(--color-accent-muted); color: var(--color-icon-accent); }
 .rp-ings { list-style: none; }
 
-/* 결론 카드: 주의면 호박, 안전이면 초록 */
+/* 결론 카드: 위험(상한섭취량 넘음)이면 빨강, 주의(식약처 범위 넘음)면 호박, 안전이면 초록 */
+.rp-verdict.danger { background: linear-gradient(150deg, var(--color-error-muted), color-mix(in srgb, var(--color-error-muted) 60%, var(--color-background-card))); }
+.rp-verdict.danger .rp-lamp i.on { background: var(--color-error); }
 .rp-verdict.warn { background: linear-gradient(150deg, var(--color-warning-muted), color-mix(in srgb, var(--color-warning-muted) 60%, var(--color-background-card))); }
 .rp-verdict.ok { background: linear-gradient(150deg, var(--color-success-muted), color-mix(in srgb, var(--color-success-muted) 60%, var(--color-background-card))); }
 .rp-lamp i { width: 34px; height: 8px; border-radius: 9px; background: color-mix(in srgb, var(--color-text-primary) 10%, transparent); }
@@ -16,6 +18,7 @@
 .rp-bar .mine { left: 0; border-radius: var(--radius-full) 0 0 var(--radius-full); background: var(--color-icon-disabled); }
 .rp-bar .add { border-radius: 0 var(--radius-full) var(--radius-full) 0; background: var(--color-success); }
 .rp-ings .warning .rp-bar .add { background: var(--color-warning); }
+.rp-ings .danger .rp-bar .add { background: var(--color-error); }
 .rp-bar .limit { position: absolute; top: -6px; bottom: -6px; width: 3px; margin-left: -1.5px; border-radius: 2px; background: var(--color-text-primary); }
 
 .rp-bottom { position: fixed; left: 50%; bottom: 0; transform: translateX(-50%); width: 100%; max-width: var(--app-max); padding: 12px var(--page-x) calc(16px + var(--safe-bottom)); background: linear-gradient(to top, var(--color-background-body) 70%, transparent); z-index: var(--z-sticky); }

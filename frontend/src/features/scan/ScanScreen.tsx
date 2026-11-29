@@ -153,7 +153,7 @@ export default function ScanScreen({ src, onRetake, onReport }: {
 /** 예전 결과 화면의 요약 (찾은 제품, 성분, 주의 성분) */
 function Summary({ result, items }: { result: ScanResult; items: ReportItem[] }) {
     const ingredients = items.reduce((n, x) => n + x.ingredients.length, 0);
-    const warnings = items.reduce((n, x) => n + x.ingredients.filter((g) => g.status === 'warning').length, 0);
+    const warnings = items.reduce((n, x) => n + x.ingredients.filter((g) => g.status === 'warning' || g.status === 'danger').length, 0);
     return (
         <>
             <HStack gap={2}>
