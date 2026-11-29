@@ -145,7 +145,7 @@ export default function LabelRegisterScreen() {
                                                     <Text size="sm" color="secondary">라벨: {x.line}</Text>
                                                     {x.maxAmount !== null && (
                                                         <Text size="sm" color={over ? 'inherit' : 'secondary'} className={over ? 'lb-over' : undefined}>
-                                                            하루 상한 {fmt(x.maxAmount)}{x.unit}{over ? ' · 이 제품만으로 넘어요' : ''}
+                                                            식약처 권장 범위 {fmt(x.maxAmount)}{x.unit}까지{over ? ' · 이 제품만으로 넘어요' : ''}
                                                         </Text>
                                                     )}
                                                 </VStack>

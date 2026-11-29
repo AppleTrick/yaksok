@@ -13,7 +13,7 @@ import com.ssafy.yaksok.global.common.unit.UnitConverter;
 import com.ssafy.yaksok.ingredient.entity.Ingredient;
 import com.ssafy.yaksok.ingredient.repository.IngredientRepository;
 import com.ssafy.yaksok.ingredient.util.IngredientNameNormalizer;
-import com.ssafy.yaksok.ingredient.util.NutrientReferenceData;
+import com.ssafy.yaksok.ingredient.service.UpperLimitService;
 import com.ssafy.yaksok.product.entity.Product;
 import com.ssafy.yaksok.product.entity.ProductIngredient;
 import com.ssafy.yaksok.product.repository.ProductIngredientRepository;
@@ -52,7 +52,7 @@ public class OcrAnalysisService {
         private final ProductVerificationPrompt productVerificationPrompt;
         private final IntakeTimePrompt intakeTimePrompt;
         private final IngredientNameNormalizer ingredientNameNormalizer;
-        private final NutrientReferenceData nutrientReferenceData;
+        private final UpperLimitService upperLimitService;
 
         /**
          * FastAPI 분석 결과를 정제하여 최종 응답 생성 (병렬 처리)
@@ -176,7 +176,7 @@ public class OcrAnalysisService {
                                                 System.currentTimeMillis() - llmIngStart);
                         } else {
                                 // 성분 있으면 바로 사용
-                                ingredients = buildIngredientInfoList(productIngredients, currentIntakeMap);
+                                ingredients = buildIngredientInfoList(productIngredients, currentIntakeMap, Map.of());   // 옛 경로: 상한섭취량 판정 없음
                         }
                 } else {
                         // 3단계: DB에 없으면 GMS 호출하여 제품/성분 정보 추출 및 저장
@@ -342,12 +342,14 @@ public class OcrAnalysisService {
         /** DB에 있는 성분만. 없으면 빈 목록 (지어내지 않는다) */
         public List<SupplementAnalysisResponse.ProductIngredientInfo> ingredientsOf(Long userId, Product product) {
                 List<ProductIngredient> list = product.getProductIngredients();
-                return list == null || list.isEmpty() ? List.of() : buildIngredientInfoList(list, getCurrentUserIntake(userId));
+                return list == null || list.isEmpty() ? List.of()
+                                : buildIngredientInfoList(list, getCurrentUserIntake(userId), upperLimitService.forUser(userId));
         }
 
         private List<SupplementAnalysisResponse.ProductIngredientInfo> buildIngredientInfoList(
                         List<ProductIngredient> productIngredients,
-                        Map<String, IngredientIntakeInfo> currentIntakeMap) {
+                        Map<String, IngredientIntakeInfo> currentIntakeMap,
+                        Map<Long, BigDecimal> upperLimits) {
 
                 List<SupplementAnalysisResponse.ProductIngredientInfo> result = new ArrayList<>();
 
@@ -367,10 +369,15 @@ public class OcrAnalysisService {
                         // totalAmount 계산
                         BigDecimal totalAmount = myAmount.add(amount);
 
-                        // status 판정 (maxIntakeValue 초과 시 warning)
-                        String status = maxIntake == null ? "unknown" : "safe";   // 상한을 모르면 안전하다고 말하지 않는다
+                        // 두 기준: 식약처 고시 일일섭취량 범위를 넘으면 warning(주의),
+                        // 상한섭취량(2025 한국인 영양소 섭취기준)을 넘으면 danger(위험)
+                        BigDecimal upperLimit = upperLimits.get(pi.getIngredient().getId());
+                        String status = maxIntake == null && upperLimit == null ? "unknown" : "safe";   // 기준을 모르면 안전하다고 말하지 않는다
                         if (maxIntake != null && totalAmount.compareTo(maxIntake) > 0) {
                                 status = "warning";
+                        }
+                        if (upperLimit != null && totalAmount.compareTo(upperLimit) > 0) {
+                                status = "danger";
                         }
 
                         result.add(SupplementAnalysisResponse.ProductIngredientInfo.builder()
@@ -381,6 +388,7 @@ public class OcrAnalysisService {
                                         .totalAmount(totalAmount.setScale(2, RoundingMode.HALF_UP).toString())
                                         .status(status)
                                         .maxAmount(maxIntake == null ? null : maxIntake.setScale(2, RoundingMode.HALF_UP).toString())
+                                        .upperLimit(upperLimit == null ? null : upperLimit.stripTrailingZeros().toPlainString())
                                         .build());
                 }
 
@@ -452,9 +460,9 @@ public class OcrAnalysisService {
                                 BigDecimal finalAmount = conv.isSuccess() ? conv.getAmount() : rawAmount;
                                 String finalUnit = conv.isSuccess() ? conv.getUnit() : rawUnit;
 
-                                // 식약처 기준 섭취량 조회
-                                BigDecimal minIntake = nutrientReferenceData.getRecommendedIntake(ingName);
-                                BigDecimal maxIntake = nutrientReferenceData.getUpperLimit(ingName);
+                                // 기준을 모르는 새 성분은 범위를 비워 둔다 (지어내지 않는다. 옛 경로 전용)
+                                BigDecimal minIntake = null;
+                                BigDecimal maxIntake = null;
 
                                 final BigDecimal finalMinIntake = minIntake != null ? minIntake : BigDecimal.ZERO;
                                 final BigDecimal finalMaxIntake = maxIntake;
@@ -558,14 +566,9 @@ public class OcrAnalysisService {
                                 String finalUnit = conv.isSuccess() ? conv.getUnit() : rawUnit;
 
                                 // 권장섭취량 및 상한섭취량 결정 (LLM 응답 > 식약처 기준 > 기본값)
-                                BigDecimal minIntake = ingInfo.getRecommendedIntakeAsBigDecimal();
-                                if (minIntake == null) {
-                                        minIntake = nutrientReferenceData.getRecommendedIntake(ingName);
-                                }
-                                BigDecimal maxIntake = ingInfo.getUpperLimitAsBigDecimal();
-                                if (maxIntake == null) {
-                                        maxIntake = nutrientReferenceData.getUpperLimit(ingName);
-                                }
+                                // LLM이 낸 권장량·상한은 쓰지 않는다. 기준을 모르는 새 성분은 범위를 비워 둔다 (옛 경로 전용)
+                                BigDecimal minIntake = null;
+                                BigDecimal maxIntake = null;
 
                                 final BigDecimal finalMinIntake = minIntake;
                                 final BigDecimal finalMaxIntake = maxIntake;

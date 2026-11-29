@@ -65,7 +65,8 @@ public class SupplementAnalysisResponse {
         private String unit;
         private String myAmount; // 유저 현재까지 섭취량
         private String totalAmount; // myAmount + amount
-        private String status; // "safe" | "warning" | "unknown"
-        private String maxAmount; // 하루 상한 (모르면 null). 화면이 막대에 상한선을 긋는다
+        private String status; // "safe" | "warning"(식약처 범위 넘음) | "danger"(상한섭취량 넘음) | "unknown"
+        private String maxAmount; // 식약처 고시 일일섭취량 상한 (모르면 null). 화면이 막대에 선을 긋는다
+        private String upperLimit; // 상한섭취량, 2025 한국인 영양소 섭취기준 (없으면 null)
     }
 }

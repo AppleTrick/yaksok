@@ -4,8 +4,10 @@ export interface Ingredient {
     unit: string;
     myAmount?: string; // 이미 먹고 있는 양
     totalAmount: string;
-    status: 'safe' | 'warning' | 'unknown';
-    maxAmount?: string | null; // 하루 상한 (모르면 없음)
+    // warning: 식약처 고시 일일섭취량 범위를 넘음 (주의), danger: 상한섭취량을 넘음 (위험, 2025 한국인 영양소 섭취기준)
+    status: 'safe' | 'warning' | 'danger' | 'unknown';
+    maxAmount?: string | null; // 식약처 고시 일일섭취량 상한 (모르면 없음)
+    upperLimit?: string | null; // 상한섭취량 (없으면 없음)
 }
 
 export interface Candidate {

@@ -57,7 +57,10 @@ export default function ReportPage() {
     if (!items.length) return null;
 
     const all = items.flatMap((x) => x.ingredients);
-    const warned = [...new Set(all.filter((g) => g.status === 'warning').map((g) => g.name))];
+    // 위험: 상한섭취량(2025 한국인 영양소 섭취기준)을 넘음. 주의: 식약처 고시 일일섭취량 범위를 넘음
+    const danger = [...new Set(all.filter((g) => g.status === 'danger').map((g) => g.name))];
+    const warned = [...new Set(all.filter((g) => g.status === 'warning' || g.status === 'danger').map((g) => g.name))];
+    const level = danger.length ? 'danger' : warned.length ? 'warn' : 'ok';
     const registrable = items.filter((x) => x.productId !== null);
     const item = items[tab];
 
@@ -103,14 +106,17 @@ export default function ReportPage() {
             </HStack>
 
             {/* 결론부터: 안전한지 한 문장 (신호등) */}
-            <Card className={`rp-verdict ${warned.length ? 'warn' : 'ok'}`}>
+            <Card className={`rp-verdict ${level}`}>
                 <VStack gap={2}>
-                    <HStack gap={1} className="rp-lamp" aria-hidden="true"><i className="on" /><i className={warned.length ? 'on' : ''} /><i /></HStack>
+                    <HStack gap={1} className="rp-lamp" aria-hidden="true"><i className="on" /><i className={level !== 'ok' ? 'on' : ''} /><i className={level === 'danger' ? 'on' : ''} /></HStack>
                     <Heading level={2}>
-                        {warned.length ? `${warned.join(', ')} 성분이 하루 상한을 넘어요` : '모든 성분이 하루 상한 안이에요'}
+                        {danger.length ? `${danger.join(', ')} 성분이 상한섭취량을 넘어요`
+                            : warned.length ? `${warned.join(', ')} 성분이 권장 범위를 넘어요` : '모든 성분이 권장 범위 안이에요'}
                     </Heading>
                     <Text color="secondary">
-                        {warned.length ? '지금 드시는 영양제와 합친 양이에요. 등록 전에 양을 조절해 주세요.' : `영양제 ${items.length}개, 성분 ${all.length}개를 지금 드시는 것과 합쳐 봤어요.`}
+                        {danger.length ? '지금 드시는 영양제와 합친 양이 몸에 해로울 수 있는 양(한국인 영양소 섭취기준 상한섭취량)을 넘어요.'
+                            : warned.length ? '지금 드시는 영양제와 합친 양이 식약처 건강기능식품 하루 섭취량 범위를 넘어요. 등록 전에 양을 확인해 주세요.'
+                            : `영양제 ${items.length}개, 성분 ${all.length}개를 지금 드시는 것과 합쳐 봤어요.`}
                     </Text>
                 </VStack>
             </Card>
@@ -131,7 +137,7 @@ export default function ReportPage() {
                         </VStack>
                     </HStack>
 
-                    <HStack hAlign="between" vAlign="center"><Heading level={3}>성분 {item.ingredients.length}개</Heading><Text size="sm" color="secondary">세로 선 = 하루 상한</Text></HStack>
+                    <HStack hAlign="between" vAlign="center"><Heading level={3}>성분 {item.ingredients.length}개</Heading><Text size="sm" color="secondary">세로 선 = 권장 범위 끝</Text></HStack>
                     {item.ingredients.length ? (
                         <VStack gap={4} as="ul" className="rp-ings">{item.ingredients.map((g) => <IngredientRow key={g.name} g={g} />)}</VStack>
                     ) : (
@@ -170,7 +176,7 @@ export default function ReportPage() {
             <Dialog isOpen={warning !== null} onOpenChange={(open) => !open && setWarning(null)} width="min(400px, 100%)">
                 <DialogHeader title="섭취량 주의" onOpenChange={(open) => !open && setWarning(null)} />
                 <VStack gap={3} padding={4}>
-                    <Banner status="warning" title="지금 드시는 영양제와 합치면 아래 성분이 상한 섭취량을 넘어요." />
+                    <Banner status={danger.length ? 'error' : 'warning'} title={danger.length ? '지금 드시는 영양제와 합치면 아래 성분이 상한섭취량을 넘는 것이 있어요.' : '지금 드시는 영양제와 합치면 아래 성분이 권장 범위를 넘어요.'} />
                     <List hasDividers>{warning?.map((n) => <ListItem key={n} label={n} />)}</List>
                     <Text color="secondary" size="sm">과다 섭취는 부작용이 생길 수 있어요. 섭취량을 조절해 주세요.</Text>
                     <HStack gap={2} hAlign="end">
@@ -191,12 +197,13 @@ function IngredientRow({ g }: { g: Ingredient }) {
     // 막대 눈금: 합친 양과 상한 중 큰 쪽이 막대의 85%가 되게
     const scale = Math.max(mine + add, max) / 0.85 || 1;
     const pct = (v: number) => `${Math.min(100, (v / scale) * 100)}%`;
-    const label = g.status === 'warning' ? '상한 넘음' : g.status === 'unknown' ? '상한 정보 없음' : '안전';
+    const ul = g.upperLimit ? num(g.upperLimit) : 0;
+    const label = g.status === 'danger' ? '위험' : g.status === 'warning' ? '범위 넘음' : g.status === 'unknown' ? '기준 정보 없음' : '안전';
     return (
         <li className={g.status}>
             <HStack hAlign="between" vAlign="center" gap={2}>
                 <Text weight="semibold">{g.name}</Text>
-                <Badge variant={g.status === 'warning' ? 'warning' : g.status === 'unknown' ? 'neutral' : 'success'} label={label} />
+                <Badge variant={g.status === 'danger' ? 'error' : g.status === 'warning' ? 'warning' : g.status === 'unknown' ? 'neutral' : 'success'} label={label} />
             </HStack>
             <div className="rp-bar" aria-hidden>
                 <i className="mine" style={{ width: pct(mine) }} />
@@ -205,7 +212,8 @@ function IngredientRow({ g }: { g: Ingredient }) {
             </div>
             <Text color="secondary" size="sm" hasTabularNumbers>
                 {mine > 0 && <>지금 {fmt(mine)} + </>}이 제품 {fmt(add)} = <Text weight="bold" color="primary" size="sm">{fmt(mine + add)} {g.unit}</Text>
-                {max > 0 && <> · 상한 {fmt(max)} {g.unit}</>}
+                {max > 0 && <> · 권장 범위 {fmt(max)} {g.unit}까지</>}
+                {ul > 0 && <> · 상한섭취량 {fmt(ul)} {g.unit}</>}
             </Text>
         </li>
     );
