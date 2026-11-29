@@ -59,13 +59,14 @@ public interface OverdoseRepository extends JpaRepository<UserProduct, Long> {
             @Param("dailyDose") Integer dailyDose);
 
     /**
-     * DB에 없어 직접 등록한 제품(사용자가 성분표로 확인한 성분)의 성분별 일일 섭취량
+     * DB에 없어 직접 등록한 제품(사용자가 성분표로 확인한 성분)의 성분별 일일 섭취량.
+     * 성분표는 "1일 섭취량당"으로 적혀 있으므로 그대로 하루 양이다. 하루 몇 번(dailyDose)은 알림에만 쓰고 곱하지 않는다
      */
     @Query("""
                 SELECT new com.ssafy.yaksok.analyze.dto.IngredientSummary(
                     i.id,
                     i.ingredientName,
-                    CAST(SUM(upi.amount * COALESCE(up.dailyDose, 1) * COALESCE(up.doseAmount, 1.0)) AS double),
+                    CAST(SUM(upi.amount) AS double),
                     upi.unit,
                     CAST(i.maxIntakeValue AS double),
                     CAST(i.minIntakeValue AS double)

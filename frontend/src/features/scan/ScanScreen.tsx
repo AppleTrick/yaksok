@@ -70,7 +70,7 @@ export default function ScanScreen({ src, onRetake, onReport }: {
 
     const items: ReportItem[] = (result?.products ?? []).flatMap((p, i) => {
         const c = p.candidates.find((x) => x.name === picks[i]);
-        return c ? [{ productId: c.productId, name: c.name, ingredients: c.ingredients, intakeTime: p.intakeTime, intakeCategory: p.intakeCategory }] : [];
+        return c ? [{ productId: c.productId, name: c.name, ingredients: c.ingredients, intakeMethod: c.intakeMethod ?? null, intakeTime: p.intakeTime, intakeCategory: p.intakeCategory }] : [];
     });
     const title = analyzing ? 'AI 분석' : !result ? '사진 확인' : phase === 'done' ? '분석 결과' : 'AI 분석';
 
