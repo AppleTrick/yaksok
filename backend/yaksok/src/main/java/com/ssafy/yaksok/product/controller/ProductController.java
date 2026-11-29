@@ -79,6 +79,18 @@ public class ProductController {
         return ResponseUtil.ok();
     }
 
+    /**
+     * DB에 없는 제품을 성분표에서 확인한 성분과 함께 등록
+     * POST /api/v1/products/user/custom
+     */
+    @PostMapping("/user/custom")
+    public ResponseEntity<ApiResponse<Long>> registerCustomProduct(
+            @AuthenticationPrincipal UserPrincipal principal,
+            @jakarta.validation.Valid @RequestBody com.ssafy.yaksok.product.dto.RegisterCustomProductRequest request) {
+        log.info("DB에 없는 제품 등록 요청: userId={}, 성분 {}개", principal.getUserId(), request.getIngredients().size());
+        return ResponseUtil.ok(userProductNotificationService.registerCustomProduct(principal.getUserId(), request));
+    }
+
     @PostMapping("/user/self")
     public ResponseEntity<ApiResponse<Void>> registerUserProductSelf(
             @AuthenticationPrincipal UserPrincipal principal,

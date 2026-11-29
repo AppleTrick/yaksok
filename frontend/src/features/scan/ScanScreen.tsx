@@ -1,6 +1,7 @@
 'use client';
 
 import { useEffect, useState } from 'react';
+import { useRouter } from 'next/navigation';
 import { Theme } from '@astryxdesign/core/theme';
 import { HStack } from '@astryxdesign/core/HStack';
 import { VStack } from '@astryxdesign/core/VStack';
@@ -12,7 +13,7 @@ import { Banner } from '@astryxdesign/core/Banner';
 import { EmptyState } from '@astryxdesign/core/EmptyState';
 import { Badge } from '@astryxdesign/core/Badge';
 import { themes, defaultThemeSlug } from '@/astryx-themes';
-import { ArrowRight, Check, CircleHelp, RotateCcw, ScanLine, ScanText, Search, Sparkles, X } from 'lucide-react';
+import { ArrowRight, Check, CircleHelp, ClipboardList, RotateCcw, ScanLine, ScanText, Search, Sparkles, X } from 'lucide-react';
 import ScanStage, { COLORS, Phase, usePhases } from './ScanStage';
 import { Candidate, Found, ReportItem, ScanError, ScanResult, analyze } from './types';
 import './scan.css';
@@ -36,6 +37,7 @@ const initialPick = (p: Found): string | null =>
 export default function ScanScreen({ src, onRetake, onReport }: {
     src: string; onRetake: () => void; onReport: (items: ReportItem[]) => void;
 }) {
+    const router = useRouter();
     const [result, setResult] = useState<ScanResult | null>(null);
     const [analyzing, setAnalyzing] = useState(false);
     const [error, setError] = useState('');
@@ -130,7 +132,8 @@ export default function ScanScreen({ src, onRetake, onReport }: {
                             )}
                             {found && (
                                 <Picker candidates={found.candidates} sure={found.name} legacy={result.legacy} picked={picks[selected]}
-                                    onPick={(name) => setPicks((v) => v.map((x, i) => (i === selected ? name : x)))} />
+                                    onPick={(name) => setPicks((v) => v.map((x, i) => (i === selected ? name : x)))}
+                                    onNotListed={() => router.push(`/my-supplements/label?scanned=${encodeURIComponent(found.name ?? found.candidates[0]?.name ?? '')}`)} />
                             )}
                         </>
                     )}
@@ -177,11 +180,19 @@ function SummaryStat({ value, label, warn }: { value: React.ReactNode; label: st
 }
 
 /** 확실하지 않을 때만 사람이 고른다. 고르지 않은 제품은 리포트에 넣지 않는다. */
-function Picker({ candidates, sure, legacy, picked, onPick }: {
+function Picker({ candidates, sure, legacy, picked, onPick, onNotListed }: {
     candidates: Candidate[]; sure: string | null; legacy: boolean; picked: string | null; onPick: (name: string | null) => void;
+    onNotListed: () => void;
 }) {
+    // DB(식약처 데이터)에 없는 제품: 포장 뒷면 성분표를 찍어 내 영양제로 등록한다
+    const notListed = <Button variant="secondary" width="100%" icon={<ClipboardList size={18} />} label="목록에 없어요 · 성분표로 등록" onClick={onNotListed} />;
     if (!candidates.length) {
-        return <EmptyState isCompact icon={<CircleHelp size={28} />} title="이 제품은 알 수 없어요" description="병이나 상자에서 이름을 읽지 못했어요. 이름이 크게 보이게 다시 찍어 주세요." />;
+        return (
+            <>
+                <EmptyState isCompact icon={<CircleHelp size={28} />} title="이 제품은 알 수 없어요" description="이름을 읽지 못했거나 제품 목록에 없어요. 다시 찍거나, 포장 뒷면 성분표로 등록할 수 있어요." />
+                {notListed}
+            </>
+        );
     }
     return (
         <>
@@ -201,6 +212,7 @@ function Picker({ candidates, sure, legacy, picked, onPick }: {
                 {legacy ? '성분은 AI가 추정한 값일 수 있어요. ' : '숫자는 사진의 글자와 겹치는 정도예요. '}
                 포장의 이름과 함량을 꼭 비교해 주세요. 다시 누르면 선택이 풀려요.
             </p>
+            {!picked && notListed}
         </>
     );
 }

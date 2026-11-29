@@ -54,4 +54,38 @@ public interface OverdoseRepository extends JpaRepository<UserProduct, Long> {
     List<IngredientSummary> findIngredientsByProductId(
             @Param("productId") Long productId,
             @Param("dailyDose") Integer dailyDose);
+
+    /**
+     * DB에 없어 직접 등록한 제품(사용자가 성분표로 확인한 성분)의 성분별 일일 섭취량
+     */
+    @Query("""
+                SELECT new com.ssafy.yaksok.analyze.dto.IngredientSummary(
+                    i.id,
+                    i.ingredientName,
+                    CAST(SUM(upi.amount * COALESCE(up.dailyDose, 1) * COALESCE(up.doseAmount, 1.0)) AS double),
+                    upi.unit,
+                    CAST(i.maxIntakeValue AS double),
+                    CAST(i.minIntakeValue AS double)
+                )
+                FROM UserProductIngredient upi
+                JOIN upi.userProduct up
+                JOIN upi.ingredient i
+                WHERE up.user.id = :userId AND up.active = true
+                GROUP BY i.id, i.ingredientName, upi.unit, i.maxIntakeValue, i.minIntakeValue
+            """)
+    List<IngredientSummary> findCustomIngredientSummaryByUserId(@Param("userId") Long userId);
+
+    /**
+     * 내 영양제 전체(DB 제품 + 직접 등록 제품)의 성분별 일일 섭취량. 같은 성분·단위는 더한다
+     */
+    default List<IngredientSummary> findAllIngredientSummaryByUserId(Long userId) {
+        java.util.Map<String, IngredientSummary> merged = new java.util.LinkedHashMap<>();
+        java.util.stream.Stream.concat(findIngredientSummaryByUserId(userId).stream(),
+                        findCustomIngredientSummaryByUserId(userId).stream())
+                .forEach(s -> merged.merge(s.getIngredientId() + "|" + s.getUnit(), s, (a, b) -> {
+                    a.setTotalAmount(a.getTotalAmount() + b.getTotalAmount());
+                    return a;
+                }));
+        return new java.util.ArrayList<>(merged.values());
+    }
 }

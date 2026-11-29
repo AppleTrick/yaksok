@@ -320,7 +320,7 @@ public class OcrAnalysisService {
          * 현재 유저의 성분별 섭취량 조회
          */
         private Map<String, IngredientIntakeInfo> getCurrentUserIntake(Long userId) {
-                List<IngredientSummary> summaries = overdoseRepository.findIngredientSummaryByUserId(userId);
+                List<IngredientSummary> summaries = overdoseRepository.findAllIngredientSummaryByUserId(userId);
                 return summaries.stream()
                                 .collect(Collectors.toMap(
                                                 IngredientSummary::getIngredientName,

@@ -32,6 +32,17 @@ public class UserProductNotificationService {
                 request.getCategory());
     }
 
+    /** DB에 없는 제품: 성분과 함께 등록하고, 시간이 있으면 알림도 만든다 */
+    @Transactional
+    public Long registerCustomProduct(Long userId, com.ssafy.yaksok.product.dto.RegisterCustomProductRequest request) {
+        UserProduct saved = userProductService.registerCustomProduct(userId, request);
+        if (request.getTime() != null && request.getCategory() != null) {
+            notificationService.createNotification(userId, saved.getId(), saved.getNickname(), request.getTime(),
+                    request.getCategory());
+        }
+        return saved.getId();
+    }
+
     @Transactional
     public void registerUserProductWithNotification(Long userId, RegisterUserProductRequest request) {
         // 1. 제품 등록

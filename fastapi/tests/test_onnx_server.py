@@ -57,3 +57,11 @@ def test_close_second_candidate_is_never_confirmed():
 def test_unreadable_label_gives_no_candidates():
     assert usable([{"name": "12종혼합유산균", "score": .295}]) == []
     assert len(usable([{"name": "메가도스C", "score": .45}, {"name": "다른 제품", "score": .2}])) == 1
+
+
+def test_label_pieces_on_same_height_become_one_row():
+    from app.scan.onnx_pipeline import group_rows
+    q = lambda x, y: [[x, y], [x + 50, y], [x + 50, y + 20], [x, y + 20]]
+    rows = group_rows([("1,000mg", .9, q(200, 102)), ("비타민C", .95, q(10, 100)), ("비타민D", .9, q(10, 140)), ("10㎍", .8, q(200, 139))])
+    assert [r["text"] for r in rows] == ["비타민C 1,000mg", "비타민D 10㎍"]
+    assert rows[1]["score"] == .8

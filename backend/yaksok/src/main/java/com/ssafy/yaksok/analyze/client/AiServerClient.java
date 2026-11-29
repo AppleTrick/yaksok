@@ -1,6 +1,7 @@
 package com.ssafy.yaksok.analyze.client;
 
 import com.ssafy.yaksok.analyze.dto.FastApiAnalysisResult;
+import com.ssafy.yaksok.analyze.dto.LabelOcrResult;
 import com.ssafy.yaksok.global.exception.BusinessException;
 import com.ssafy.yaksok.global.exception.ErrorCode;
 import io.github.resilience4j.circuitbreaker.CallNotPermittedException;
@@ -43,6 +44,24 @@ public class AiServerClient {
                 .retrieve()
                 .bodyToMono(FastApiAnalysisResult.class)
                 .block(Duration.ofSeconds(30));
+    }
+
+    /** 성분표 사진을 줄 단위로 읽는다 (AI 서버 /ai/v1/ocr). 분석 주소의 마지막 경로만 바꿔 쓴다 */
+    @CircuitBreaker(name = "fastApiServer", fallbackMethod = "labelUnavailable")
+    public LabelOcrResult readLabel(byte[] image) {
+        MultipartBodyBuilder body = new MultipartBodyBuilder();
+        body.part("file", new ByteArrayResource(image)).filename("label.jpg").contentType(MediaType.IMAGE_JPEG);
+        return webClient.post().uri(url.replaceFirst("/ai/v1/[^/]+$", "/ai/v1/ocr"))
+                .contentType(MediaType.MULTIPART_FORM_DATA)
+                .body(BodyInserters.fromMultipartData(body.build()))
+                .retrieve()
+                .bodyToMono(LabelOcrResult.class)
+                .block(Duration.ofSeconds(30));
+    }
+
+    LabelOcrResult labelUnavailable(byte[] image, Exception e) {
+        unavailable(image, e);
+        return null;   // unavailable 이 항상 예외를 던진다
     }
 
     FastApiAnalysisResult unavailable(byte[] image, Exception e) {

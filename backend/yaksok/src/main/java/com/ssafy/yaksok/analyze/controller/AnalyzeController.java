@@ -11,6 +11,8 @@ import org.springframework.web.bind.annotation.*;
 import org.springframework.web.multipart.MultipartFile;
 import com.ssafy.yaksok.analyze.service.AnalyzeService;
 import com.ssafy.yaksok.analyze.dto.SupplementAnalysisResponse;
+import com.ssafy.yaksok.analyze.dto.LabelParseResponse;
+import com.ssafy.yaksok.analyze.label.LabelService;
 import com.ssafy.yaksok.security.principal.UserPrincipal;
 import org.springframework.security.core.annotation.AuthenticationPrincipal;
 
@@ -28,6 +30,25 @@ public class AnalyzeController {
 
     private final AnalyzeService analyzeService;
     private final RateLimiter rateLimiter;
+    private final LabelService labelService;
+
+    /**
+     * DB에 없는 제품의 성분표(영양·기능정보) 사진을 읽어 성분·함량 후보를 돌려준다. 저장하지 않는다.
+     * POST /api/v1/analyze/label
+     */
+    @PostMapping("/label")
+    public ResponseEntity<ApiResponse<LabelParseResponse>> readLabel(
+            @RequestParam("file") MultipartFile file,
+            @AuthenticationPrincipal UserPrincipal principal) {
+        // 사진 분석과 같은 버킷을 쓴다: AI 서버를 쓰는 요청은 사용자당 합쳐서 센다
+        rateLimiter.check("analyze", principal.getUserId(), 5, Duration.ofSeconds(10));
+        try {
+            return ResponseUtil.ok(labelService.read(file.getBytes()));
+        } catch (java.io.IOException e) {
+            throw new com.ssafy.yaksok.global.exception.BusinessException(
+                    com.ssafy.yaksok.global.exception.ErrorCode.ANALYZE_INVALID_IMAGE);
+        }
+    }
 
     /**
      * 영양제 이미지 분석 및 통합 리포트 생성

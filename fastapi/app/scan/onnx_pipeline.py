@@ -70,6 +70,33 @@ def decode(data: bytes) -> np.ndarray:
     return cv2.cvtColor(np.asarray(rgb), cv2.COLOR_RGB2BGR)
 
 
+def group_rows(items) -> list:
+    """글자 조각을 같은 높이끼리 묶어 한 줄로 만든다.
+    성분표는 "비타민C | 1,000mg | 100%"처럼 칸마다 따로 읽히므로, 세로 가운데가 글자 높이의 절반 안이면 같은 줄로 본다.
+    items: [(글자, 점수, 네 꼭짓점 [[x,y]...])]"""
+    pieces = []
+    for text, score, quad in items:
+        q = np.asarray(quad, dtype=float)
+        pieces.append({"text": text, "score": float(score), "x": float(q[:, 0].min()),
+                       "y": float(q[:, 1].mean()), "h": float(max(1.0, q[:, 1].max() - q[:, 1].min()))})
+    pieces.sort(key=lambda p: p["y"])
+    rows = []
+    for p in pieces:
+        row = rows[-1] if rows else None
+        if row and abs(p["y"] - row["y"]) <= max(row["h"], p["h"]) / 2:
+            row["parts"].append(p)
+            row["y"] = sum(q["y"] for q in row["parts"]) / len(row["parts"])
+            row["h"] = max(row["h"], p["h"])
+        else:
+            rows.append({"parts": [p], "y": p["y"], "h": p["h"]})
+    out = []
+    for row in rows:
+        parts = sorted(row["parts"], key=lambda q: q["x"])
+        out.append({"text": " ".join(q["text"] for q in parts), "score": round(min(q["score"] for q in parts), 3),
+                    "y": row["y"]})
+    return out
+
+
 class OnnxPipeline:
     def __init__(self):
         options = ort.SessionOptions()
@@ -144,6 +171,18 @@ class OnnxPipeline:
         if code == cv2.ROTATE_90_CLOCKWISE:
             return np.stack([y, h - x], 1)
         return np.stack([w - y, x], 1)
+
+    def read_label(self, data: bytes) -> dict:
+        """성분표(영양·기능정보) 사진 전체를 읽어 줄 단위로 돌려준다. 병 찾기는 하지 않는다."""
+        t0 = time.perf_counter()
+        img = decode(data)
+        h, w = img.shape[:2]
+        rows = group_rows([(line.text, line.score, quad) for line, quad in self._read(img)])
+        return {
+            "success": True,
+            "lines": [{"text": r["text"], "score": r["score"], "y": round(r["y"] / h, 4)} for r in rows],
+            "timings_ms": {"total": round((time.perf_counter() - t0) * 1000)},
+        }
 
     def analyze(self, data: bytes) -> dict:
         t0 = time.perf_counter()
