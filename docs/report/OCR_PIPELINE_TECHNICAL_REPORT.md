@@ -1,5 +1,7 @@
 # 🔬 OCR 파이프라인 기술 분석 리포트: PaddleOCR → Google Vision API
 
+> **2026-06 시점 기록.** 그 뒤 2026-11에 외부 API 없는 방식(YOLO ONNX + RapidOCR)을 새로 만들었다 (운영 배포 전): [AI 분석 리포트](./AI_ONNX_REPORT.md)
+
 본 문서는 영양제 분석 파이프라인의 텍스트 추출 단계를 자체 호스팅 PaddleOCR에서
 Google Cloud Vision API로 전환하게 된 배경과, 그 과정에서 발견된 PaddlePaddle/PaddleOCR
 버전 호환성 문제를 분석한 기술 리포트입니다.

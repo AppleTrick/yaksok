@@ -1,0 +1,8 @@
+# 옛 AI 서버(Dockerfile)용. 이 이미지는 폴더 전체를 복사하고 .env와 Google 키 파일을 안에서 읽으므로 그 둘은 빼지 않는다
+venv/
+.venv/
+__pycache__/
+*.pyc
+.pytest_cache/
+# 새 서버용 모델(80MB)은 옛 이미지에 필요 없다
+model/*.onnx
