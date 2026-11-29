@@ -4,7 +4,6 @@ import com.ssafy.yaksok.disease.entity.Disease;
 import com.ssafy.yaksok.disease.entity.UserDisease;
 import com.ssafy.yaksok.disease.repository.DiseaseRepository;
 import com.ssafy.yaksok.disease.repository.UserDiseaseRepository;
-import com.ssafy.yaksok.global.handler.GlobalExceptionHandler;
 import com.ssafy.yaksok.ingredient.entity.Ingredient;
 import com.ssafy.yaksok.ingredient.repository.IngredientRepository;
 import com.ssafy.yaksok.product.entity.Product;
@@ -31,7 +30,6 @@ import org.springframework.transaction.annotation.Transactional;
 
 import java.lang.reflect.Field;
 import java.math.BigDecimal;
-import java.time.LocalDate;
 import java.util.List;
 
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
@@ -39,6 +37,11 @@ import static org.springframework.test.web.servlet.result.MockMvcResultHandlers.
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
+/**
+ * 기능: 계정 — 시험
+ * 하는 일: 내 정보 API가 DB 값을 그대로 돌려주는지.
+ * 주의: 지금 실패한다 (시험용 스프링 환경이 뜨지 않음)
+ */
 @SpringBootTest
 @AutoConfigureMockMvc
 @Transactional

@@ -8,6 +8,10 @@ import lombok.NoArgsConstructor;
 import java.util.List;
 
 /**
+ * 기능: 사진 분석, DB에 없는 제품 찾기
+ * 하는 일: 분석 결과 응답. 찾은 상자마다 후보 제품과 성분(내 섭취량과 합친 주의·위험 상태)을 담는다.
+ * 연결: ScanResultService, ProductLookupService가 만들고 화면 features/scan·report가 읽는다
+ *
  * 영양제 분석 결과 응답 DTO
  * FastAPI 분석 결과를 DB/LLM으로 정제 후 프론트엔드에 반환
  */

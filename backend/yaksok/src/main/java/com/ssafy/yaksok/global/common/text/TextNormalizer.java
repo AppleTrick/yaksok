@@ -4,6 +4,10 @@ import lombok.Getter;
 import org.springframework.stereotype.Component;
 
 /**
+ * 기능: 공통(글자 정리)
+ * 하는 일: 비교용으로 글자를 정리한다 (공백·기호 제거, 소문자).
+ * 연결: IUConverter, SimilarityCalculator
+ *
  * 텍스트 정규화 유틸리티
  *
  * 제품명, 성분명 등의 텍스트를 비교 가능한 형태로 정규화합니다.

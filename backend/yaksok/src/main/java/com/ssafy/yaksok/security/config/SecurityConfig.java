@@ -19,6 +19,12 @@ import org.springframework.web.cors.UrlBasedCorsConfigurationSource;
 import jakarta.servlet.DispatcherType;
 import java.util.List;
 
+/**
+ * 기능: 인증
+ * 하는 일: 어떤 주소를 로그인 없이 열지, CORS, JWT 필터 순서를 정한다.
+ * 연결: JwtAuthenticationFilter, SecurityUrls, 오류 처리기 두 개
+ * 주의: CORS 허용 주소(localhost:3000, 운영 주소)가 코드에 박혀 있다
+ */
 @Configuration
 @EnableWebSecurity
 @RequiredArgsConstructor
@@ -26,11 +32,12 @@ public class SecurityConfig {
 
         private final JwtAuthenticationFilter jwtAuthenticationFilter;
 
+        /** 보안 규칙: 공개 주소, 세션 없음, JWT 필터, 오류 처리기 */
         @Bean
         public SecurityFilterChain filterChain(HttpSecurity http) throws Exception {
 
                 http
-                                // ORS 활성화
+                                // CORS 활성화
                                 .cors(cors -> cors.configurationSource(corsConfigurationSource()))
 
                                 // 1. 기본 보안 기능 OFF

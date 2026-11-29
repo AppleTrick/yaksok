@@ -1,16 +1,17 @@
 package com.ssafy.yaksok.notification.infrastructure.fcm.token;
 
 import com.ssafy.yaksok.notification.enums.NotificationEnums;
-import com.ssafy.yaksok.user.entity.User;
 import jakarta.persistence.*;
 import lombok.AccessLevel;
-import lombok.AllArgsConstructor;
 import lombok.Getter;
 import lombok.NoArgsConstructor;
-import org.springframework.boot.context.properties.bind.Name;
 
 import java.time.LocalDateTime;
 
+/**
+ * 기능: 복용 알림(푸시, 운영에서 꺼 둠)
+ * 하는 일: 푸시 토큰 표(user_fcm_token). 사용자·기기 종류마다 하나.
+ */
 @Entity
 @Getter
 @NoArgsConstructor(access = AccessLevel.PROTECTED)
@@ -38,6 +39,7 @@ public class UserFcmToken {
     @Column(name="updated_at")
     private LocalDateTime updatedAt;
 
+    /** 토큰 한 줄을 만든다 (내부용) */
     private UserFcmToken(long userId, String token, NotificationEnums.Platform platform){
         this.userId = userId;
         this.token = token;
@@ -46,6 +48,7 @@ public class UserFcmToken {
         this.createdAt = LocalDateTime.now();
     }
 
+    /** 새 토큰 */
     public static UserFcmToken createToken(
             long userId,
             String Token,

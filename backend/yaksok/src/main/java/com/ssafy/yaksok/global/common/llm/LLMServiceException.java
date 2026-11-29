@@ -3,6 +3,9 @@ package com.ssafy.yaksok.global.common.llm;
 import lombok.Getter;
 
 /**
+ * 기능: 공통(LLM)
+ * 하는 일: LLM 호출 실패 예외. 어느 프롬프트였는지 함께 남긴다.
+ *
  * LLM 서비스 예외
  */
 @Getter

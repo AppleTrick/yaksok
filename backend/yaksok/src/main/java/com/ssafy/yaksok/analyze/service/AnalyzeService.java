@@ -12,6 +12,11 @@ import org.springframework.web.multipart.MultipartFile;
 
 import java.io.IOException;
 
+/**
+ * 기능: 사진 분석
+ * 하는 일: 사진 분석의 시작점. AI 서버를 부르고, 새 방식(ONNX) 결과는 ScanResultService로, 옛 방식 결과는 OcrAnalysisService로 정리한다.
+ * 연결: AnalyzeController, AiServerClient, ScanResultService, OcrAnalysisService
+ */
 @Slf4j
 @Service
 @RequiredArgsConstructor
@@ -21,6 +26,7 @@ public class AnalyzeService {
     private final OcrAnalysisService ocrAnalysisService;
     private final ScanResultService scanResultService;
 
+    /** 사진을 분석해 화면용 결과를 만든다. 단계별 시간을 로그로 남긴다 */
     public SupplementAnalysisResponse analyzeSupplement(MultipartFile file, Long userId) {
         long start = System.currentTimeMillis();
         FastApiAnalysisResult ai = aiServerClient.analyze(bytes(file));
@@ -35,6 +41,7 @@ public class AnalyzeService {
         return response;
     }
 
+    /** 업로드 파일을 바이트로 읽는다. 못 읽으면 '잘못된 사진' 오류 */
     private static byte[] bytes(MultipartFile file) {
         try {
             return file.getBytes();

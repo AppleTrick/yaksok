@@ -6,6 +6,9 @@ import lombok.Getter;
 import java.util.List;
 
 /**
+ * 기능: 내 영양제
+ * 하는 일: 제품 상세 응답 (기능성, 섭취 방법, 주의 사항, 성분).
+ *
  * 영양제 상세 정보 응답 DTO
  */
 @Getter

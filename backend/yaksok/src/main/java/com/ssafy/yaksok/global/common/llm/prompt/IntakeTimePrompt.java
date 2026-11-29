@@ -5,6 +5,10 @@ import org.springframework.stereotype.Component;
 import java.util.Map;
 
 /**
+ * 기능: 사진 분석(옛 방식)
+ * 하는 일: 제품별 복용 시간을 LLM에게 묻는 프롬프트.
+ * 연결: OcrAnalysisService (옛 방식 전용)
+ *
  * 영양제 섭취 시간 추천 프롬프트 템플릿
  *
  * 영양제별 권장 섭취 시간과 카테고리를 추천합니다.
@@ -39,6 +43,7 @@ public class IntakeTimePrompt implements PromptTemplate {
             ⚠️ 중요: JSON만 반환하세요.
             """;
 
+    /** 제품 이름을 넣어 프롬프트를 만든다 */
     @Override
     public String build(Map<String, Object> parameters) {
         validateParameters(parameters);
@@ -48,16 +53,19 @@ public class IntakeTimePrompt implements PromptTemplate {
         return String.format(TEMPLATE, productName);
     }
 
+    /** 프롬프트 이름 */
     @Override
     public String getName() {
         return "IntakeTime";
     }
 
+    /** 프롬프트 설명 */
     @Override
     public String getDescription() {
         return "영양제별 권장 섭취 시간을 추천합니다.";
     }
 
+    /** 꼭 필요한 값 (제품 이름) */
     @Override
     public String[] getRequiredParameters() {
         return new String[] { "productName" };

@@ -10,6 +10,10 @@ import java.time.LocalDate;
 import java.time.LocalTime;
 import java.util.List;
 
+/**
+ * 기능: 복용 알림
+ * 하는 일: 알림 조회. 날짜가 바뀐 알림을 새 하루로 돌리는 쿼리가 있다.
+ */
 @Repository
 public interface NotificationRepository extends JpaRepository<Notification, Long> {
 

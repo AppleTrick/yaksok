@@ -4,8 +4,11 @@ import com.ssafy.yaksok.notification.enums.NotificationEnums;
 import lombok.AllArgsConstructor;
 import lombok.Getter;
 
-import java.time.LocalDateTime;
 
+/**
+ * 기능: 복용 알림(푸시, 운영에서 꺼 둠)
+ * 하는 일: 푸시 토큰 저장 요청 (토큰, 기기 종류).
+ */
 @Getter
 @AllArgsConstructor
 public class FcmTokenRequest {

@@ -3,6 +3,9 @@ package com.ssafy.yaksok.global.common.llm.parser;
 import lombok.Getter;
 
 /**
+ * 기능: 공통(LLM)
+ * 하는 일: LLM 응답을 JSON으로 못 읽었을 때의 예외. 원래 응답을 함께 남긴다.
+ *
  * LLM 응답 파싱 실패 예외
  */
 @Getter

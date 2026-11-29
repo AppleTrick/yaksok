@@ -8,10 +8,15 @@ import org.springframework.stereotype.Component;
 
 import java.io.IOException;
 
+/**
+ * 기능: 인증
+ * 하는 일: 로그인하지 않았을 때 401을 JSON으로 돌려준다.
+ */
 @Component
 public class AuthenticationEntryPointImpl
         implements AuthenticationEntryPoint {
 
+    /** 로그인 필요 응답을 쓴다 */
     @Override
     public void commence(
             HttpServletRequest request,

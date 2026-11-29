@@ -6,7 +6,13 @@ import lombok.NoArgsConstructor;
 
 import java.util.List;
 
-/** AI 서버 /ai/v1/ocr 응답: 성분표 사진을 위에서 아래로 읽은 줄 */
+/**
+ * 기능: 개인 등록(성분표)
+ * 하는 일: AI 서버 /ai/v1/ocr 응답. 성분표 사진을 위에서 아래로 읽은 줄.
+ * 연결: AiServerClient.readLabel
+ *
+ * AI 서버 /ai/v1/ocr 응답: 성분표 사진을 위에서 아래로 읽은 줄
+ */
 @Getter
 @NoArgsConstructor
 @JsonIgnoreProperties(ignoreUnknown = true)

@@ -17,6 +17,11 @@ import com.ssafy.yaksok.security.principal.UserPrincipal;
 import org.springframework.security.core.annotation.AuthenticationPrincipal;
 
 /**
+ * 기능: 사진 분석, 개인 등록(성분표)
+ * 하는 일: 사진 분석과 성분표 읽기 API. 사용자별 요청 제한(토큰 버킷)을 먼저 건다.
+ * 연결: AnalyzeService, LabelService, RateLimiter. 화면 features/scan, features/label
+ * 주의: GET /test는 아무 일도 하지 않는 시험용 주소다 (FEATURES.md 문제 목록)
+ *
  * 영양제 분석 컨트롤러
  * 
  * 카메라로 촬영된 영양제 이미지를 분석하고
@@ -74,6 +79,7 @@ public class AnalyzeController {
         return ResponseUtil.ok(response);
     }
 
+    /** 아무 일도 하지 않고 성공만 돌려주는 시험용 주소 */
     @GetMapping("/test")
     public ResponseEntity<ApiResponse<Void>> analyzeTest(){
         return ResponseUtil.ok();

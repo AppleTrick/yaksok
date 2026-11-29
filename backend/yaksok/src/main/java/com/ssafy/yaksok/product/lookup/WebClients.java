@@ -21,6 +21,10 @@ import java.util.Map;
 import java.util.concurrent.ConcurrentHashMap;
 
 /**
+ * 기능: DB에 없는 제품 찾기
+ * 하는 일: NAVER API HUB 웹문서 검색과 페이지 글자 가져오기. robots.txt가 막지 않는 곳만 가져온다.
+ * 연결: WebProductSearcher. 설정 naver.client-id/secret
+ *
  * 인터넷 검색에 쓰는 두 가지: NAVER API HUB 웹문서 검색, 페이지 글자 가져오기.
  * 페이지는 robots.txt가 막지 않는 곳만, 크기·시간을 제한해 가져온다. 사실 정보(성분·함량)만 쓰고 저장하지 않는다.
  */
@@ -40,11 +44,13 @@ public class WebClients {
     private final String clientSecret;
     private final Map<String, List<String>> robotsCache = new ConcurrentHashMap<>();
 
+    /** API HUB 키를 받는다 */
     public WebClients(@Value("${naver.client-id:}") String clientId, @Value("${naver.client-secret:}") String clientSecret) {
         this.clientId = clientId == null ? "" : clientId.trim();
         this.clientSecret = clientSecret == null ? "" : clientSecret.trim();
     }
 
+    /** 키가 있는지 */
     public boolean enabled() {
         return !clientId.isEmpty() && !clientSecret.isEmpty();
     }
@@ -95,6 +101,7 @@ public class WebClients {
         }
     }
 
+    /** HTML을 줄 단위 글자로 바꾼다 (스크립트·스타일 제거) */
     static List<String> htmlToLines(String html) {
         String s = html.replaceAll("(?is)<(script|style|noscript|svg|head)[^>]*>.*?</\\1>", " ")
                 .replaceAll("(?i)<(br|/p|/div|/li|/tr|/h[1-6]|/table|/dt|/dd)[^>]*>", "\n")
@@ -121,6 +128,7 @@ public class WebClients {
         return disallow.stream().noneMatch(d -> d.equals("/") || (!d.isEmpty() && path.startsWith(d)));
     }
 
+    /** robots.txt에서 모든 봇 대상 금지 경로를 뽑는다 */
     static List<String> parseRobots(String txt) {
         List<String> out = new ArrayList<>();
         boolean forAll = false;
@@ -134,6 +142,7 @@ public class WebClients {
         return out;
     }
 
+    /** 검색 결과의 태그와 HTML 기호를 지운다 */
     private static String plain(String s) {
         return StringEscapeUtils.unescapeHtml4(s.replaceAll("<[^>]+>", "")).trim();
     }

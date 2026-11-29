@@ -8,6 +8,12 @@ import lombok.NoArgsConstructor;
 
 import java.math.BigDecimal;
 
+/**
+ * 기능: 과다 섭취 판단
+ * 하는 일: 성분 사전(ingredient). 이름, 기준 단위, 식약처 고시 하루 섭취량 범위(주의 기준).
+ * 연결: ProductIngredient, UserProductIngredient, IntakeUpperLimit
+ * 주의: 같은 성분이 여러 이름으로 있고 묶음 행이 105개다 (docs/plan/INGREDIENT_NORMALIZATION_PLAN.md)
+ */
 @Entity
 @Getter
 @NoArgsConstructor(access = AccessLevel.PROTECTED)

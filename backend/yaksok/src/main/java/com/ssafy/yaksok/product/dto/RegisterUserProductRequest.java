@@ -4,9 +4,11 @@ import lombok.Getter;
 import lombok.Setter;
 
 import java.math.BigDecimal;
-import java.time.LocalDate;
 
 /**
+ * 기능: 내 영양제
+ * 하는 일: DB 제품을 내 영양제로 등록하는 요청 (제품 번호, 이름, 하루 횟수, 복용 시각).
+ *
  * 영양제 등록 요청 DTO
  */
 @Getter

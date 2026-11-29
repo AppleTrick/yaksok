@@ -32,6 +32,12 @@ import java.util.concurrent.CompletableFuture;
 import java.util.concurrent.Executor;
 import java.util.stream.Collectors;
 
+/**
+ * 기능: 사진 분석(옛 방식), 과다 섭취 판단
+ * 하는 일: 옛 방식(analyze2) 결과를 정리하고, 성분마다 내 섭취량과 합쳐 주의·위험을 정한다(ingredientsOf).
+ * 연결: AnalyzeService, ScanResultService, ProductLookupService, OverdoseRepository, UpperLimitService
+ * 주의: 옛 방식 부분(LLM으로 제품·성분 만들기)은 운영에서 쓰지 않는다. 지금 쓰는 것은 ingredientsOf와 그 아래 계산뿐이다
+ */
 @Slf4j
 @Service
 @RequiredArgsConstructor
@@ -346,6 +352,7 @@ public class OcrAnalysisService {
                                 : buildIngredientInfoList(list, getCurrentUserIntake(userId), upperLimitService.forUser(userId));
         }
 
+        /** 성분마다 지금 먹는 양과 더해 주의(식약처 범위)·위험(상한섭취량)을 정한다 */
         private List<SupplementAnalysisResponse.ProductIngredientInfo> buildIngredientInfoList(
                         List<ProductIngredient> productIngredients,
                         Map<String, IngredientIntakeInfo> currentIntakeMap,

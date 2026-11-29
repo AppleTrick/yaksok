@@ -6,6 +6,10 @@ import lombok.Data;
 import lombok.NoArgsConstructor;
 
 /**
+ * 기능: 과다 섭취 판단
+ * 하는 일: 성분 하나의 하루 섭취량, 식약처 범위, 상한섭취량, 주의·위험 여부.
+ * 연결: OverdoseCheckService가 만든다
+ *
  * 성분별 과복용 판단 결과 DTO
  */
 @Data

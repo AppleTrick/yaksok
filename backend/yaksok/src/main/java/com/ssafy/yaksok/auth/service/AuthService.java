@@ -13,6 +13,11 @@ import org.springframework.security.core.Authentication;
 import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.stereotype.Service;
 
+/**
+ * 기능: 로그인·가입
+ * 하는 일: 로그인·가입·카카오 로그인·로그아웃을 UserService에 넘긴다.
+ * 연결: AuthController, TestLoginController, UserService
+ */
 @Slf4j
 @Service
 public class AuthService {
@@ -27,6 +32,7 @@ public class AuthService {
         return userService.authenticate(request.getEmail(), request.getPassword());
     }
 
+    /** 카카오 사용자가 있으면 그 계정으로, 없으면 새로 만든다 */
     public User KakaoLogin(KakaoUserInfo kakaoUserInfo){
         if(userService.existsOauthId(kakaoUserInfo.getKakaoId())){
             return userService.kakaoAuthenticate(kakaoUserInfo.getKakaoId());
@@ -35,6 +41,7 @@ public class AuthService {
         return userService.kakaoAuthenticate(kakaoUserInfo.getKakaoId());
     }
 
+    /** 가입 */
     public void signUp(SignupRequest request){
         userService.signUp(request);
     }
@@ -46,6 +53,7 @@ public class AuthService {
         long userId = userPrincipal.getUserId();
     }
 
+    /** 시험용 1번 계정을 돌려준다 */
     public User getTestUser(){
         return userService.getTestUser();
     }

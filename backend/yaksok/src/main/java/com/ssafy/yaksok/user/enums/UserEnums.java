@@ -2,6 +2,10 @@ package com.ssafy.yaksok.user.enums;
 
 import com.nimbusds.openid.connect.sdk.claims.Gender;
 
+/**
+ * 기능: 계정
+ * 하는 일: 역할, 상태, 로그인 방식, 나이대(10대~90대), 성별 값 목록.
+ */
 public final class UserEnums {
 
     private UserEnums() {}

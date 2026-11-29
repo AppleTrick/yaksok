@@ -3,6 +3,10 @@ package com.ssafy.yaksok.global.exception;
 import lombok.Getter;
 import org.springframework.http.HttpStatus;
 
+/**
+ * 기능: 공통(오류)
+ * 하는 일: 오류 코드·문구·HTTP 상태 목록. 화면은 code로 판단한다.
+ */
 @Getter
 public enum ErrorCode {
 
@@ -21,7 +25,7 @@ public enum ErrorCode {
     // USER
     USER_NOT_FOUND("USER_404", "사용자를 찾을 수 없습니다", HttpStatus.NOT_FOUND),
     USER_DUPLICATE_EMAIL("USER_409", "이미 사용 중인 이메일입니다", HttpStatus.CONFLICT),
-    USER_DUPLICATE_OUATHID("USER_409", "이미 등록된 회원입니다.", HttpStatus.CONFLICT),
+    USER_DUPLICATE_OAUTHID("USER_409", "이미 등록된 회원입니다.", HttpStatus.CONFLICT),
 
     // PRODUCT
     PRODUCT_NOT_FOUND("PRODUCT_404", "영양제를 찾을 수 없습니다", HttpStatus.NOT_FOUND),

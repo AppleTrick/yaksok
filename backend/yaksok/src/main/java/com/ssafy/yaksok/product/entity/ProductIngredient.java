@@ -9,6 +9,11 @@ import lombok.NoArgsConstructor;
 
 import java.math.BigDecimal;
 
+/**
+ * 기능: 내 영양제, 과다 섭취 판단
+ * 하는 일: 제품별 성분과 하루 함량(product_ingredient).
+ * 주의: 단위가 성분 기준 단위와 다른 줄(%, 무게로 적힌 균 수 등)은 계산에서 빠진다 (PR #22)
+ */
 @Entity
 @Getter
 @NoArgsConstructor(access = AccessLevel.PROTECTED)
@@ -33,6 +38,7 @@ public class ProductIngredient {
     @Column(name = "amount_unit")
     private String amountUnit;
 
+    /** 제품 성분 한 줄을 만든다 */
     @Builder
     public ProductIngredient(Product product, Ingredient ingredient, BigDecimal ingredientAmount, String amountUnit) {
         this.product = product;

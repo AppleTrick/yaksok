@@ -6,6 +6,11 @@ import lombok.Data;
 import java.util.List;
 
 /**
+ * 기능: 사진 분석
+ * 하는 일: AI 서버 응답을 받는 그릇. 상자 좌표, 읽은 글자, 이름 후보와 점수, 단계별 시간.
+ * 연결: AiServerClient가 채우고 ScanResultService·OcrAnalysisService가 읽는다
+ * 주의: 바코드·Vision 제품명 칸은 옛 방식(analyze2) 응답용이다
+ *
  * FastAPI 서버로부터 수신하는 Raw AI 분석 결과 DTO
  */
 @Data
@@ -77,6 +82,7 @@ public class FastApiAnalysisResult {
         private List<Candidate> candidates;
         private List<TextLine> texts;
 
+        /** 후보가 없으면 빈 목록을 돌려준다 */
         public List<Candidate> candidatesOrEmpty() {
             return candidates == null ? List.of() : candidates;
         }

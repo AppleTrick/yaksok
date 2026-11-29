@@ -10,6 +10,9 @@ import java.math.BigDecimal;
 import java.time.LocalDateTime;
 
 /**
+ * 기능: 개인 등록(성분표)
+ * 하는 일: DB에 없는 제품의 성분(user_product_ingredient). 그 사용자 제품에만 붙는다.
+ *
  * DB(식약처 데이터)에 없는 제품의 성분. 사용자 한 사람의 제품에만 붙고 공용 product_ingredient 에는 넣지 않는다.
  * 값은 성분표 사진에서 읽은 뒤 사용자가 확인한 것(LABEL) 또는 직접 넣은 것(MANUAL)이다.
  */
@@ -46,6 +49,7 @@ public class UserProductIngredient {
     @Column(name = "created_at", nullable = false, updatable = false)
     private LocalDateTime createdAt;
 
+    /** 성분 한 줄을 만든다 (단위는 성분 기준 단위) */
     public static UserProductIngredient of(UserProduct up, Ingredient ingredient, BigDecimal amount, Source source) {
         UserProductIngredient x = new UserProductIngredient();
         x.userProduct = up;

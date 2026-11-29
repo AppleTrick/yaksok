@@ -3,6 +3,9 @@ package com.ssafy.yaksok.global.common.unit;
 import java.math.BigDecimal;
 
 /**
+ * 기능: 사진 분석(옛 방식) 단위 환산
+ * 하는 일: 단위 변환기의 모양. 못 하면 다음 변환기로 넘기는 사슬 구조.
+ *
  * 단위 변환기 인터페이스 (Chain of Responsibility Pattern)
  *
  * 다양한 단위 변환 전략을 체인으로 연결하여 순차적으로 시도합니다.

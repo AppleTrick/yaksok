@@ -20,6 +20,11 @@ import org.springframework.web.bind.annotation.*;
 import java.io.IOException;
 import java.time.Duration;
 
+/**
+ * 기능: 로그인·가입
+ * 하는 일: 가입, 이메일 로그인, 카카오 로그인, 로그아웃 API. 토큰은 쿠키로 준다.
+ * 연결: AuthService, CookieUtil, KakaoOAuthClient, RateLimiter(로그인 시도 제한). 화면 features/login·signup
+ */
 @Slf4j
 @RestController
 @RequestMapping("/api/v1/auth")

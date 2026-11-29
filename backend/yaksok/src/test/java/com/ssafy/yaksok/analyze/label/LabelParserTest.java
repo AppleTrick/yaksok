@@ -7,6 +7,10 @@ import java.util.List;
 
 import static org.assertj.core.api.Assertions.assertThat;
 
+/**
+ * 기능: 개인 등록(성분표) — 시험
+ * 하는 일: 성분표 줄 해석 (별칭, 단위 환산, 한 글자 별칭, 안내 줄 제외).
+ */
 class LabelParserTest {
 
     private final LabelParser parser = new LabelParser(List.of(

@@ -6,6 +6,10 @@ import java.util.List;
 
 import static org.assertj.core.api.Assertions.assertThat;
 
+/**
+ * 기능: DB에 없는 제품 찾기 — 시험
+ * 하는 일: 같은 제품 판단, 쓰지 않는 사이트, robots.txt, HTML 줄 바꾸기, 판매처 제목 읽기.
+ */
 class WebLookupTest {
 
     @Test

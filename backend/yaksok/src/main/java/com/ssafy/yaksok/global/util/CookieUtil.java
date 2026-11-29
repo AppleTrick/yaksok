@@ -4,6 +4,11 @@ import org.springframework.beans.factory.annotation.Value;
 import org.springframework.http.ResponseCookie;
 import org.springframework.stereotype.Component;
 
+/**
+ * 기능: 인증
+ * 하는 일: 토큰 쿠키를 만들고 지운다 (HttpOnly, SameSite=Lax, Secure는 설정).
+ * 주의: 리프레시 토큰 쿠키 메서드는 쓰는 곳이 없다
+ */
 @Component
 public class CookieUtil {
 
@@ -18,6 +23,7 @@ public class CookieUtil {
 
     //쿠키 만들기
 
+    /** 액세스 토큰 쿠키 */
     public ResponseCookie createAccessToken(String token) {
         return ResponseCookie.from(ACCESS_TOKEN, token)
                 .httpOnly(true)
@@ -28,6 +34,7 @@ public class CookieUtil {
                 .build();
     }
 
+    /** 리프레시 토큰 쿠키 (쓰는 곳 없음) */
     public ResponseCookie createRefreshToken(String token) {
         return ResponseCookie.from(REFRESH_TOKEN, token)
                 .httpOnly(true)
@@ -40,6 +47,7 @@ public class CookieUtil {
 
     //쿠키 지우기
 
+    /** 액세스 토큰 쿠키 지우기 */
     public ResponseCookie deleteAccessToken() {
         return ResponseCookie.from(ACCESS_TOKEN, "")
                 .secure(secure)
@@ -49,6 +57,7 @@ public class CookieUtil {
                 .build();
     }
 
+    /** 리프레시 토큰 쿠키 지우기 (쓰는 곳 없음) */
     public ResponseCookie deleteRefreshToken() {
         return ResponseCookie.from(REFRESH_TOKEN, "")
                 .secure(secure)

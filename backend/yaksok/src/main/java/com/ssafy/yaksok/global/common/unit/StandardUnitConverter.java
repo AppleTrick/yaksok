@@ -9,6 +9,9 @@ import java.util.Map;
 import java.util.Set;
 
 /**
+ * 기능: 사진 분석(옛 방식) 단위 환산
+ * 하는 일: g·mg·μg 같은 표준 단위끼리 바꾸는 두 번째 변환기.
+ *
  * 표준 단위 변환기
  *
  * mg, μg, g, mcg 간 변환을 처리합니다.
@@ -31,12 +34,14 @@ public class StandardUnitConverter implements UnitConverter {
             "g", new BigDecimal("1000")                     // 1 g = 1000 mg
     );
 
+    /** 표준 단위면 맡는다 */
     @Override
     public boolean canConvert(String fromUnit, String ingredientName) {
         String normalized = fromUnit.toLowerCase();
         return STANDARD_UNITS.contains(normalized);
     }
 
+    /** 표준 단위끼리 환산하고, 못 하면 다음 변환기로 넘긴다 */
     @Override
     public ConversionResult convert(
             String ingredientName,
@@ -87,16 +92,19 @@ public class StandardUnitConverter implements UnitConverter {
         return result;
     }
 
+    /** 다음 변환기를 정한다 */
     @Override
     public void setNext(UnitConverter next) {
         this.next = next;
     }
 
+    /** 변환기 이름 */
     @Override
     public String getConverterName() {
         return "StandardUnitConverter";
     }
 
+    /** 순서 (IU 다음) */
     @Override
     public int getPriority() {
         return 20; // IU 다음으로 시도

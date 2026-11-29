@@ -18,7 +18,6 @@ import com.ssafy.yaksok.notification.repository.NotificationLogRepository;
 import com.ssafy.yaksok.notification.repository.NotificationRepository;
 import com.ssafy.yaksok.product.dto.ProductIngredientResponse;
 import com.ssafy.yaksok.product.dto.RegisterUserProductRequest;
-import com.ssafy.yaksok.product.dto.RegisterUserProductSelfRequest;
 import com.ssafy.yaksok.product.dto.UserProductResponse;
 import com.ssafy.yaksok.product.entity.Product;
 import com.ssafy.yaksok.product.entity.UserProduct;
@@ -35,6 +34,11 @@ import java.util.Map;
 import java.util.Objects;
 import java.util.stream.Collectors;
 
+/**
+ * 기능: 내 영양제, 개인 등록(성분표)
+ * 하는 일: 내 영양제 목록(성분 포함)·등록·삭제. DB에 없는 제품은 성분과 함께 등록한다.
+ * 연결: ProductController, UserProductNotificationService, UserService, IntakeService
+ */
 @Slf4j
 @Service
 @RequiredArgsConstructor
@@ -178,6 +182,7 @@ public class UserProductService {
         log.info("영양제 삭제 완료: userProductId={}", userProductId);
     }
 
+    /** 이름으로 내 영양제 찾기 (없으면 오류) */
     public UserProduct findByUserIdAndNickname(long userId, String nickname) {
         return userProductRepository.findByUserIdAndNickname(userId, nickname).orElseThrow(
                 () -> new BusinessException(ErrorCode.USER_PRODUCT_NOT_FOUND));
@@ -217,6 +222,7 @@ public class UserProductService {
         return saved;
     }
 
+    /** 이름만으로 등록 (같은 이름이 있으면 오류) */
     public void registerUserProductSelf(UserProduct userProduct) {
         if (userProductRepository.existsByUserIdAndNickname(userProduct.getUser().getId(), userProduct.getNickname())) {
             throw new BusinessException(ErrorCode.USER_PRODUCT_DUPLICATE_NICKNAME);

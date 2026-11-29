@@ -16,6 +16,11 @@ import java.util.Set;
 import java.util.regex.Pattern;
 
 /**
+ * 기능: DB에 없는 제품 찾기
+ * 하는 일: 인터넷에서 같은 제품을 찾아 성분과 함량을 읽는다. 페이지를 못 가져오면 검색 결과 제목·설명에서 읽는다.
+ * 연결: ProductLookupService, WebClients, LabelParser, LLMServiceFacade
+ * 주의: 봇 확인은 우회하지 않는다. 블로그·카페·위키·수집 금지 사이트는 함량 출처로 쓰지 않는다
+ *
  * 식약처에 없는 제품을 인터넷에서 찾는다.
  *
  * <pre>
@@ -43,10 +48,12 @@ public class WebProductSearcher {
     private final LLMServiceFacade llm;
     private final WebIngredientPrompt prompt;
 
+    /** 검색 키가 있는지 */
     public boolean enabled() {
         return web.enabled();
     }
 
+    /** 같은 제품 페이지를 골라 성분을 읽는다. 두 곳이 같은 값이면 신뢰 높음 */
     public Finding find(String productName, LabelParser parser) {
         List<WebClients.SearchHit> hits = web.searchWeb(productName + " 영양기능정보", 10);
         List<WebClients.SearchHit> sameProduct = hits.stream()
@@ -122,6 +129,7 @@ public class WebProductSearcher {
         return parser.parse(candidates).items();
     }
 
+    /** 주소에서 사이트 이름만 */
     private static String host(String url) {
         try {
             return URI.create(url).getHost();
@@ -130,6 +138,7 @@ public class WebProductSearcher {
         }
     }
 
+    /** 규칙으로 먼저 읽고, 못 읽으면 AI로 행을 나눈 뒤 원문에 있는 줄만 받는다 */
     List<LabelParser.Item> readIngredients(String productName, List<String> section, List<String> allLines, LabelParser parser) {
         LabelParser.Result byRule = parser.parse(section);
         if (byRule.items().size() >= 2) return byRule.items();
@@ -163,6 +172,7 @@ public class WebProductSearcher {
         return lines.subList(0, Math.min(lines.size(), 200));
     }
 
+    /** 함량 출처로 쓰지 않는 사이트인지 */
     static boolean skipped(String url) {
         try {
             String host = URI.create(url).getHost();
@@ -172,6 +182,7 @@ public class WebProductSearcher {
         }
     }
 
+    /** 두 결과에서 같은 성분·함량 개수 */
     private static int agreeing(List<LabelParser.Item> a, List<LabelParser.Item> b) {
         int n = 0;
         for (LabelParser.Item x : a) {
@@ -200,9 +211,11 @@ public class WebProductSearcher {
 
     /** 제품명 비교 (글자 두 개씩 겹치는 정도) */
     static final class NameMatch {
+        /** 만들지 않는 도우미 클래스 */
         private NameMatch() {
         }
 
+        /** 제품명 글자가 제목에 얼마나 들었나 (0~1) */
         static double score(String a, String b) {
             Set<String> x = bigrams(a), y = bigrams(b);
             if (x.isEmpty() || y.isEmpty()) return 0;
@@ -217,6 +230,7 @@ public class WebProductSearcher {
                     .filter(d -> d.length() >= 2).allMatch(t::contains);
         }
 
+        /** 글자를 두 개씩 끊은 집합 */
         private static Set<String> bigrams(String s) {
             String k = s.toLowerCase().replaceAll("[^0-9a-z가-힣]", "");
             Set<String> out = new java.util.HashSet<>();

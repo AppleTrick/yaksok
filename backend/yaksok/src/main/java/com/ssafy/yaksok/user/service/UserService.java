@@ -32,6 +32,11 @@ import java.util.Map;
 import java.util.stream.Collectors;
 
 /**
+ * 기능: 계정, 로그인·가입
+ * 하는 일: 로그인 확인, 가입, 내 정보 조회·수정(질환 포함).
+ * 연결: AuthService, UserController, UserProductService, UserDiseaseRepository
+ * 주의: 시험용 계정은 1번으로 박혀 있다. deleteUser·findByUserEmail은 쓰는 곳이 없다
+ *
  * 사용자 관리 서비스
  *
  * 주요 기능:
@@ -214,7 +219,7 @@ public class UserService {
         // 중복 체크
         if (existsOauthId(kakaoUserInfo.getKakaoId())) {
             log.warn("카카오 회원가입 실패: OAuth ID 중복, kakaoId={}", kakaoUserInfo.getKakaoId());
-            throw new BusinessException(ErrorCode.USER_DUPLICATE_OUATHID);
+            throw new BusinessException(ErrorCode.USER_DUPLICATE_OAUTHID);
         }
 
         // User 생성

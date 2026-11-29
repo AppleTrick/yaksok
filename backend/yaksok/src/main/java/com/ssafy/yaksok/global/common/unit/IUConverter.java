@@ -13,6 +13,11 @@ import java.util.HashMap;
 import java.util.Map;
 
 /**
+ * 기능: 사진 분석(옛 방식) 단위 환산
+ * 하는 일: 비타민 A·D·E의 IU를 μg·mg으로 바꾸는 첫 번째 변환기.
+ * 연결: UnitConversionConfig의 사슬, OcrAnalysisService
+ * 주의: 같은 IU 환산표가 LabelParser에도 있다 (FEATURES.md 문제 목록)
+ *
  * IU 단위 변환기
  *
  * IU(International Unit)를 식약처 표준 단위로 변환합니다.
@@ -47,6 +52,7 @@ public class IUConverter implements UnitConverter {
         IU_TABLE.put("TOCOPHEROL", new ConversionFactor(new BigDecimal("0.67"), "mg"));
     }
 
+    /** IU이고 아는 성분이면 맡는다 */
     @Override
     public boolean canConvert(String fromUnit, String ingredientName) {
         if (!"IU".equalsIgnoreCase(fromUnit)) {
@@ -57,6 +63,7 @@ public class IUConverter implements UnitConverter {
         return IU_TABLE.containsKey(normalized);
     }
 
+    /** IU를 환산하고, 못 하면 다음 변환기로 넘긴다 */
     @Override
     public ConversionResult convert(
             String ingredientName,
@@ -88,16 +95,19 @@ public class IUConverter implements UnitConverter {
         );
     }
 
+    /** 다음 변환기를 정한다 */
     @Override
     public void setNext(UnitConverter next) {
         this.next = next;
     }
 
+    /** 변환기 이름 */
     @Override
     public String getConverterName() {
         return "IUConverter";
     }
 
+    /** 순서 (가장 먼저) */
     @Override
     public int getPriority() {
         return 10; // 가장 먼저 시도

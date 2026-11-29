@@ -26,12 +26,15 @@ import static org.mockito.ArgumentMatchers.anyLong;
 import static org.mockito.ArgumentMatchers.anyString;
 import static org.mockito.BDDMockito.given;
 import static org.mockito.Mockito.doNothing;
-import static org.mockito.Mockito.verify;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
 import static org.springframework.test.web.servlet.result.MockMvcResultHandlers.print;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.*;
 
+/**
+ * 기능: 로그인·가입 — 시험
+ * 하는 일: 가입·로그인 API를 스프링 없이(Standalone) 시험한다.
+ */
 @ExtendWith(MockitoExtension.class)
 @DisplayName("AuthController 테스트 (Standalone)")
 class AuthControllerTest {

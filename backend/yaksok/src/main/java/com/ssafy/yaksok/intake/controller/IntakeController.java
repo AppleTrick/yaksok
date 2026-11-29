@@ -15,6 +15,12 @@ import org.springframework.web.bind.annotation.*;
 import java.time.LocalDate;
 import java.util.List;
 
+/**
+ * 기능: 복용 기록
+ * 하는 일: 오늘 먹을 영양제 목록과 먹음 표시 API.
+ * 연결: IntakeService
+ * 주의: 먹음 표시가 user_product.active(복용 중 여부)를 바꾼다. 날짜별 복용 기록(intake_record)과 이어져 있지 않다 (FEATURES.md 문제 목록)
+ */
 @Slf4j
 @RestController
 @RequestMapping("/api/v1/intakes")

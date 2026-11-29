@@ -5,6 +5,10 @@ import org.springframework.stereotype.Component;
 import java.util.Map;
 
 /**
+ * 기능: 사진 분석(옛 방식)
+ * 하는 일: OCR로 읽은 이름이 실제 제품인지 LLM에게 묻는 프롬프트.
+ * 연결: OcrAnalysisService (옛 방식 전용)
+ *
  * 제품 존재 여부 검증 프롬프트 템플릿
  *
  * 제품이 실제로 존재하는지 웹 검색으로 확인합니다.
@@ -46,6 +50,7 @@ public class ProductVerificationPrompt implements PromptTemplate {
             ⚠️ "필리" 또는 "pilly"가 포함되어 있고 뒤에 영양소 이름이 나온다면 고민하지 말고 true로 답변하세요.
             """;
 
+    /** 제품 이름을 넣어 프롬프트를 만든다 */
     @Override
     public String build(Map<String, Object> parameters) {
         validateParameters(parameters);
@@ -55,16 +60,19 @@ public class ProductVerificationPrompt implements PromptTemplate {
         return String.format(TEMPLATE, productName);
     }
 
+    /** 프롬프트 이름 */
     @Override
     public String getName() {
         return "ProductVerification";
     }
 
+    /** 프롬프트 설명 */
     @Override
     public String getDescription() {
         return "제품이 실제로 존재하는지 검증합니다.";
     }
 
+    /** 꼭 필요한 값 (제품 이름) */
     @Override
     public String[] getRequiredParameters() {
         return new String[] { "productName" };

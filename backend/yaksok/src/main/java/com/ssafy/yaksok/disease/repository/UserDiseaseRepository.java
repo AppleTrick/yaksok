@@ -10,6 +10,11 @@ import org.springframework.stereotype.Repository;
 
 import java.util.List;
 
+/**
+ * 기능: 질환
+ * 하는 일: 내 질환 조회와 지우기.
+ * 연결: UserService(정보 수정), UserDiseaseService
+ */
 @Repository
 public interface UserDiseaseRepository extends JpaRepository<UserDisease, Long> {
 

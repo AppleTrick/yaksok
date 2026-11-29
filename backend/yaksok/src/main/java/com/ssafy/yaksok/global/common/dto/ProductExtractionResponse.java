@@ -7,6 +7,10 @@ import java.util.ArrayList;
 import java.util.List;
 
 /**
+ * 기능: 사진 분석(옛 방식)
+ * 하는 일: LLM이 뽑은 제품·성분 응답 그릇. 문자열 함량을 숫자로 바꾸는 도우미가 있다.
+ * 연결: OcrAnalysisService (옛 방식 전용)
+ *
  * LLM 제품 추출 응답 DTO
  */
 @Data
@@ -103,6 +107,7 @@ public class ProductExtractionResponse {
         return productName != null && !productName.trim().isEmpty();
     }
 
+    /** 성분 목록을 그대로 돌려준다 */
     public List<IngredientInfo> getValidIngredients() {
         return ingredients;
     }

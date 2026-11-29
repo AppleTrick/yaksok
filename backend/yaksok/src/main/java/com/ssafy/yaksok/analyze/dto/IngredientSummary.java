@@ -6,6 +6,10 @@ import lombok.Data;
 import lombok.NoArgsConstructor;
 
 /**
+ * 기능: 과다 섭취 판단
+ * 하는 일: 성분별로 더한 하루 섭취량과 범위. DB 조회 결과를 그대로 담는다.
+ * 연결: OverdoseRepository 쿼리가 만든다
+ *
  * 성분별 합산 결과 DTO
  */
 @Data

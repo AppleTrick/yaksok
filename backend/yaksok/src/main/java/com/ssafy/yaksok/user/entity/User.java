@@ -12,6 +12,11 @@ import com.ssafy.yaksok.user.enums.UserEnums.OAuthProvider;
 import java.time.LocalDateTime;
 
 
+/**
+ * 기능: 계정
+ * 하는 일: 사용자 표(user). 이메일·카카오 가입, 나이대·성별, 상태.
+ * 연결: UserProduct, Notification, UserDisease 등이 가리킨다
+ */
 @Entity
 @Getter
 @NoArgsConstructor(access = AccessLevel.PROTECTED)
@@ -58,6 +63,7 @@ public class User {
     @Column(updatable = false)
     private LocalDateTime createdAt;
 
+    /** 모든 칸을 받는 내부 생성자 */
     private User(
             String email,
             String password,
@@ -83,6 +89,7 @@ public class User {
        정적 팩토리
        ========================= */
 
+    /** 이메일 가입 사용자를 만든다 */
     public static User createLocalUser(
             String email,
             String encodedPassword,
@@ -101,6 +108,7 @@ public class User {
         );
     }
 
+    /** 카카오 가입 사용자를 만든다 */
     public static User createKakaoUser(
             String email,
             String name,

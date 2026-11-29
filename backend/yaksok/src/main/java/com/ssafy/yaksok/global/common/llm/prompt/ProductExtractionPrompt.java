@@ -5,6 +5,11 @@ import org.springframework.stereotype.Component;
 import java.util.Map;
 
 /**
+ * 기능: 사진 분석(옛 방식)
+ * 하는 일: 제품명으로 성분과 함량을 LLM에게 묻는 프롬프트.
+ * 연결: OcrAnalysisService (옛 방식 전용)
+ * 주의: LLM이 함량을 지어낼 수 있다. 새 방식에서는 쓰지 않는다
+ *
  * 제품 정보 추출 프롬프트 (Label Focused Mode)
  * 전체 성분이 아닌, 실제 제품 라벨에 표기된 '핵심 성분' 위주로 추출하도록 조정됨.
  */

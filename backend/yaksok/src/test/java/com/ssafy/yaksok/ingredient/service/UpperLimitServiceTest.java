@@ -12,6 +12,10 @@ import java.util.List;
 
 import static org.assertj.core.api.Assertions.assertThat;
 
+/**
+ * 기능: 과다 섭취 판단 — 시험
+ * 하는 일: 성별·나이에 맞는 상한섭취량 고르기.
+ */
 class UpperLimitServiceTest {
 
     private final Ingredient calcium = Ingredient.builder().id(24L).ingredientName("칼슘").displayUnit("mg").build();

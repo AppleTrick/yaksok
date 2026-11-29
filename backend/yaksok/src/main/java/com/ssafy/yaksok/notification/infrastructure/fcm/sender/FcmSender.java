@@ -6,6 +6,12 @@ import org.springframework.stereotype.Component;
 import java.util.List;
 import java.util.stream.Collectors;
 
+/**
+ * 기능: 복용 알림(푸시, 운영에서 꺼 둠)
+ * 하는 일: FCM으로 웹 푸시를 보낸다. 실패한 토큰은 끈다.
+ * 연결: NotificationService.deliver
+ * 주의: 안드로이드 발송(sendAndroid)은 쓰는 곳이 없다
+ */
 @Slf4j
 @Component
 @lombok.RequiredArgsConstructor
@@ -46,6 +52,7 @@ public class FcmSender {
                 return true;
         }
 
+        /** 안드로이드 푸시 (쓰는 곳 없음) */
         public void sendAndroid(String token, String title, String body) {
                 if (com.google.firebase.FirebaseApp.getApps().isEmpty()) {
                         log.warn("FCM 비활성화 상태 - Android 푸시 알림 전송 건너뜀");
@@ -65,6 +72,7 @@ public class FcmSender {
                 FirebaseMessaging.getInstance().sendAsync(message);
         }
 
+        /** 발송 결과를 기다려 실패한 토큰을 끈다 */
         private void addCallback(com.google.api.core.ApiFuture<String> future, String token, String platform,
                         Long firstId) {
                 future.addListener(() -> {

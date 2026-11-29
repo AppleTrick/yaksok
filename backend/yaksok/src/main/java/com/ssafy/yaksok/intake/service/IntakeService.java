@@ -14,9 +14,13 @@ import org.springframework.transaction.annotation.Transactional;
 
 import java.time.LocalDate;
 import java.util.List;
-import java.util.Optional;
 import java.util.stream.Collectors;
 
+/**
+ * 기능: 복용 기록
+ * 하는 일: 날짜별로 먹을 영양제를 고르고 먹음 표시를 한다.
+ * 연결: IntakeController, UserProductRepository, NotificationRepository
+ */
 @Slf4j
 @Service
 @RequiredArgsConstructor
@@ -50,6 +54,7 @@ public class IntakeService {
         return true;
     }
 
+    /** 내 영양제를 화면용 한 줄로 바꾼다 */
     private IntakeResponse toIntakeResponse(UserProduct up) {
 
         Long productId = null;

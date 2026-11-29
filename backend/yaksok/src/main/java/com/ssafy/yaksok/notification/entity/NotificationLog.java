@@ -7,6 +7,11 @@ import lombok.NoArgsConstructor;
 
 import java.time.LocalTime;
 
+/**
+ * 기능: 복용 알림
+ * 하는 일: 알림을 보낸 기록(notification_log).
+ * 주의: 기록을 남기는 코드가 지금은 없다. 영양제를 지울 때만 함께 지운다
+ */
 @Entity
 @Getter
 @NoArgsConstructor(access = AccessLevel.PROTECTED)

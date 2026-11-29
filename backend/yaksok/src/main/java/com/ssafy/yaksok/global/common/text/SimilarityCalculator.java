@@ -5,6 +5,10 @@ import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Component;
 
 /**
+ * 기능: (안 쓰임) 문자열 유사도
+ * 하는 일: 레벤시타인·자로-윙클러 유사도 계산.
+ * 주의: 어디에서도 쓰지 않는다 (FEATURES.md 문제 목록)
+ *
  * 문자열 유사도 계산 유틸리티
  *
  * Levenshtein Distance, Jaro-Winkler 등의 알고리즘을 제공합니다.

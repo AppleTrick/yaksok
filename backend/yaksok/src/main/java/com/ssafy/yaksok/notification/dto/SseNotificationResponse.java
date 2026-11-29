@@ -5,6 +5,10 @@ import lombok.Getter;
 import lombok.NoArgsConstructor;
 import java.util.List;
 
+/**
+ * 기능: 복용 알림
+ * 하는 일: 실시간 연결로 보내는 알림 내용 (알림 번호들, 영양제 번호들, 문구, 종류).
+ */
 @Getter
 @NoArgsConstructor
 @AllArgsConstructor

@@ -20,6 +20,11 @@ import org.springframework.web.filter.OncePerRequestFilter;
 
 import java.io.IOException;
 
+/**
+ * 기능: 인증
+ * 하는 일: 요청마다 쿠키의 JWT를 확인해 로그인한 사용자를 정한다.
+ * 연결: JwtTokenResolver, JwtTokenProvider, SecurityConfig
+ */
 @Slf4j
 @Component
 @RequiredArgsConstructor
@@ -29,6 +34,7 @@ public class JwtAuthenticationFilter extends OncePerRequestFilter {
     private final JwtTokenProvider jwtTokenProvider;
     private final CookieUtil cookieUtil;
 
+    /** 쿠키 토큰이 맞으면 로그인 상태로 둔다 */
     @Override
     protected void doFilterInternal(
             HttpServletRequest request,
@@ -69,6 +75,7 @@ public class JwtAuthenticationFilter extends OncePerRequestFilter {
         }
     }
 
+    /** 로그인·가입 같은 공개 주소는 확인하지 않는다 */
     @Override
     protected boolean shouldNotFilter(HttpServletRequest request) {
         String path = request.getRequestURI();

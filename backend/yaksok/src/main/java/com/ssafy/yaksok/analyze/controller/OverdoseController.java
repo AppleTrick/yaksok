@@ -14,6 +14,10 @@ import org.springframework.web.bind.annotation.*;
 import java.util.List;
 
 /**
+ * 기능: 과다 섭취 판단
+ * 하는 일: 내 영양제 전체의 성분별 하루 섭취량과 주의·위험 여부를 돌려준다. 새 제품을 더했을 때도 미리 계산한다.
+ * 연결: OverdoseCheckService. 로그인한 사람 것만 본다 (PR #12)
+ *
  * 과복용 체크 Controller
  */
 @RestController

@@ -27,6 +27,11 @@ import static org.springframework.test.web.servlet.result.MockMvcResultHandlers.
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
+/**
+ * 기능: 질환 — 시험
+ * 하는 일: 질환 목록 API (@WebMvcTest).
+ * 주의: 지금 실패한다 (시험용 스프링 환경이 뜨지 않음)
+ */
 @WebMvcTest(DiseaseController.class)
 @Import({ SecurityConfig.class, GlobalExceptionHandler.class, JwtAuthenticationFilter.class })
 @AutoConfigureMockMvc(addFilters = true)

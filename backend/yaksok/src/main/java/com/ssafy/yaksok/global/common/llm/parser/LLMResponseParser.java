@@ -7,6 +7,10 @@ import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Component;
 
 /**
+ * 기능: 공통(LLM)
+ * 하는 일: LLM 응답에서 JSON 부분만 꺼내 객체로 바꾼다 (코드 블록 표시, 앞뒤 말 제거).
+ * 연결: LLMServiceFacade
+ *
  * LLM 응답 파싱 유틸리티
  *
  * LLM의 텍스트 응답을 JSON으로 파싱하고 객체로 변환합니다.

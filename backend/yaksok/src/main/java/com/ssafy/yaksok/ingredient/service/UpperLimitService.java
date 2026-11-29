@@ -15,6 +15,10 @@ import java.util.List;
 import java.util.Map;
 
 /**
+ * 기능: 과다 섭취 판단
+ * 하는 일: 사용자 성별·나이대에 맞는 상한섭취량을 고른다. 여러 구간에 걸치면 낮은 값, 모르면 성인 최저값.
+ * 연결: OcrAnalysisService, OverdoseCheckService
+ *
  * 사용자에게 맞는 상한섭취량(2025 KDRIs)을 고른다.
  *
  * <p>사용자 정보는 10년 단위(20대, 60대 ...)라 섭취기준의 나이 구간(19~29, 30~49, 50~64, 65~74, 75~)과
@@ -36,6 +40,7 @@ public class UpperLimitService {
                 user == null ? null : user.getGender(), user == null ? null : user.getAgeGroup());
     }
 
+    /** 성별·나이에 맞는 줄만 골라 성분마다 가장 낮은 값을 남긴다 */
     static Map<Long, BigDecimal> pick(List<IntakeUpperLimit> rows, UserEnums.Gender gender, UserEnums.AgeGroup age) {
         int[] range = ageRange(age);
         Map<Long, BigDecimal> out = new HashMap<>();

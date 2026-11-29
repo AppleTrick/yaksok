@@ -3,6 +3,9 @@ package com.ssafy.yaksok.global.common.llm.prompt;
 import java.util.Map;
 
 /**
+ * 기능: 공통(LLM)
+ * 하는 일: 프롬프트 템플릿이 지켜야 할 모양 (만들기, 이름, 필요한 값 검사).
+ *
  * LLM 프롬프트 템플릿 인터페이스
  *
  * 다양한 용도의 프롬프트를 일관된 방식으로 관리합니다.

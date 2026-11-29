@@ -7,6 +7,10 @@ import lombok.NoArgsConstructor;
 
 import java.math.BigDecimal;
 
+/**
+ * 기능: 복용 기록
+ * 하는 일: 오늘 먹을 영양제 한 줄.
+ */
 @Data
 @Builder
 @NoArgsConstructor
