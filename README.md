@@ -31,7 +31,9 @@ SSAFY 프로젝트(2026-01~02)와 운영 대응(~06)을 거쳐 2026-11부터 다
 - 성분 이름 통일 (영어 ↔ 한글, 화학 형태·단위 환산) — 지금 별칭 표 77개 중 54개가 DB 성분과 이름이 달라 연결되지 않는 문제부터 ([설계](./docs/plan/INGREDIENT_NORMALIZATION_PLAN.md))
 - 품목제조번호로 제품 구분 ([DB 재구축 계획](./docs/plan/DB_REBUILD_PLAN.md)), 병 찾기 가볍게, 서비스 전체 부하 시나리오
 
-![개인 등록: 성분 확인 → 등록 → 오늘 일정에 추가](./docs/assets/label-flow.png)
+![DB에 없는 제품 찾기: 식약처에서 찾은 결과, 인터넷에서 찾은 결과, 리포트](./docs/assets/lookup-flow.png)
+
+우리 DB에 없으면 식약처에 바로 묻고, 그래도 없으면 인터넷에서 찾는다. 인터넷 정보에는 경고와 출처가 붙는다 ([리포트](./docs/report/PRODUCT_LOOKUP_REPORT.md)).
 
 ## 숫자로 본 개선
 
@@ -91,8 +93,12 @@ AI 서버만 보면 옛 경로가 빠르다. 새 경로로 바꾼 이유는 외�
 | "새 경로가 빠르다"는 단위가 다른 비교 | k6로 같은 조건에서 다시 재고 고쳐 적음 ([#17](./docs/TROUBLESHOOTING.md)) |
 | 서비스 하나 바꾸다 공유 MySQL이 2~3분 내려감 | compose 버전 차이 원인 확인, `--no-deps`·`--dry-run` 규칙 ([#18](./docs/TROUBLESHOOTING.md)) |
 | 모르는 제품이 과다 섭취 계산에서 빠지거나, LLM이 추측해 저장 | 성분표 + 사람 확인 ([#19](./docs/TROUBLESHOOTING.md)) |
+| "상한"이 두 기준으로 섞여 있었다 | 주의(식약처 범위)와 위험(2025 섭취기준 상한)으로 나눔 ([#20](./docs/TROUBLESHOOTING.md)) |
+| 제품 성분 22%의 단위가 달라 잘못 더해짐 | 단위를 맞추고 못 맞추는 줄은 계산에서 뺌 ([#21](./docs/TROUBLESHOOTING.md)) |
+| 하루 3번 먹는 제품을 1번 양으로 셈 | 144개를 하루 양으로 고치고 기준을 화면에 표시 ([#22](./docs/TROUBLESHOOTING.md)) |
+| 다른 회사 제품을 같은 제품으로 고름 | 숫자·브랜드까지 맞아야 같은 제품 ([#23](./docs/TROUBLESHOOTING.md)) |
 
-전체: [트러블슈팅](./docs/TROUBLESHOOTING.md) (19건)
+전체: [트러블슈팅](./docs/TROUBLESHOOTING.md) — 25건을 한 표로 먼저 보여 준다
 
 ## 구조
 
@@ -128,6 +134,7 @@ Cloudflare → Traefik (ARM 서버, Docker Compose)
 | **보고서** | |
 | [AI 분석: 외부 API 없이](./docs/report/AI_ONNX_REPORT.md) | ONNX + RapidOCR로 바꾼 이유, 방식, 정확도, 한계 (2026-11) |
 | [부하 시험과 임계점](./docs/report/LOAD_TEST_REPORT.md) | k6로 운영 서버에서 잰 한계, 토큰 버킷·입장 제한·서킷 브레이커 (2026-11) |
+| [DB에 없는 제품 찾기](./docs/report/PRODUCT_LOOKUP_REPORT.md) | 우리 DB → 식약처 실시간 조회 → 인터넷 검색. 틀린 값을 넣지 않는 방법과 한계 (2026-11) |
 | [개인 등록 (성분표)](./docs/report/UNKNOWN_PRODUCT_REPORT.md) | 성분표 사진 → 사람 확인 → 내 제품에만 저장. 추측하지 않는 원칙 (2026-11) |
 | [알림 시스템](./docs/report/NOTIFICATION_REPORT.md) | SSE/FCM 라우팅, 묶음 발송, 알림이 안 오던 원인 12가지 |
 | [디자인 개선](./docs/report/DESIGN_REPORT.md) | 로딩 깜빡임, 휴대폰 크기 대응, Astryx, 방향 A (2026-11) |
