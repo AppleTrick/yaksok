@@ -12,32 +12,83 @@
 |---|---|
 | 찍어서 찾기 | 사진에서 영양제 병·상자를 찾고(YOLO), 라벨 글자를 읽어(OCR), 식약처 제품 목록에서 이름을 찾는다. 확실하지 않으면 사람이 고른다 |
 | 안전 확인 | 지금 먹는 영양제와 합친 성분량을 하루 상한과 비교해 신호등으로 보여 준다 |
+| 모르는 제품 | 제품 목록에 없으면 포장 뒷면 성분표를 찍어 성분까지 넣는다. 라벨 숫자만 쓰고 사람이 확인하며, AI가 함량을 지어내지 않는다 |
 | 제때 알림 | 먹을 시간에 앱 안에서 알린다(SSE). 안 먹으면 10분 간격으로 세 번까지. 푸시(FCM)는 구현돼 있고 지금 운영에서는 꺼 두었다 |
 
 ## 지금 상태 (2026-11-29)
 
-SSAFY 프로젝트(2026-01~02)와 운영 대응(~06)을 거쳐 2026-11부터 다시 고치고 있다. 운영에 올라간 것과 코드에만 있는 것을 나눠 적는다.
+SSAFY 프로젝트(2026-01~02)와 운영 대응(~06)을 거쳐 2026-11부터 다시 고치고 있다. 아래는 모두 **운영에 올라간 것**이다.
 
-| 부분 | 운영 | 코드 (배포 전) |
-|---|---|---|
-| AI 분석 | YOLO + **Google Vision + Gemini** (`/ai/v1/analyze2`) | 외부 API 없는 **YOLO(ONNX) + RapidOCR + 제품명 맞추기** (`/ai/v1/analyze3`). 측정까지 끝남 |
-| 화면 | Astryx 디자인 시스템 + 방향 A(따뜻한 루틴 + AI 신호) | 같음 |
-| 알림 | 시각·요일·방해금지 저장, 10분 간격 최대 3회 | 같음 |
-| 제품 DB | 식약처 데이터 **제품 39,794개, 제품별 성분 124,089행** (2026-11-29 적재, 성분 적재율 52% → 84.8%) | 다음: 품목제조번호로 제품 구분, 바코드·별칭 ([DB 재구축 계획](./docs/plan/DB_REBUILD_PLAN.md)) |
+| 부분 | 운영 |
+|---|---|
+| AI 분석 | 외부 API 없는 **YOLO(ONNX) + RapidOCR + 제품명 맞추기** (`/ai/v1/analyze3`, 2026-11-29 전환. 그 전은 Google Vision + Gemini) |
+| 모르는 제품 | 성분표 사진 → 줄 단위 OCR → 성분 사전으로 해석 → 사람이 확인 → 내 제품에만 저장 → 과다 섭취 계산에 포함 ([리포트](./docs/report/UNKNOWN_PRODUCT_REPORT.md)) |
+| 화면 | Astryx 디자인 시스템 + 방향 A(따뜻한 루틴 + AI 신호) |
+| 알림 | 시각·요일·방해금지, 10분 간격 최대 3회 (앱을 연 동안 SSE) |
+| 제품 DB | 식약처 데이터 **제품 39,794개, 제품별 성분 124,089행** (성분 적재율 52% → 84.8%) |
+
+다음: 품목제조번호로 제품 구분 ([DB 재구축 계획](./docs/plan/DB_REBUILD_PLAN.md)), 병 찾기 가볍게, 서비스 전체 부하 시나리오.
+
+![DB에 없는 영양제: 성분 확인 → 등록 → 오늘 일정에 추가](./docs/assets/label-flow.png)
 
 ## 숫자로 본 개선
 
-같은 PC(Ryzen 5 7640HS)에서 AI 서버만 잰 값이다. 운영 서버(ARM 2코어)에서는 새 방식이 한 장 약 4초, 1분에 약 21장이다 (옛 경로는 앱 기준 7~12초).
+**1. 사진 분석 엔진** — 같은 PC(Ryzen 5 7640HS)에서 AI 서버만, 직접 만든 부하 스크립트로 잰 값
 
 | 항목 | 프로젝트 당시 (YOLO PyTorch + PaddleOCR) | 지금 (ONNX + RapidOCR) |
 |---|---|---|
 | 사진 한 장, 혼자 쓸 때 p50 | 10.5초 | **1.6초** |
-| 처리량 | 초당 0.12장 | 초당 약 1.4장 |
 | 동시 4명 p95 | 53.1초 | 3.9초 |
 | 메모리 | 2.6~2.8GB | 1.8GB 이하 |
-| 몰릴 때 | 메모리가 계속 늘어남 (32명에서 9.8GB) | 동시 12건 넘으면 503 + 다시 시도 시각 |
+| 몰릴 때 | 메모리가 계속 늘어남 (32명에서 9.8GB) | 정해진 수를 넘으면 503 + 다시 시도 시각 |
+| 이미지 | 12.1GB | 1.17GB |
 
-정확도는 아직 자랑할 수준이 아니다. 이름이 보이는 실제 사진 18장 중 **정답 8, 판별 불가 6, 틀린 후보 4**다. 병 사진이 적어 병 인식률은 아직 모른다. 자세한 내용: [AI 분석 리포트](./docs/report/AI_ONNX_REPORT.md), [부하 시험 리포트](./docs/report/LOAD_TEST_REPORT.md)
+**2. 운영 서버에서 k6로** — ARM 2코어, 컨테이너 28개가 함께 도는 서버. 같은 사진, 같은 조건 ([부하 리포트 5·6절](./docs/report/LOAD_TEST_REPORT.md))
+
+| 항목 | 옛 경로 (Vision + Gemini) | 새 경로 (ONNX, 지금 운영) |
+|---|---|---|
+| 앱 전체 (백엔드 포함), 1명 | 7.3~11.9초 (앱에서 잼) | **5.4초** (p95 5.8초) |
+| AI 서버만, 1명 중앙값 | 2.5초 (무거운 일을 Google이 함) | 5.1초 (서버가 직접 함) |
+| 같은 49장에서 찾은 상자 | 14개 | **38개** |
+| 외부 유료 API·키 | 필요 | 없음 |
+| 이 서버의 한계 | — | 동시 분석 2명까지 p95 10초 안, 4명부터 일부 503 |
+
+AI 서버만 보면 옛 경로가 빠르다. 새 경로로 바꾼 이유는 외부 API 의존과 비용, 요청 중 LLM이 성분을 추측해 저장하던 문제, 몰릴 때 자원을 묶을 수 없던 문제다 ([트러블슈팅 #17](./docs/TROUBLESHOOTING.md)).
+
+정확도는 아직 자랑할 수준이 아니다. 이름이 보이는 실제 사진 18장 중 **정답 8, 판별 불가 6, 틀린 후보 4**다. 자세한 내용: [AI 분석 리포트](./docs/report/AI_ONNX_REPORT.md)
+
+## 쓴 데이터
+
+| 데이터 | 출처 | 쓰는 곳 |
+|---|---|---|
+| 건강기능식품 제품 (제품명, 기능성, 섭취 방법, 주의 사항, 원료·함량 기준) | 식품의약품안전처 **식품안전나라 공공데이터** 건강기능식품 품목제조신고 (칸 이름 `PRDLST_NM`, `PRIMARY_FNCLTY`, `NTK_MTHD`, `IFTKN_ATNT_MATR_CN`, `STDR_STND`) | 제품 DB 39,794개, AI 서버의 이름 목록 39,805개 |
+| 성분 사전 (365개, 하루 권장·상한, 기준 단위) | 프로젝트 기간에 건강기능식품 원료 기준으로 정리한 `ingredient.csv`. 각 값의 원 출처는 저장소에 남아 있지 않다 | 성분 맞추기, 과다 섭취 판정 |
+| 질환 목록 (55개) | 프로젝트 기간에 만든 `disease.csv` | 내 정보의 질환 선택 |
+| 병·상자 사진 (YOLO 학습) | 공개 이미지 수집 + 자동 라벨링 + 사람 검수 ([데이터 파이프라인](./DataPipeLine/PROJECT_REPORT.md)) | 병 찾기 모델 (mAP@50 0.814) |
+
+제품 데이터를 넣을 때의 문제와 해결: 예전 적재 코드가 통째로 주석 처리돼 운영 제품이 1개였다. 성분 이름의 공백·기호를 맞추고 동의어를 넣어 성분 적재율을 52% → 84.8%로 올렸다. 다만 데이터에 품목제조번호가 없어 **이름이 같은 다른 회사 제품 4,060행이 하나로 합쳐져 있다** ([DB 재구축 계획](./docs/plan/DB_REBUILD_PLAN.md)).
+
+## DB 구조
+
+![약속 DB 구조 (ERD)](./docs/assets/erd.png)
+
+- 공용: 제품(`product`) — 제품별 성분(`product_ingredient`) — 성분 사전(`ingredient`)
+- 사용자별: 내 영양제(`user_product`)가 가운데. 복용 알림, 알림 기록, 날짜별 복용, 그리고 DB에 없는 제품의 성분(`user_product_ingredient`, 사람이 확인한 값)
+- 회색: 운영에서 꺼 둔 푸시 토큰, 코드에 아직 연결하지 않은 날짜별 복용 기록
+
+## 문제와 해결 (골라서)
+
+| 문제 | 해결 |
+|---|---|
+| PaddleOCR가 ARM 서버에서 세그폴트 | 원인 추적 후 ONNX + RapidOCR로 다시 만듦 ([#1](./docs/TROUBLESHOOTING.md), [#9](./docs/TROUBLESHOOTING.md)) |
+| 알림이 두 번 울리거나 끝없이 다시 감, 밤에 만든 아침 알림이 안 옴 | 묶음 발송·실제 발송만 기록·날짜 있는 상태 ([알림 리포트](./docs/report/NOTIFICATION_REPORT.md)) |
+| 다른 사람의 과다 섭취 정보를 볼 수 있던 API | 로그인한 사람 기준으로 고정 (#12) |
+| 운영 제품 DB가 1개 | 적재 다시 만들기, 적재율 52% → 84.8% |
+| "새 경로가 빠르다"는 단위가 다른 비교 | k6로 같은 조건에서 다시 재고 고쳐 적음 ([#17](./docs/TROUBLESHOOTING.md)) |
+| 서비스 하나 바꾸다 공유 MySQL이 2~3분 내려감 | compose 버전 차이 원인 확인, `--no-deps`·`--dry-run` 규칙 ([#18](./docs/TROUBLESHOOTING.md)) |
+| 모르는 제품이 과다 섭취 계산에서 빠지거나, LLM이 추측해 저장 | 성분표 + 사람 확인 ([#19](./docs/TROUBLESHOOTING.md)) |
+
+전체: [트러블슈팅](./docs/TROUBLESHOOTING.md) (19건)
 
 ## 구조
 
@@ -46,8 +97,8 @@ SSAFY 프로젝트(2026-01~02)와 운영 대응(~06)을 거쳐 2026-11부터 다
   │ HTTPS
 Cloudflare → Traefik (ARM 서버, Docker Compose)
   ├─ yaksok-front    Next.js 16 · React 19 · Astryx
-  ├─ yaksok-back     Spring Boot 3.5 · Java 17 · MySQL ── Groq(성분 정제, 옛 경로)
-  └─ yaksok-fastapi  AI 서버 (사진 분석)
+  ├─ yaksok-back     Spring Boot 3.5 · Java 17 · MySQL · 토큰 버킷 · 서킷 브레이커
+  └─ yaksok-fastapi  AI 서버: 병 찾기(YOLO ONNX) · 글자 읽기(RapidOCR) · 성분표 읽기, 입장 제한
 배포: master에 머지하면 Jenkins가 바로 빌드·배포
 ```
 
@@ -72,7 +123,8 @@ Cloudflare → Traefik (ARM 서버, Docker Compose)
 | [트러블슈팅](./docs/TROUBLESHOOTING.md) | 문제별 증상 → 원인 → 수정 |
 | **보고서** | |
 | [AI 분석: 외부 API 없이](./docs/report/AI_ONNX_REPORT.md) | ONNX + RapidOCR로 바꾼 이유, 방식, 정확도, 한계 (2026-11) |
-| [부하 시험과 임계점](./docs/report/LOAD_TEST_REPORT.md) | 동시 처리 한계, 입장 제한과 토큰 버킷 (2026-11) |
+| [부하 시험과 임계점](./docs/report/LOAD_TEST_REPORT.md) | k6로 운영 서버에서 잰 한계, 토큰 버킷·입장 제한·서킷 브레이커 (2026-11) |
+| [DB에 없는 영양제](./docs/report/UNKNOWN_PRODUCT_REPORT.md) | 성분표 사진 → 사람 확인 → 내 제품에만 저장. 추측하지 않는 원칙 (2026-11) |
 | [알림 시스템](./docs/report/NOTIFICATION_REPORT.md) | SSE/FCM 라우팅, 묶음 발송, 알림이 안 오던 원인 12가지 |
 | [디자인 개선](./docs/report/DESIGN_REPORT.md) | 로딩 깜빡임, 휴대폰 크기 대응, Astryx, 방향 A (2026-11) |
 | [OCR: PaddleOCR → Google Vision](./docs/report/OCR_PIPELINE_TECHNICAL_REPORT.md) | 프로젝트 당시의 전환과 ARM 세그폴트 분석 (2026-06 기록) |
@@ -94,10 +146,10 @@ cd frontend && npm ci && npm run dev
 # 백엔드 (MySQL, JWT_SECRET 등 환경변수 필요: backend/yaksok/README.md)
 cd backend/yaksok && ./gradlew bootRun
 
-# AI 서버 — 새 경로 (외부 API 없음, 모델 파일 필요: fastapi/README.md)
+# AI 서버 (운영과 같은 새 경로, 외부 API 없음, 모델 파일 필요: fastapi/README.md)
 cd fastapi && pip install -r requirements-onnx.txt && uvicorn app.main_onnx:app --port 8000
 
-# AI 서버 — 운영 중인 옛 경로 (Google Vision 키 필요)
+# AI 서버 — 옛 경로 (Google Vision 키 필요, 운영에서 내림)
 cd fastapi && pip install -r requirements.txt && uvicorn app.main:app --port 8000
 ```
 
