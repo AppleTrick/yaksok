@@ -17,6 +17,16 @@
 
 서버에서 먼저 고치고 나중에 적지 않는다. 적지 않으면 다음 사람이 덮어쓴다.
 
+**서버에서 compose를 직접 돌릴 때는 `--no-deps`를 붙이고, 먼저 `--dry-run`으로 무엇이 다시 만들어지는지 본다.** 서버 셸의 compose(v5.1.3)와 Jenkins 쪽 compose(v5.8.0)가 달라, 2026-11-29 약속 서비스만 바꾸려다 같이 쓰는 `mysql-db`가 다시 만들어지며 2~3분 내려갔다 ([트러블슈팅 #18](../docs/TROUBLESHOOTING.md)).
+
+```bash
+cd /home/ubuntu/project
+docker compose up --dry-run --no-deps -d yaksok-fastapi yaksok-back   # 약속 것만 나오는지 본다
+docker compose up --no-deps -d yaksok-fastapi yaksok-back
+```
+
+DB 데이터(적재, 시연 데이터)는 git에 넣지 않고 운영 서버에서 직접 넣는다. 넣기 전에 같은 SQL을 트랜잭션 안에서 실행하고 되돌려 결과를 확인하고, 되돌리기 SQL을 서버에 둔다.
+
 ## 2026-11-29 바뀐 것
 
 - `yaksok-fastapi`: `traefik.enable=false`. AI 서버를 밖으로 내보내지 않는다 (백엔드는 도커 안쪽 주소로 부른다)
