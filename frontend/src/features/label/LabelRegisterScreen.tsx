@@ -49,7 +49,6 @@ export default function LabelRegisterScreen() {
     const [wait, setWait] = useState(0);
     const [category, setCategory] = useState<Category>('AFTERMEAL');
     const [time, setTime] = useState('08:00');
-    const [dailyDose, setDailyDose] = useState('1');
     const [saving, setSaving] = useState(false);
 
     useEffect(() => {
@@ -82,7 +81,7 @@ export default function LabelRegisterScreen() {
             await registerCustom({
                 nickname: name.trim(),
                 scannedName: scanned || undefined,
-                dailyDose: Number(dailyDose),
+                dailyDose: 1,   // 성분표 숫자는 "1일 섭취량당"이라 그대로 하루 양으로 센다
                 category,
                 time: `${time}:00`,
                 ingredients: items.map((x) => ({ ingredientId: x.ingredientId, amount: x.amount, source: 'LABEL' as const })),
@@ -103,7 +102,7 @@ export default function LabelRegisterScreen() {
             <SubPageHeader title="성분표로 등록" />
             <Text color="secondary">
                 목록에 없는 영양제는 포장 뒷면의 <Text as="span" weight="bold" color="inherit">영양·기능정보</Text> 표를 찍어 성분을 넣을 수 있어요.
-                넣은 성분은 과다 섭취 계산에 들어가요.
+                넣은 성분은 과다 섭취 계산에 들어가요. 성분표의 “1일 섭취량당” 숫자를 그대로 하루 양으로 계산해요.
             </Text>
 
             <Card padding={4}>
@@ -172,9 +171,6 @@ export default function LabelRegisterScreen() {
                 <VStack gap={4}>
                     <Heading level={2}>{result ? '3' : '2'}. 이름과 복용 시간</Heading>
                     <TextInput label="영양제 이름" placeholder="포장에 적힌 이름" value={name} onChange={setName} size="lg" />
-                    <SegmentedControl label="하루 몇 번" layout="fill" value={dailyDose} onChange={setDailyDose}>
-                        {['1', '2', '3'].map((n) => <SegmentedControlItem key={n} value={n} label={`${n}번`} />)}
-                    </SegmentedControl>
                     <SegmentedControl label="복용 시점" layout="fill" value={category} onChange={(v) => setCategory(v as Category)}>
                         {CATEGORIES.map((c) => <SegmentedControlItem key={c.value} value={c.value} label={c.label} />)}
                     </SegmentedControl>

@@ -52,6 +52,7 @@ public class SupplementAnalysisResponse {
         private Long productId;
         private String name;
         private double score;
+        private String intakeMethod; // 성분량의 기준이 되는 섭취 방법 (식약처, 예: "1일 1회, 1회 1포")
         private List<ProductIngredientInfo> ingredients;
     }
 

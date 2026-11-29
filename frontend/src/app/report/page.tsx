@@ -134,6 +134,7 @@ export default function ReportPage() {
                         <VStack gap={0.5}>
                             <Heading level={2}>{item.name}</Heading>
                             <Text color="secondary" size="sm">{item.productId === null ? 'DB에 없는 제품이라 등록할 수 없어요' : `성분 ${item.ingredients.length}개`}</Text>
+                            {item.intakeMethod && <Text color="secondary" size="sm">성분량은 하루 먹는 양 기준이에요 · {item.intakeMethod.replace(/\s+/g, ' ').slice(0, 60)}</Text>}
                         </VStack>
                     </HStack>
 

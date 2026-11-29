@@ -15,6 +15,7 @@ export interface Candidate {
     name: string;
     score: number | null; // 예전 AI 서버는 점수를 주지 않는다
     ingredients: Ingredient[];
+    intakeMethod?: string | null; // 성분량의 기준이 되는 섭취 방법 (식약처)
 }
 
 export interface TextLine {
@@ -38,6 +39,7 @@ export interface ReportItem {
     productId: number | null;
     name: string;
     ingredients: Ingredient[];
+    intakeMethod?: string | null;
     intakeTime: string | null;
     intakeCategory: string | null;
 }
