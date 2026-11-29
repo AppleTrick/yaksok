@@ -12,7 +12,7 @@
 |---|---|
 | 찍어서 찾기 | 사진에서 영양제 병·상자를 찾고(YOLO), 라벨 글자를 읽어(OCR), 식약처 제품 목록에서 이름을 찾는다. 확실하지 않으면 사람이 고른다 |
 | 안전 확인 | 지금 먹는 영양제와 합친 성분량을 하루 상한과 비교해 신호등으로 보여 준다 |
-| 모르는 제품 | 제품 목록에 없으면 포장 뒷면 성분표를 찍어 성분까지 넣는다. 라벨 숫자만 쓰고 사람이 확인하며, AI가 함량을 지어내지 않는다 |
+| 모르는 제품 | 식약처 정보에 없으면 인터넷에서 찾아 "식약처 정보에 없어서 인터넷으로 검색한 정보입니다"로 표기한다 (설계 완료, [설계](./docs/plan/WEB_PRODUCT_SEARCH_PLAN.md)). 원하는 사람은 성분표 사진으로 직접 등록할 수도 있다 (운영 중) |
 | 제때 알림 | 먹을 시간에 앱 안에서 알린다(SSE). 안 먹으면 10분 간격으로 세 번까지. 푸시(FCM)는 구현돼 있고 지금 운영에서는 꺼 두었다 |
 
 ## 지금 상태 (2026-11-29)
@@ -22,14 +22,17 @@ SSAFY 프로젝트(2026-01~02)와 운영 대응(~06)을 거쳐 2026-11부터 다
 | 부분 | 운영 |
 |---|---|
 | AI 분석 | 외부 API 없는 **YOLO(ONNX) + RapidOCR + 제품명 맞추기** (`/ai/v1/analyze3`, 2026-11-29 전환. 그 전은 Google Vision + Gemini) |
-| 모르는 제품 | 성분표 사진 → 줄 단위 OCR → 성분 사전으로 해석 → 사람이 확인 → 내 제품에만 저장 → 과다 섭취 계산에 포함 ([리포트](./docs/report/UNKNOWN_PRODUCT_REPORT.md)) |
+| 개인 등록 | 성분표 사진 → 줄 단위 OCR → 성분 사전으로 해석 → 사람이 확인 → 내 제품에만 저장 → 과다 섭취 계산에 포함 ([리포트](./docs/report/UNKNOWN_PRODUCT_REPORT.md)) |
 | 화면 | Astryx 디자인 시스템 + 방향 A(따뜻한 루틴 + AI 신호) |
 | 알림 | 시각·요일·방해금지, 10분 간격 최대 3회 (앱을 연 동안 SSE) |
 | 제품 DB | 식약처 데이터 **제품 39,794개, 제품별 성분 124,089행** (성분 적재율 52% → 84.8%) |
 
-다음: 품목제조번호로 제품 구분 ([DB 재구축 계획](./docs/plan/DB_REBUILD_PLAN.md)), 병 찾기 가볍게, 서비스 전체 부하 시나리오.
+다음 (설계 완료, 구현 전):
+- 식약처에 없는 제품을 인터넷 검색으로 찾기 — 공식 데이터 먼저, AI는 표를 행으로 나누기만, 숫자는 원문 대조로 검증 ([설계](./docs/plan/WEB_PRODUCT_SEARCH_PLAN.md))
+- 성분 이름 통일 (영어 ↔ 한글, 화학 형태·단위 환산) — 지금 별칭 표 77개 중 54개가 DB 성분과 이름이 달라 연결되지 않는 문제부터 ([설계](./docs/plan/INGREDIENT_NORMALIZATION_PLAN.md))
+- 품목제조번호로 제품 구분 ([DB 재구축 계획](./docs/plan/DB_REBUILD_PLAN.md)), 병 찾기 가볍게, 서비스 전체 부하 시나리오
 
-![DB에 없는 영양제: 성분 확인 → 등록 → 오늘 일정에 추가](./docs/assets/label-flow.png)
+![개인 등록: 성분 확인 → 등록 → 오늘 일정에 추가](./docs/assets/label-flow.png)
 
 ## 숫자로 본 개선
 
@@ -124,12 +127,14 @@ Cloudflare → Traefik (ARM 서버, Docker Compose)
 | **보고서** | |
 | [AI 분석: 외부 API 없이](./docs/report/AI_ONNX_REPORT.md) | ONNX + RapidOCR로 바꾼 이유, 방식, 정확도, 한계 (2026-11) |
 | [부하 시험과 임계점](./docs/report/LOAD_TEST_REPORT.md) | k6로 운영 서버에서 잰 한계, 토큰 버킷·입장 제한·서킷 브레이커 (2026-11) |
-| [DB에 없는 영양제](./docs/report/UNKNOWN_PRODUCT_REPORT.md) | 성분표 사진 → 사람 확인 → 내 제품에만 저장. 추측하지 않는 원칙 (2026-11) |
+| [개인 등록 (성분표)](./docs/report/UNKNOWN_PRODUCT_REPORT.md) | 성분표 사진 → 사람 확인 → 내 제품에만 저장. 추측하지 않는 원칙 (2026-11) |
 | [알림 시스템](./docs/report/NOTIFICATION_REPORT.md) | SSE/FCM 라우팅, 묶음 발송, 알림이 안 오던 원인 12가지 |
 | [디자인 개선](./docs/report/DESIGN_REPORT.md) | 로딩 깜빡임, 휴대폰 크기 대응, Astryx, 방향 A (2026-11) |
 | [OCR: PaddleOCR → Google Vision](./docs/report/OCR_PIPELINE_TECHNICAL_REPORT.md) | 프로젝트 당시의 전환과 ARM 세그폴트 분석 (2026-06 기록) |
 | [데이터 파이프라인](./DataPipeLine/PROJECT_REPORT.md) | YOLO 모델 V1 → V3 (mAP@50 0.814) |
 | **계획** | |
+| [인터넷 제품 검색](./docs/plan/WEB_PRODUCT_SEARCH_PLAN.md) | 식약처에 없는 제품을 인터넷에서 찾는 흐름, 검증, 표기 |
+| [성분 이름 통일](./docs/plan/INGREDIENT_NORMALIZATION_PLAN.md) | 영어 ↔ 한글, 화학 형태, 단위 환산, 맞추기 순서 |
 | [DB 재구축 계획](./docs/plan/DB_REBUILD_PLAN.md) | 성분 적재율 52% → 80% 이상, 제품 구분 키 |
 | **운영** | |
 | [배포 설정](./deploy/README.md) | 운영 서버의 약속 compose와 변수 이름. 서버를 바꾸는 순서 |
