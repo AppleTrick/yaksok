@@ -106,7 +106,7 @@ yaksok/
 | 한계 | 원인 | 다음 단계 |
 |---|---|---|
 | 운영 AI가 외부 API에 의존 | 새 AI 서버를 아직 배포하지 않음 | `onnx.Dockerfile`, `FASTAPI_URL=/ai/v1/analyze3`, 모델 파일 배치 |
-| 운영 제품 DB 1개 | 적재 코드가 주석 처리돼 있었음 | [DB 재구축 계획](./plan/DB_REBUILD_PLAN.md) |
+| 제품을 이름으로만 구분 (동명 제품 4,060행이 하나로 합쳐짐) | CSV에 품목제조번호가 없음 | [DB 재구축 계획](./plan/DB_REBUILD_PLAN.md) 3단계 (식약처 API) |
 | 요청 제한, SSE 연결이 서버 메모리에 있음 | 서버 한 대 기준 | 여러 대로 늘릴 때 Redis |
 | `ddl-auto: update`와 `schema.sql` 병행 | | Flyway |
 | 백엔드 테스트 48개 중 17개 실패 | 모두 테스트용 스프링 환경 기동 실패 | 고치고 배포 전에 돌리기 (지금 배포는 `-x test`) |

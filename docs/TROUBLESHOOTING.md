@@ -243,7 +243,7 @@
 |---|---|
 | 운영 AI가 아직 옛 경로(Vision + Gemini) | 새 ONNX 경로는 코드·측정 완료, 배포 전 |
 | 옛 `/ai/v1/analyze` (PaddleOCR) | ARM 세그폴트로 빈 값만 돌려주는 상태. 새 경로를 배포하면 지운다 |
-| 운영 제품 DB 1개 | [DB 재구축 계획](./plan/DB_REBUILD_PLAN.md) |
+| 제품을 이름으로만 구분 | 2026-11-29 제품 39,794개 적재. 품목제조번호로 구분하는 일은 [DB 재구축 계획](./plan/DB_REBUILD_PLAN.md) 3단계 |
 | 백엔드 테스트 48개 중 17개 실패 | 모두 테스트용 스프링 환경 기동 실패. 배포는 `-x test`로 건너뜀 |
 | SSE 연결, 요청 제한이 서버 메모리에 있음 | 서버를 늘리면 Redis |
 | 쓰지 않는 코드 (`ProductMatchingService`, Redis 의존성, 주석 처리된 데이터 로더), 쓰지 않는 의존성 `recharts` | 정리 필요 |
