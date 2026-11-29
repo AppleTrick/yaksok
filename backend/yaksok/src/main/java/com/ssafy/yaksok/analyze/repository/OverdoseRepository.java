@@ -16,7 +16,8 @@ import java.util.List;
 public interface OverdoseRepository extends JpaRepository<UserProduct, Long> {
 
     /**
-     * 사용자의 성분별 일일 섭취량 합산 조회
+     * 사용자의 성분별 일일 섭취량 합산 조회.
+     * 단위가 성분 기준 단위와 다른 행(%, 질량으로 적힌 균 수 등 바꿀 수 없는 것)은 더하지 않는다
      */
     @Query("""
                 SELECT new com.ssafy.yaksok.analyze.dto.IngredientSummary(
@@ -31,6 +32,7 @@ public interface OverdoseRepository extends JpaRepository<UserProduct, Long> {
                 JOIN ProductIngredient pi ON up.product.id = pi.product.id
                 JOIN Ingredient i ON pi.ingredient.id = i.id
                 WHERE up.user.id = :userId AND up.active = true
+                  AND pi.amountUnit = i.displayUnit
                 GROUP BY i.id, i.ingredientName, pi.amountUnit, i.maxIntakeValue, i.minIntakeValue
             """)
     List<IngredientSummary> findIngredientSummaryByUserId(@Param("userId") Long userId);
@@ -50,6 +52,7 @@ public interface OverdoseRepository extends JpaRepository<UserProduct, Long> {
                 FROM ProductIngredient pi
                 JOIN Ingredient i ON pi.ingredient.id = i.id
                 WHERE pi.product.id = :productId
+                  AND pi.amountUnit = i.displayUnit
             """)
     List<IngredientSummary> findIngredientsByProductId(
             @Param("productId") Long productId,

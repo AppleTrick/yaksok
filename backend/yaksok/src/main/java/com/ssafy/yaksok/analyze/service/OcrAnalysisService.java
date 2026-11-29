@@ -357,6 +357,8 @@ public class OcrAnalysisService {
                         String ingredientName = pi.getIngredient().getIngredientName();
                         BigDecimal amount = pi.getIngredientAmount();
                         String unit = pi.getAmountUnit();
+                        // 단위가 성분 기준 단위와 다르면(%, 질량으로 적힌 균 수 등) 기준과 비교할 수 없다
+                        boolean comparable = unit != null && unit.equals(pi.getIngredient().getDisplayUnit());
 
                         // 현재 유저 섭취량 조회
                         IngredientIntakeInfo intakeInfo = currentIntakeMap.get(ingredientName);
@@ -371,7 +373,8 @@ public class OcrAnalysisService {
 
                         // 두 기준: 식약처 고시 일일섭취량 범위를 넘으면 warning(주의),
                         // 상한섭취량(2025 한국인 영양소 섭취기준)을 넘으면 danger(위험)
-                        BigDecimal upperLimit = upperLimits.get(pi.getIngredient().getId());
+                        BigDecimal upperLimit = comparable ? upperLimits.get(pi.getIngredient().getId()) : null;
+                        if (!comparable) maxIntake = null;
                         String status = maxIntake == null && upperLimit == null ? "unknown" : "safe";   // 기준을 모르면 안전하다고 말하지 않는다
                         if (maxIntake != null && totalAmount.compareTo(maxIntake) > 0) {
                                 status = "warning";
