@@ -25,13 +25,13 @@ public class OverdoseCheckService {
     private final OverdoseRepository overdoseRepository;
 
     public OverdoseCheckResponse checkOverdose(Long userId) {
-        List<IngredientSummary> summaries = overdoseRepository.findIngredientSummaryByUserId(userId);
+        List<IngredientSummary> summaries = overdoseRepository.findAllIngredientSummaryByUserId(userId);
         return buildOverdoseResponse(userId, summaries);
     }
 
     public OverdoseCheckResponse checkOverdoseWithaddProduct(Long userId,
             List<SimulationProductRequest> additionalProducts) {
-        List<IngredientSummary> dbSummaries = overdoseRepository.findIngredientSummaryByUserId(userId);
+        List<IngredientSummary> dbSummaries = overdoseRepository.findAllIngredientSummaryByUserId(userId);
 
         Map<Long, IngredientSummary> mergedMap = new HashMap<>();
         for (IngredientSummary s : dbSummaries) {

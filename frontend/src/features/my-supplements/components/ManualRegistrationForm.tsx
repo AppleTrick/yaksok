@@ -1,4 +1,5 @@
 import React, { useState } from 'react';
+import { useRouter } from 'next/navigation';
 import { useScheduleContext } from '@/features/notification/contexts/ScheduleContext';
 import { MedicationItem, MealCategory } from '@/features/notification/types';
 import { VStack } from '@astryxdesign/core/VStack';
@@ -9,7 +10,7 @@ import { SegmentedControl, SegmentedControlItem } from '@astryxdesign/core/Segme
 import { Button } from '@astryxdesign/core/Button';
 import { createUserProduct, getUserProducts } from '../api/supplementApi';
 import { createNotification, NotificationCategory } from '@/features/notification/api/notificationApi';
-import { Pill, Clock, CheckCircle2 } from 'lucide-react';
+import { Pill, Clock, CheckCircle2, ClipboardList } from 'lucide-react';
 
 interface ManualRegistrationFormProps {
     onClose: () => void;
@@ -30,6 +31,7 @@ const MEAL_LABELS: Record<MealCategory, { label: string; icon: React.ReactNode }
 };
 
 export default function ManualRegistrationForm({ onClose, initialData }: ManualRegistrationFormProps) {
+    const router = useRouter();
     const { addMedication } = useScheduleContext();
     const [name, setName] = useState(initialData?.name || '');
     const [time, setTime] = useState('08:00');
@@ -106,6 +108,11 @@ export default function ManualRegistrationForm({ onClose, initialData }: ManualR
                     ))}
                 </SegmentedControl>
                 <TimeInput label="섭취 시간" value={time as ISOTimeString} onChange={(v) => v && setTime(v.slice(0, 5))} />
+                {!initialData && (
+                    // 이름만 넣으면 과다 섭취 계산에서 빠진다: 성분표로 성분까지 넣는 길을 같이 보여 준다
+                    <Button variant="secondary" width="100%" icon={<ClipboardList size={18} />} label="성분표를 찍어 성분까지 넣기"
+                        onClick={() => { onClose(); router.push(`/my-supplements/label?name=${encodeURIComponent(name.trim())}`); }} />
+                )}
                 <HStack gap={2} hAlign="end">
                     <Button label="취소" onClick={onClose} isDisabled={isSaving} />
                     <Button type="submit" variant="primary" label={initialData ? '수정 완료' : '등록하기'} isDisabled={!name} isLoading={isSaving} />

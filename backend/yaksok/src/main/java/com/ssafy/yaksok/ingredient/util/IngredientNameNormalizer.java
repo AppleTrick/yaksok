@@ -170,7 +170,7 @@ public class IngredientNameNormalizer {
     /**
      * 룩업용 정규화 (소문자, 공백/특수문자 제거)
      */
-    private static String normalizeForLookup(String name) {
+    public static String normalizeForLookup(String name) {
         if (name == null)
             return "";
         return name.toLowerCase()
@@ -215,5 +215,10 @@ public class IngredientNameNormalizer {
      */
     public static java.util.Set<String> getAllStandardNames() {
         return new java.util.HashSet<>(ALIAS_MAP.values());
+    }
+
+    /** 룩업 키(소문자·공백 제거) → 표준 성분명. 성분표 해석에서 별칭을 쓰기 위해 연다 */
+    public static Map<String, String> aliases() {
+        return java.util.Collections.unmodifiableMap(ALIAS_MAP);
     }
 }

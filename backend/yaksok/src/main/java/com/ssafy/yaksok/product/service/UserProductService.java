@@ -1,5 +1,17 @@
 package com.ssafy.yaksok.product.service;
 
+import com.ssafy.yaksok.ingredient.entity.Ingredient;
+import com.ssafy.yaksok.ingredient.repository.IngredientRepository;
+import com.ssafy.yaksok.product.dto.RegisterCustomProductRequest;
+import com.ssafy.yaksok.product.entity.UnknownProductReport;
+import com.ssafy.yaksok.product.entity.UserProductIngredient;
+import com.ssafy.yaksok.product.repository.UnknownProductReportRepository;
+import com.ssafy.yaksok.product.repository.UserProductIngredientRepository;
+import java.math.BigDecimal;
+import java.util.ArrayList;
+import java.util.HashSet;
+import java.util.Set;
+
 import com.ssafy.yaksok.global.exception.BusinessException;
 import com.ssafy.yaksok.global.exception.ErrorCode;
 import com.ssafy.yaksok.notification.repository.NotificationLogRepository;
@@ -33,6 +45,9 @@ public class UserProductService {
     private final ProductIngredientService productIngredientService;
     private final NotificationRepository notificationRepository;
     private final NotificationLogRepository notificationLogRepository;
+    private final UserProductIngredientRepository userProductIngredientRepository;
+    private final IngredientRepository ingredientRepository;
+    private final UnknownProductReportRepository unknownProductReportRepository;
 
     /**
      * 사용자 영양제 목록 조회
@@ -73,12 +88,25 @@ public class UserProductService {
             ingredientMap = Map.of();
         }
 
-        // 5. userProducts에 성분 주입 (null은 null로 유지)
+        // 5. DB에 없는 제품(직접 등록)은 사용자가 확인한 성분표 값을 쓴다
+        List<Long> customIds = userProducts.stream().filter(up -> up.getProductId() == null)
+                .map(UserProductResponse::getUserProductId).toList();
+        Map<Long, List<ProductIngredientResponse>> customMap = customIds.isEmpty() ? Map.of()
+                : userProductIngredientRepository.findByUserProductIds(customIds).stream()
+                .collect(Collectors.groupingBy(x -> x.getUserProduct().getId(), Collectors.mapping(x ->
+                        ProductIngredientResponse.builder()
+                                .ingredientId(x.getIngredient().getId())
+                                .name(x.getIngredient().getIngredientName())
+                                .amount(x.getAmount()).unit(x.getUnit()).build(), Collectors.toList())));
+
+        // 6. userProducts에 성분 주입
         userProducts.forEach(up -> {
             if (up.getProductId() == null) {
-                // 셀프 등록 영양제 → product 자체가 없음
-                up.setIngredients(null);
+                List<ProductIngredientResponse> custom = customMap.get(up.getUserProductId());
+                up.setIngredients(custom);                       // 성분을 넣지 않은 직접 등록은 null
+                up.setIngredientSource(custom == null ? null : "LABEL");
             } else {
+                up.setIngredientSource("DB");
                 // product는 있으나 성분이 없을 수도 있음
                 up.setIngredients(
                         ingredientMap.getOrDefault(up.getProductId(), List.of()));
@@ -142,6 +170,7 @@ public class UserProductService {
         // 3. 연관된 알림 및 로그 삭제 (FK 제약 조건 해결)
         notificationRepository.deleteAllByUserProductId(userProductId);
         notificationLogRepository.deleteAllByUserProductId(userProductId);
+        userProductIngredientRepository.deleteAllByUserProductId(userProductId);
 
         // 4. 삭제
         userProductRepository.delete(userProduct);
@@ -152,6 +181,40 @@ public class UserProductService {
     public UserProduct findByUserIdAndNickname(long userId, String nickname) {
         return userProductRepository.findByUserIdAndNickname(userId, nickname).orElseThrow(
                 () -> new BusinessException(ErrorCode.USER_PRODUCT_NOT_FOUND));
+    }
+
+    /**
+     * DB에 없는 제품을 성분과 함께 등록한다. 성분은 사용자 제품에만 붙고 공용 제품 DB에는 넣지 않는다.
+     */
+    @Transactional
+    public UserProduct registerCustomProduct(Long userId, RegisterCustomProductRequest request) {
+        User user = userRepository.findById(userId)
+                .orElseThrow(() -> new BusinessException(ErrorCode.USER_NOT_FOUND));
+        String nickname = request.getNickname().trim();
+        if (userProductRepository.existsByUserIdAndNickname(userId, nickname)) {
+            throw new BusinessException(ErrorCode.USER_PRODUCT_DUPLICATE_NICKNAME);
+        }
+        int dailyDose = request.getDailyDose() == null ? 1 : request.getDailyDose();
+        UserProduct saved = userProductRepository.save(
+                UserProduct.create(user, null, nickname, dailyDose, BigDecimal.ONE, null));
+
+        Map<Long, Ingredient> dict = ingredientRepository.findAllById(
+                request.getIngredients().stream().map(RegisterCustomProductRequest.Item::getIngredientId).distinct().toList())
+                .stream().collect(Collectors.toMap(Ingredient::getId, i -> i));
+        Set<Long> seen = new HashSet<>();
+        List<UserProductIngredient> rows = new ArrayList<>();
+        for (RegisterCustomProductRequest.Item item : request.getIngredients()) {
+            Ingredient ing = dict.get(item.getIngredientId());
+            if (ing == null) throw new BusinessException(ErrorCode.INVALID_REQUEST);
+            if (!seen.add(ing.getId())) continue;          // 같은 성분이 두 번 오면 처음 값만
+            rows.add(UserProductIngredient.of(saved, ing, item.getAmount(), item.getSource()));
+        }
+        userProductIngredientRepository.saveAll(rows);
+        unknownProductReportRepository.save(
+                UnknownProductReport.of(nickname, request.getScannedName(), rows.size(),
+                        rows.stream().anyMatch(r -> r.getSource() == UserProductIngredient.Source.LABEL)));
+        log.info("DB에 없는 제품 등록: userId={}, userProductId={}, 성분 {}", userId, saved.getId(), rows.size());
+        return saved;
     }
 
     public void registerUserProductSelf(UserProduct userProduct) {

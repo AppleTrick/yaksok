@@ -1,0 +1,2 @@
+/* 성분표 등록: 상한을 넘는 성분은 주의(호박) 글자. 색은 테마 토큰만 쓴다 */
+.lb-over { color: var(--color-text-warning); font-weight: 600; }

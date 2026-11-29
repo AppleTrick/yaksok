@@ -50,13 +50,34 @@ def ready():
     return {"status": "ready", "startup_s": state["startup_s"], "inside": gate.inside, "rejected": gate.rejected}
 
 
-@app.post("/ai/v1/analyze3")
-async def analyze3(request: Request, file: UploadFile = File(...)):
+async def read_upload(request: Request, file: UploadFile) -> bytes:
     if int(request.headers.get("content-length") or 0) > MAX_UPLOAD_BYTES + 4096:
         raise HTTPException(413, "사진은 10MB까지 올릴 수 있습니다")
     data = await file.read(MAX_UPLOAD_BYTES + 1)
     if len(data) > MAX_UPLOAD_BYTES:
         raise HTTPException(413, "사진은 10MB까지 올릴 수 있습니다")
+    return data
+
+
+@app.post("/ai/v1/ocr")
+async def ocr(request: Request, file: UploadFile = File(...)):
+    """DB에 없는 제품의 성분표 사진을 줄 단위로 읽는다. 성분 이름·함량 해석은 백엔드가 성분 사전으로 한다."""
+    data = await read_upload(request, file)
+    try:
+        async with gate.enter():
+            return await run_in_threadpool(state["pipeline"].read_label, data)
+    except Overloaded:
+        raise HTTPException(503, "지금 분석 요청이 많습니다. 잠시 뒤 다시 시도해 주세요", headers={"Retry-After": "5"})
+    except InvalidImage as e:
+        raise HTTPException(400, str(e))
+    except Exception:
+        log.exception("성분표 읽기 실패")
+        raise HTTPException(500, "성분표를 읽는 중 오류가 발생했습니다")
+
+
+@app.post("/ai/v1/analyze3")
+async def analyze3(request: Request, file: UploadFile = File(...)):
+    data = await read_upload(request, file)
 
     arrived = time.perf_counter()
     try:

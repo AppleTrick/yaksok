@@ -20,6 +20,8 @@ public class UserProductResponse {
     private Boolean active;
 
     private List<ProductIngredientResponse> ingredients = List.of();
+    /** 성분 출처: DB(식약처 데이터), LABEL(사용자가 성분표로 확인), null(성분 없음) */
+    private String ingredientSource;
 
     public UserProductResponse(
             Long userProductId,
@@ -42,5 +44,9 @@ public class UserProductResponse {
 
     public void setIngredients(List<ProductIngredientResponse> ingredients) {
         this.ingredients = ingredients;
+    }
+
+    public void setIngredientSource(String ingredientSource) {
+        this.ingredientSource = ingredientSource;
     }
 }
