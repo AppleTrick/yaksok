@@ -1,4 +1,8 @@
 """
+기능: 사진 분석 (AI 서버, 예전 방식)
+하는 일: 사진 전처리, YOLO, OCR을 이어 붙인 예전 분석 순서
+연결: yolo_service, ocr_service, utils
+
 통합 분석 서비스 (오케스트레이터) - Clean Version
 
 [로그 정리]
@@ -7,9 +11,7 @@
 - 핵심 결과(탐지 개수, 성공 여부)만 간결하게 출력
 """
 
-import io
 import os
-from PIL import Image
 import numpy as np
 import cv2
 
@@ -26,7 +28,8 @@ from app.utils import load_image_with_exif
 
 
 def analyze_supplement(image_bytes: bytes) -> dict:
-    print(f"\n[Analysis] 🔬 영양제 종합 분석 시작")
+    """사진 한 장을 예전 순서대로 분석한다"""
+    print("\n[Analysis] 🔬 영양제 종합 분석 시작")
     
     try:
         result = {
@@ -50,7 +53,7 @@ def analyze_supplement(image_bytes: bytes) -> dict:
         yolo_result = detect_supplements(original_pil)
         
         # 결과 정리
-        processed_pil = yolo_result.pop("pil_image", None)
+        yolo_result.pop("pil_image", None)  # 사진은 응답에 넣지 않는다
         result["yolo"] = yolo_result
         result["processing_info"] = yolo_result.get("scale_info", {})
         
@@ -60,7 +63,7 @@ def analyze_supplement(image_bytes: bytes) -> dict:
         if not yolo_result["detected"]:
             result["step"] = "yolo"
             result["message"] = "이미지에서 영양제를 찾지 못했습니다"
-            print(f"⚠️ [Analysis] 분석 중단: 영양제 미탐지")
+            print("⚠️ [Analysis] 분석 중단: 영양제 미탐지")
             return result
         
         # 3. 통합 분석 (OCR 위주)
@@ -135,4 +138,5 @@ def analyze_supplement(image_bytes: bytes) -> dict:
 
 # 하위 호환성 유지
 def analyze_image(image_bytes: bytes) -> dict:
+    """예전 이름을 위한 같은 함수"""
     return analyze_supplement(image_bytes)

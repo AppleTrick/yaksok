@@ -1,4 +1,8 @@
 """
+기능: 사진 분석 (AI 서버, 예전 방식)
+하는 일: 사진 회전·크기 맞추기와 저장한 사진 정리
+연결: analysis_service, main.py
+
 이미지 전처리 유틸리티 모듈
 
 이 모듈은 다양한 해상도의 이미지를 AI 모델 분석에 적합하게 전처리하는 함수들을 제공합니다.
@@ -39,7 +43,7 @@ def load_image_with_exif(image_bytes: bytes) -> Image.Image:
     # RGB로 변환 (RGBA나 다른 모드인 경우 대비)
     if image.mode != 'RGB':
         image = image.convert('RGB')
-        print(f"[전처리] 이미지 모드를 RGB로 변환")
+        print("[전처리] 이미지 모드를 RGB로 변환")
     
     return image
 
@@ -194,7 +198,7 @@ def clean_save_image_directory(max_age_minutes: int = 60):
         if count > 0:
             print(f"[정리] ✅ 총 {count}개의 파일이 삭제되었습니다.")
         else:
-            print(f"[정리] 삭제할 파일이 없습니다.")
+            print("[정리] 삭제할 파일이 없습니다.")
             
     except Exception as e:
         print(f"[정리] ❌ 디렉토리 읽기 실패: {e}")

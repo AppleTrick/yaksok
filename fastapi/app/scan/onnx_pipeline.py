@@ -1,4 +1,10 @@
-"""YOLO(ONNX) → RapidOCR(PP-OCRv5 한국어 ONNX) → 제품명 맞추기.
+"""
+기능: 사진 분석 (AI 서버, 운영)
+하는 일: YOLO(ONNX)로 병을 찾고 RapidOCR로 글자를 읽어 제품 이름 후보를 만든다
+연결: main_onnx, product_matcher, model/Version3.onnx
+주의: 점수 기준(MIN_CANDIDATE_SCORE, CONFIRM_SCORE, CONFIRM_MARGIN)이 코드에 박혀 있다
+
+YOLO(ONNX) → RapidOCR(PP-OCRv5 한국어 ONNX) → 제품명 맞추기.
 
 YOLO가 찾는 것은 알약이 아니라 영양제 병·상자다. 찾은 것 안의 글자만 읽는다.
 병을 못 찾거나 이름을 읽을 수 없으면 추측하지 않고 판별 불가로 답한다.
@@ -37,14 +43,17 @@ Image.MAX_IMAGE_PIXELS = MAX_PIXELS
 
 
 class InvalidImage(ValueError):
+    """사진이 아니거나 읽을 수 없는 파일"""
     pass
 
 
 def usable(candidates: list) -> list:
+    """점수가 기준을 넘는 후보만 남긴다"""
     return [c for c in candidates if c["score"] >= MIN_CANDIDATE_SCORE]
 
 
 def confirmed_name(candidates: list) -> str:
+    """1등이 충분히 높고 2등과 차이가 나면 그 이름, 아니면 빈 글자"""
     if not candidates or candidates[0]["score"] < CONFIRM_SCORE:
         return ""
     if len(candidates) > 1 and candidates[0]["score"] - candidates[1]["score"] < CONFIRM_MARGIN:
@@ -98,7 +107,9 @@ def group_rows(items) -> list:
 
 
 class OnnxPipeline:
+    """병 찾기, 글자 읽기, 이름 맞추기를 묶은 분석기"""
     def __init__(self):
+        """YOLO, OCR, 제품 이름 목록을 올린다"""
         options = ort.SessionOptions()
         options.intra_op_num_threads = ORT_THREADS
         self.yolo = ort.InferenceSession(MODEL_PATH, options, providers=["CPUExecutionProvider"])
@@ -121,6 +132,7 @@ class OnnxPipeline:
         self._read(img)
 
     def _detect(self, img, conf=0.25, iou=0.45) -> List[Tuple[Tuple[int, int, int, int], float]]:
+        """640 크기로 맞춰 병 상자를 찾는다 (겹치는 상자는 하나로)"""
         h, w = img.shape[:2]
         s = 640 / max(h, w)
         nh, nw = int(round(h * s)), int(round(w * s))
@@ -143,6 +155,7 @@ class OnnxPipeline:
         return sorted(result, key=lambda r: -r[1])
 
     def _ocr(self, img):
+        """글자 줄과 자신감, 글자 높이를 읽는다"""
         r = self.ocr(img)
         if not r.txts:
             return []
@@ -151,6 +164,7 @@ class OnnxPipeline:
 
     @staticmethod
     def _quality(items) -> float:
+        """잘 읽힌 글자가 얼마나 되는지 점수"""
         return sum(line.score * len(line.text) for line, _ in items if line.score >= 0.8)
 
     def _read(self, img):
@@ -167,6 +181,7 @@ class OnnxPipeline:
 
     @staticmethod
     def _unrotate(quad, code, w, h):
+        """돌려서 읽은 좌표를 원래 사진 좌표로"""
         x, y = quad[:, 0].copy(), quad[:, 1].copy()
         if code == cv2.ROTATE_90_CLOCKWISE:
             return np.stack([y, h - x], 1)
@@ -185,6 +200,7 @@ class OnnxPipeline:
         }
 
     def analyze(self, data: bytes) -> dict:
+        """사진 한 장을 분석해 병마다 후보와 걸린 시간을 돌려준다"""
         t0 = time.perf_counter()
         img = decode(data)
         h, w = img.shape[:2]
@@ -195,6 +211,7 @@ class OnnxPipeline:
         results, ocr_s, match_s = [], 0.0, 0.0
 
         def add(box: tuple, conf: float, items, dx: int, dy: int):
+            """병 하나의 결과를 붙인다"""
             nonlocal match_s
             t = time.perf_counter()
             candidates = usable(self.matcher.match([line for line, _ in items]))

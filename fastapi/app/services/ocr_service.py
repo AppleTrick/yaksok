@@ -1,4 +1,8 @@
 """
+기능: 사진 분석 (AI 서버, 예전 방식)
+하는 일: PaddleOCR(PP-OCRv5)로 글자를 읽고 줄로 묶는다
+연결: analysis_service
+
 OCR 텍스트 추출 서비스 (PP-OCRv5 Upgraded Version)
 
 [업그레이드 내용]

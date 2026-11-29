@@ -1,4 +1,8 @@
-"""두 캡처 폴더를 픽셀 단위로 비교한다. 사용: python visual_diff.py <기준 폴더> <새 폴더> [<차이 이미지 폴더>]"""
+"""
+기능: 화면 비교 (개발 도구)
+하는 일: 두 캡처 폴더를 픽셀 단위로 견준다
+
+두 캡처 폴더를 픽셀 단위로 비교한다. 사용: python visual_diff.py <기준 폴더> <새 폴더> [<차이 이미지 폴더>]"""
 import os, sys
 from PIL import Image, ImageChops
 

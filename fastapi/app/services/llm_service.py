@@ -1,3 +1,9 @@
+"""
+기능: 사진 분석 (AI 서버, 예전 방식)
+하는 일: 읽은 글자에서 Gemini로 제품 이름을 뽑는다
+연결: api/endpoints(analyze2)
+주의: GEMINI_API_KEY가 필요하다. 모델 이름이 코드에 박혀 있다
+"""
 import os
 import httpx
 from dotenv import load_dotenv
@@ -66,7 +72,7 @@ async def extract_product_name_with_llm(ocr_text: str) -> str:
     }
 
     try:
-        print(f"\n[Gemini Service] === 정제 작업 시작 ===")
+        print("\n[Gemini Service] === 정제 작업 시작 ===")
         print(f"[Gemini Service] 입력 OCR 텍스트: {ocr_text[:100]}...") # 너무 길면 잘라서 출력
         print(f"[Gemini Service] Gemini API 호출 중... (모델: {GEMINI_MODEL_NAME})")
         
@@ -80,14 +86,14 @@ async def extract_product_name_with_llm(ocr_text: str) -> str:
             
             if response.status_code == 200:
                 result = response.json()
-                print(f"[Gemini Service] ✅ 응답 수신 성공 (Status: 200)")
+                print("[Gemini Service] ✅ 응답 수신 성공 (Status: 200)")
                 # Gemini API 응답 구조에서 텍스트 추출
                 try:
                     product_name = result['candidates'][0]['content']['parts'][0]['text'].strip()
                     # 가끔 LLM이 따옴표를 포함하는 경우가 있어 제거
                     product_name = product_name.replace('"', '').replace("'", "")
                     print(f"[Gemini Service] 추출된 제품명: {product_name}")
-                    print(f"[Gemini Service] === 정제 작업 완료 ===\n")
+                    print("[Gemini Service] === 정제 작업 완료 ===\n")
                     return product_name
                 except (KeyError, IndexError) as e:
                     print(f"[Gemini Service Parse Error] 응답 구조가 예상과 다릅니다: {e}")
