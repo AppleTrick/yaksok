@@ -20,4 +20,4 @@
 ## 2026-11-29 바뀐 것
 
 - `yaksok-fastapi`: `traefik.enable=false`. AI 서버를 밖으로 내보내지 않는다 (백엔드는 도커 안쪽 주소로 부른다)
-- 백엔드 `.env`: Groq 모델 `openai/gpt-oss-120b` / `openai/gpt-oss-20b`, Firebase·카카오 관련 값 비움 (쓰지 않기로 함)
+- 백엔드 `.env`: Groq 모델 `openai/gpt-oss-120b` / `openai/gpt-oss-20b`, Firebase·카카오 관련 값 비움 (운영에서 꺼 둠)
