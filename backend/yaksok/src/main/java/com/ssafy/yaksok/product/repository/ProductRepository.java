@@ -12,6 +12,10 @@ public interface ProductRepository extends JpaRepository<Product, Long> {
     @EntityGraph(attributePaths = { "productIngredients", "productIngredients.ingredient" })
     Optional<Product> findByPrdlstNm(String prdlstNm);
 
+    Optional<Product> findFirstByReportNo(String reportNo);
+
+    List<Product> findTop5ByPrdlstNmContaining(String keyword);
+
     @EntityGraph(attributePaths = { "productIngredients", "productIngredients.ingredient" })
     List<Product> findByPrdlstNmContaining(String prdlstNm);
 

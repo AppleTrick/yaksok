@@ -62,6 +62,13 @@ groq:
     primary: ${GROQ_MODEL_PRIMARY:openai/gpt-oss-120b}
     fallback: ${GROQ_MODEL_FALLBACK:openai/gpt-oss-20b}
 
+# DB에 없는 제품 찾기 (docs/plan/WEB_PRODUCT_SEARCH_PLAN.md). 키가 비어 있으면 그 단계를 건너뛴다
+foodsafety:
+  api-key: ${FOODSAFETY_API_KEY:}
+naver:
+  client-id: ${NAVER_CLIENT_ID:}
+  client-secret: ${NAVER_CLIENT_SECRET:}
+
 fastapi:
   url: ${FASTAPI_URL:http://localhost:8000/ai/v1/analyze2}
 

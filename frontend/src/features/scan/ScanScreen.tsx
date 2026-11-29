@@ -11,11 +11,11 @@ import { Button } from '@astryxdesign/core/Button';
 import { IconButton } from '@astryxdesign/core/IconButton';
 import { Banner } from '@astryxdesign/core/Banner';
 import { EmptyState } from '@astryxdesign/core/EmptyState';
-import { Badge } from '@astryxdesign/core/Badge';
+import { TextInput } from '@astryxdesign/core/TextInput';
 import { themes, defaultThemeSlug } from '@/astryx-themes';
 import { ArrowRight, Check, CircleHelp, ClipboardList, RotateCcw, ScanLine, ScanText, Search, Sparkles, X } from 'lucide-react';
 import ScanStage, { COLORS, Phase, usePhases } from './ScanStage';
-import { Candidate, Found, ReportItem, ScanError, ScanResult, analyze } from './types';
+import { Candidate, Found, LookupResult, ReportItem, ScanError, ScanResult, analyze, guessQuery, lookup } from './types';
 import './scan.css';
 
 const STEPS: { key: string; label: string; icon: React.ReactNode; phases: Phase[] }[] = [
@@ -70,7 +70,7 @@ export default function ScanScreen({ src, onRetake, onReport }: {
 
     const items: ReportItem[] = (result?.products ?? []).flatMap((p, i) => {
         const c = p.candidates.find((x) => x.name === picks[i]);
-        return c ? [{ productId: c.productId, name: c.name, ingredients: c.ingredients, intakeMethod: c.intakeMethod ?? null, intakeTime: p.intakeTime, intakeCategory: p.intakeCategory }] : [];
+        return c ? [{ productId: c.productId, name: c.name, ingredients: c.ingredients, intakeMethod: c.intakeMethod ?? null, source: c.source ?? null, sourceUrl: c.sourceUrl ?? null, intakeTime: p.intakeTime, intakeCategory: p.intakeCategory }] : [];
     });
     const title = analyzing ? 'AI 분석' : !result ? '사진 확인' : phase === 'done' ? '분석 결과' : 'AI 분석';
 
@@ -131,8 +131,14 @@ export default function ScanScreen({ src, onRetake, onReport }: {
                                 </div>
                             )}
                             {found && (
-                                <Picker candidates={found.candidates} sure={found.name} legacy={result.legacy} picked={picks[selected]}
+                                <Picker key={selected} found={found} candidates={found.candidates} sure={found.name} legacy={result.legacy} picked={picks[selected]}
                                     onPick={(name) => setPicks((v) => v.map((x, i) => (i === selected ? name : x)))}
+                                    onFound={(c) => {
+                                        // 찾은 제품을 이 상자의 후보 맨 앞에 넣고 바로 고른다
+                                        setResult((r) => r && { ...r, products: r.products.map((p, i) => (i === selected
+                                            ? { ...p, candidates: [c, ...p.candidates.filter((x) => x.name !== c.name)] } : p)) });
+                                        setPicks((v) => v.map((x, i) => (i === selected ? c.name : x)));
+                                    }}
                                     onNotListed={() => router.push(`/my-supplements/label?scanned=${encodeURIComponent(found.name ?? found.candidates[0]?.name ?? '')}`)} />
                             )}
                         </>
@@ -180,16 +186,17 @@ function SummaryStat({ value, label, warn }: { value: React.ReactNode; label: st
 }
 
 /** 확실하지 않을 때만 사람이 고른다. 고르지 않은 제품은 리포트에 넣지 않는다. */
-function Picker({ candidates, sure, legacy, picked, onPick, onNotListed }: {
-    candidates: Candidate[]; sure: string | null; legacy: boolean; picked: string | null; onPick: (name: string | null) => void;
-    onNotListed: () => void;
+function Picker({ found, candidates, sure, legacy, picked, onPick, onNotListed, onFound }: {
+    found: Found; candidates: Candidate[]; sure: string | null; legacy: boolean; picked: string | null; onPick: (name: string | null) => void;
+    onNotListed: () => void; onFound: (c: Candidate) => void;
 }) {
     // DB(식약처 데이터)에 없는 제품: 포장 뒷면 성분표를 찍어 내 영양제로 등록한다
     const notListed = <Button variant="secondary" width="100%" icon={<ClipboardList size={18} />} label="목록에 없어요 · 성분표로 등록" onClick={onNotListed} />;
     if (!candidates.length) {
         return (
             <>
-                <EmptyState isCompact icon={<CircleHelp size={28} />} title="이 제품은 알 수 없어요" description="이름을 읽지 못했거나 제품 목록에 없어요. 다시 찍거나, 포장 뒷면 성분표로 등록할 수 있어요." />
+                <EmptyState isCompact icon={<CircleHelp size={28} />} title="제품 목록에서 바로 찾지 못했어요" description="식약처와 인터넷에서 찾아볼게요." />
+                <LookupPanel found={found} auto onFound={onFound} />
                 {notListed}
             </>
         );
@@ -212,7 +219,72 @@ function Picker({ candidates, sure, legacy, picked, onPick, onNotListed }: {
                 {legacy ? '성분은 AI가 추정한 값일 수 있어요. ' : '숫자는 사진의 글자와 겹치는 정도예요. '}
                 포장의 이름과 함량을 꼭 비교해 주세요. 다시 누르면 선택이 풀려요.
             </p>
+            {!picked && <LookupPanel found={found} onFound={onFound} />}
             {!picked && notListed}
         </>
+    );
+}
+
+const SOURCE_LABEL: Record<string, string> = { DB: '제품 목록', MFDS_API: '식약처', WEB: '인터넷 검색' };
+
+/**
+ * 목록에 없는 제품 찾기: 우리 DB → 식약처 실시간 조회 → 인터넷 검색.
+ * 사진에서 크게 쓰인 글자로 이름을 짐작해 채워 두고, 사용자는 고치거나 그대로 찾는다.
+ */
+function LookupPanel({ found, auto = false, onFound }: { found: Found; auto?: boolean; onFound: (c: Candidate) => void }) {
+    const [query, setQuery] = useState(() => guessQuery(found));
+    // 자동으로 찾을 때는 처음부터 "찾는 중"으로 시작한다
+    const [busy, setBusy] = useState(() => auto && guessQuery(found).trim().length >= 2);
+    const [out, setOut] = useState<LookupResult | null>(null);
+    const [error, setError] = useState('');
+
+    const fetchResult = (q: string) => lookup(q.trim())
+        .then((r) => setOut(r))
+        .catch((e) => setError(e instanceof ScanError ? e.message : '찾지 못했어요.'))
+        .finally(() => setBusy(false));
+
+    const run = (q: string) => {
+        if (q.trim().length < 2) return;
+        setBusy(true);
+        setError('');
+        fetchResult(q);
+    };
+
+    useEffect(() => {
+        // 처음 한 번만 자동으로 찾는다 (상태는 응답이 온 뒤에만 바꾼다)
+        if (busy) fetchResult(query);
+        // eslint-disable-next-line react-hooks/exhaustive-deps
+    }, []);
+
+    return (
+        <VStack gap={2} className="sc-lookup">
+            <HStack gap={2} vAlign="end">
+                <TextInput label="제품 이름으로 찾기" value={query} onChange={setQuery} placeholder="포장에 적힌 이름" width="100%" />
+                <Button icon={<Search size={18} />} label="찾기" isLoading={busy} isDisabled={query.trim().length < 2} onClick={() => run(query)} />
+            </HStack>
+            {busy && <Text size="sm" color="secondary">식약처와 인터넷에서 찾고 있어요…</Text>}
+            {error && <Banner status="error" title={error} />}
+            {out && out.source === 'NONE' && <Text size="sm" color="secondary">식약처와 인터넷에서도 찾지 못했어요. 이름을 고쳐 다시 찾거나, 성분표로 직접 등록할 수 있어요.</Text>}
+            {out && out.products.length > 0 && (
+                <>
+                    {out.notice && <Banner status={out.source === 'WEB' ? 'warning' : 'info'} title={out.notice} />}
+                    <ul className="sc-cands">
+                        {out.products.map((c) => (
+                            <li key={c.name}>
+                                <button onClick={() => onFound(c)}>
+                                    <span className="sc-cand-name">{c.name}
+                                        <em>{SOURCE_LABEL[out.source] ?? ''}{c.manufacturer ? ` · ${c.manufacturer}` : ''} · 성분 {c.ingredients.length}개</em>
+                                    </span>
+                                    <span className="sc-score"><small>이 제품</small><ArrowRight size={16} /></span>
+                                </button>
+                            </li>
+                        ))}
+                    </ul>
+                    {out.source === 'WEB' && out.products[0]?.sourceUrl && (
+                        <Text size="sm" color="secondary">출처: <a href={out.products[0].sourceUrl} target="_blank" rel="noreferrer">{new URL(out.products[0].sourceUrl).hostname}</a></Text>
+                    )}
+                </>
+            )}
+        </VStack>
     );
 }

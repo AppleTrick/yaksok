@@ -16,6 +16,9 @@ export interface Candidate {
     score: number | null; // 예전 AI 서버는 점수를 주지 않는다
     ingredients: Ingredient[];
     intakeMethod?: string | null; // 성분량의 기준이 되는 섭취 방법 (식약처)
+    source?: string | null; // WEB이면 인터넷 검색 정보 (식약처에 없음)
+    sourceUrl?: string | null;
+    manufacturer?: string | null;
 }
 
 export interface TextLine {
@@ -40,6 +43,8 @@ export interface ReportItem {
     name: string;
     ingredients: Ingredient[];
     intakeMethod?: string | null;
+    source?: string | null;
+    sourceUrl?: string | null;
     intakeTime: string | null;
     intakeCategory: string | null;
 }
@@ -125,4 +130,40 @@ export async function register(item: ReportItem, time: string, category: string)
         const body = await res.json().catch(() => null);
         throw new ScanError(body?.error?.code === 'USER_PRODUCT_409' ? `${item.name}: 이미 등록한 영양제예요.` : `${item.name}: 등록하지 못했어요.`);
     }
+}
+
+export interface LookupResult {
+    source: 'DB' | 'MFDS_API' | 'WEB' | 'NONE';
+    notice: string | null; // WEB이면 "식약처 정보에 없어서 인터넷으로 검색한 정보입니다."
+    products: Candidate[];
+}
+
+/** 사진에서 읽은 글자 중 가장 크게 쓰인 두 줄 (제품명일 가능성이 크다) */
+export function guessQuery(found: Found): string {
+    const height = (t: TextLine) => Math.abs((t.quad[3]?.[1] ?? 0) - (t.quad[0]?.[1] ?? 0));
+    const lines = found.texts
+        .filter((t) => t.score >= 0.7 && /[가-힣A-Za-z]{2,}/.test(t.text) && !/건강기능식품|섭취|주의|원재료/.test(t.text))
+        .sort((a, b) => height(b) - height(a))
+        .slice(0, 2)
+        .map((t) => t.text.trim());
+    return lines.join(' ').slice(0, 60);
+}
+
+/** DB에 없는 제품 찾기: 우리 DB → 식약처 실시간 조회 → 인터넷 검색 */
+export async function lookup(query: string): Promise<LookupResult> {
+    let res: Response;
+    try {
+        res = await fetch('/api/v1/products/lookup', {
+            method: 'POST', credentials: 'include',
+            headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ query }),
+        });
+    } catch {
+        throw new ScanError('인터넷 연결을 확인해 주세요.');
+    }
+    const body = await res.json().catch(() => null);
+    if (!res.ok || !body?.success) {
+        throw new ScanError(body?.error?.message ?? '찾지 못했어요. 잠시 뒤 다시 시도해 주세요.', Number(res.headers.get('Retry-After')) || 0);
+    }
+    const d = body.data as LookupResult;
+    return { ...d, products: (d.products ?? []).map((c) => ({ ...c, ingredients: c.ingredients ?? [] })) };
 }
