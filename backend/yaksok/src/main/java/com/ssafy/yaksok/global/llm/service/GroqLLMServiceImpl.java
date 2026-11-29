@@ -63,10 +63,8 @@ public class GroqLLMServiceImpl implements LLMService {
         } else if (cleanKey.startsWith("${")) {
             log.error("🚨 환경변수가 로드되지 않았습니다. IntelliJ 설정을 확인해주세요.");
         } else {
-            String masked = cleanKey.length() > 10
-                    ? cleanKey.substring(0, 5) + "..." + cleanKey.substring(cleanKey.length() - 3)
-                    : "InvalidKey";
-            log.info("✅ API Key 로드됨: [ {} ]", masked);
+            // 키 글자는 로그에 남기지 않는다. 들어왔는지와 길이만 본다
+            log.info("✅ API Key 로드됨 (길이 {}자)", cleanKey.length());
             log.info("✅ Target URL: {}", apiUrl);
             log.info("✅ Primary Model: {} / Fallback Model: {}", primaryModel, fallbackModel);
         }
@@ -95,7 +93,7 @@ public class GroqLLMServiceImpl implements LLMService {
         String cleanKey = getCleanKey();
 
         if (cleanKey == null || cleanKey.isEmpty() || cleanKey.startsWith("${")) {
-            log.error("❌ 유효하지 않은 API Key: {}", apiKey);
+            log.error("❌ Groq API Key가 비었거나 환경변수가 들어오지 않았습니다");
             throw new RuntimeException("Groq API Key 설정 오류");
         }
 
