@@ -12,6 +12,12 @@ import org.springframework.stereotype.Component;
 import org.springframework.web.reactive.function.BodyInserters;
 import org.springframework.web.reactive.function.client.WebClient;
 
+/**
+ * 기능: 로그인(카카오, 운영에서 꺼 둠)
+ * 하는 일: 카카오 인가 코드로 토큰을 받고 사용자 정보를 가져온다.
+ * 연결: AuthController /oauth/login
+ * 주의: 카카오 주소가 코드에 박혀 있다. 운영 키는 비어 있다
+ */
 @Component
 public class KakaoOAuthClient {
 
@@ -33,6 +39,7 @@ public class KakaoOAuthClient {
 
     // code → accessToken
 
+    /** 카카오 인가 코드로 액세스 토큰을 받는다 */
     public String getAccessToken(String code) {
 
         KakaoTokenResponse response = webClient.post()

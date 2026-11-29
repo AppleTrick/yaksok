@@ -2,7 +2,12 @@ package com.ssafy.yaksok.global.ratelimit;
 
 import java.time.Duration;
 
-/** 토큰 버킷. capacity만큼 몰아 쓸 수 있고 refill마다 하나씩 다시 찬다. */
+/**
+ * 기능: 공통(요청 제한)
+ * 하는 일: 토큰 버킷 하나. capacity만큼 몰아 쓸 수 있고 refill마다 하나씩 다시 찬다.
+ *
+ * 토큰 버킷. capacity만큼 몰아 쓸 수 있고 refill마다 하나씩 다시 찬다.
+ */
 class TokenBucket {
 
     private final int capacity;

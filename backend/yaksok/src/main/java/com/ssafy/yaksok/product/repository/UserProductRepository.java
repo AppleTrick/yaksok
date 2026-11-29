@@ -8,6 +8,10 @@ import org.springframework.data.jpa.repository.Query;
 import java.util.List;
 import java.util.Optional;
 
+/**
+ * 기능: 내 영양제
+ * 하는 일: 내 영양제 조회 (목록, 이름 중복 확인).
+ */
 public interface UserProductRepository extends JpaRepository<UserProduct, Long> {
     @Query("""
                 select new com.ssafy.yaksok.product.dto.UserProductResponse(

@@ -8,6 +8,10 @@ import lombok.NoArgsConstructor;
 import java.util.List;
 
 /**
+ * 기능: 과다 섭취 판단
+ * 하는 일: 과다 섭취 API 응답. 주의·위험 개수와 성분별 결과.
+ * 연결: OverdoseCheckService
+ *
  * 과복용 체크 API 응답 DTO
  */
 @Data

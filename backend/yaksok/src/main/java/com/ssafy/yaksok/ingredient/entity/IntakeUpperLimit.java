@@ -8,6 +8,10 @@ import lombok.NoArgsConstructor;
 import java.math.BigDecimal;
 
 /**
+ * 기능: 과다 섭취 판단
+ * 하는 일: 상한섭취량(intake_upper_limit). 성별·나이 구간마다 값이 다르다 (위험 기준).
+ * 연결: UpperLimitService. 데이터는 운영 DB에 직접 넣는다
+ *
  * 상한섭취량 (한국인 영양소 섭취기준 2025, 보건복지부). 넘으면 "위험".
  * 성별·나이 구간마다 값이 다르다 (예: 칼슘 30~49세 남자 2,500mg, 여자 2,000mg).
  * 값은 성분 사전의 기준 단위(display_unit)로 넣는다. 데이터는 운영 DB에서 직접 넣는다 (git에 넣지 않음).
@@ -55,6 +59,7 @@ public class IntakeUpperLimit {
     @Column(nullable = false, length = 100)
     private String source;
 
+    /** 상한섭취량 한 줄을 만든다 (시험용) */
     public static IntakeUpperLimit of(Ingredient ingredient, Sex sex, int ageFrom, int ageTo, BigDecimal amount,
                                       String unit, String note, String source) {
         IntakeUpperLimit u = new IntakeUpperLimit();

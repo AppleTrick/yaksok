@@ -15,6 +15,10 @@ import java.util.List;
 import java.util.Map;
 
 /**
+ * 기능: 과다 섭취 판단
+ * 하는 일: 내 영양제 전체의 성분별 하루 섭취량을 두 기준과 비교한다. 식약처 범위를 넘으면 주의, 상한섭취량을 넘으면 위험.
+ * 연결: OverdoseController, OverdoseRepository, UpperLimitService
+ *
  * 과복용 체크 서비스 구현체
  */
 @Service
@@ -25,11 +29,13 @@ public class OverdoseCheckService {
     private final OverdoseRepository overdoseRepository;
     private final com.ssafy.yaksok.ingredient.service.UpperLimitService upperLimitService;
 
+    /** 지금 먹는 영양제만으로 성분별 결과를 만든다 */
     public OverdoseCheckResponse checkOverdose(Long userId) {
         List<IngredientSummary> summaries = overdoseRepository.findAllIngredientSummaryByUserId(userId);
         return buildOverdoseResponse(userId, summaries);
     }
 
+    /** 새 제품을 더했을 때의 결과를 미리 계산한다 */
     public OverdoseCheckResponse checkOverdoseWithaddProduct(Long userId,
             List<SimulationProductRequest> additionalProducts) {
         List<IngredientSummary> dbSummaries = overdoseRepository.findAllIngredientSummaryByUserId(userId);
@@ -58,6 +64,7 @@ public class OverdoseCheckService {
         return buildOverdoseResponse(userId, new ArrayList<>(mergedMap.values()));
     }
 
+    /** 성분마다 범위·상한과 비교해 주의·위험 개수를 센다 */
     private OverdoseCheckResponse buildOverdoseResponse(Long userId, List<IngredientSummary> summaries) {
         List<IngredientOverdoseResult> results = new ArrayList<>();
         int overdoseCount = 0;

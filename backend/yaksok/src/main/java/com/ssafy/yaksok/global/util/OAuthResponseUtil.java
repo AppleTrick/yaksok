@@ -4,10 +4,15 @@ import org.springframework.http.HttpHeaders;
 import org.springframework.http.ResponseCookie;
 import org.springframework.http.ResponseEntity;
 
+/**
+ * 기능: 로그인(카카오, 운영에서 꺼 둠)
+ * 하는 일: 쿠키를 붙여 화면 주소로 돌려보내는 응답.
+ */
 public class OAuthResponseUtil {
 
     private OAuthResponseUtil() {}
 
+    /** 쿠키를 붙여 다른 주소로 보낸다 */
     public static ResponseEntity<Void> redirectWithCookies(
             String location,
             ResponseCookie... cookies

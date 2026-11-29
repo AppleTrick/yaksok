@@ -25,6 +25,11 @@ import java.util.Map;
 import java.util.Optional;
 import java.util.stream.Collectors;
 
+/**
+ * 기능: (안 쓰임) 옛 제품 맞추기
+ * 하는 일: 제품명으로 DB를 찾고 없으면 LLM으로 만들던 옛 서비스.
+ * 주의: 어디에서도 쓰지 않는다 (FEATURES.md 문제 목록)
+ */
 @Slf4j
 @Service
 @RequiredArgsConstructor
@@ -38,6 +43,7 @@ public class ProductMatchingService {
     private final ProductExtractionPrompt extractionPrompt;
     private final UnitConverter unitConverter;
 
+    /** 제품명으로 상세를 찾는다 (없으면 LLM) */
     @Transactional
     public ProductDetailResponse findProductDetails(String productName) {
         log.info("제품 상세 정보 검색 요청: {}", productName);
@@ -53,6 +59,7 @@ public class ProductMatchingService {
         return fetchAndSaveProductFromLlm(productName);
     }
 
+    /** 이름 그대로, 아니면 부분 일치로 찾는다 */
     private Product findProductInDb(String rawName) {
         if (rawName == null || rawName.isEmpty()) return null;
         Optional<Product> exact = productRepository.findByPrdlstNm(rawName);
@@ -64,6 +71,7 @@ public class ProductMatchingService {
                 .orElse(null);
     }
 
+    /** LLM으로 제품·성분을 만들어 저장한다 */
     private ProductDetailResponse fetchAndSaveProductFromLlm(String productName) {
         log.info(">>> [LLM Service] '{}' 상세 정보 추출 시작", productName);
 
@@ -85,6 +93,7 @@ public class ProductMatchingService {
         return toProductDetailResponse(savedProduct);
     }
 
+    /** LLM 결과를 제품으로 저장한다 */
     private Product saveProductToDb(ProductExtractionResponse response) {
         Product product = Product.builder()
                 .prdlstNm(response.getProductName())
@@ -141,6 +150,7 @@ public class ProductMatchingService {
         return savedProduct;
     }
 
+    /** 제품을 상세 응답으로 */
     private ProductDetailResponse toProductDetailResponse(Product product) {
         // [수정] productIngredientRepository.findByProduct(product) 대신 엔티티의 Getter 사용
         // @Transactional 내부이므로 지연 로딩(Lazy Loading)이 정상 동작하여 성분 목록을 가져옵니다.

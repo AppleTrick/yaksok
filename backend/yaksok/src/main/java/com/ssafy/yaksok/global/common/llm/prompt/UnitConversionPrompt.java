@@ -5,6 +5,10 @@ import org.springframework.stereotype.Component;
 import java.util.Map;
 
 /**
+ * 기능: 사진 분석(옛 방식)
+ * 하는 일: 처음 보는 단위를 LLM에게 환산해 달라고 묻는 프롬프트.
+ * 연결: LLMUnitConverter (옛 방식 전용)
+ *
  * 단위 변환 프롬프트 템플릿
  *
  * 비표준 단위를 식약처 표준 단위로 변환합니다.
@@ -41,6 +45,7 @@ public class UnitConversionPrompt implements PromptTemplate {
         ⚠️ 중요: JSON 형식으로만 응답하세요.
         """;
 
+    /** 성분·양·단위를 넣어 프롬프트를 만든다 */
     @Override
     public String build(Map<String, Object> parameters) {
         validateParameters(parameters);
@@ -52,16 +57,19 @@ public class UnitConversionPrompt implements PromptTemplate {
         return String.format(TEMPLATE, ingredientName, amount, fromUnit);
     }
 
+    /** 프롬프트 이름 */
     @Override
     public String getName() {
         return "UnitConversion";
     }
 
+    /** 프롬프트 설명 */
     @Override
     public String getDescription() {
         return "비표준 단위를 식약처 표준 단위로 변환합니다.";
     }
 
+    /** 꼭 필요한 값 (성분, 양, 단위) */
     @Override
     public String[] getRequiredParameters() {
         return new String[]{"ingredientName", "amount", "fromUnit"};

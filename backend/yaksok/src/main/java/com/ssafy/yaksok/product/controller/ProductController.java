@@ -15,6 +15,12 @@ import org.springframework.web.bind.annotation.*;
 
 import java.util.List;
 
+/**
+ * 기능: 내 영양제, DB에 없는 제품 찾기, 개인 등록(성분표)
+ * 하는 일: 제품 검색·상세, 내 영양제 목록·등록·삭제, DB에 없는 제품 찾기 API.
+ * 연결: ProductService, UserProductService, UserProductNotificationService, ProductLookupService, RateLimiter. 화면 features/my-supplements, scan, label
+ * 주의: GET /search는 결과 개수 제한이 없고 성분까지 함께 읽는다 (FEATURES.md 문제 목록)
+ */
 @Slf4j
 @RestController
 @RequestMapping("/api/v1/products")
@@ -106,6 +112,7 @@ public class ProductController {
         return ResponseUtil.ok(productLookupService.lookup(principal.getUserId(), body.get("query")));
     }
 
+    /** 이름과 시간만으로 영양제를 등록하고 알림을 만든다 (성분 없음) */
     @PostMapping("/user/self")
     public ResponseEntity<ApiResponse<Void>> registerUserProductSelf(
             @AuthenticationPrincipal UserPrincipal principal,
@@ -113,7 +120,7 @@ public class ProductController {
         log.info("영양제 등록 요청: userId={}, nickname={}",
                 principal.getUserId(), request.getNickname());
         userProductNotificationService.registerUserProductSelf(principal.getUserId(), request);
-        userProductNotificationService.registerNotificaion(principal.getUserId(), request);
+        userProductNotificationService.registerNotification(principal.getUserId(), request);
 
         return ResponseUtil.ok();
     }

@@ -12,6 +12,10 @@ import java.util.Set;
 
 import static org.assertj.core.api.Assertions.assertThat;
 
+/**
+ * 기능: 복용 알림 — 시험
+ * 하는 일: 알림이 울릴 때를 고른다 (밤에 만든 아침 알림, 자정 미루기, 최대 3회, 요일).
+ */
 class NotificationDueTest {
 
     // 2026-11-25는 수요일

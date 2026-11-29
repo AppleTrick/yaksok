@@ -35,6 +35,11 @@ import static org.junit.jupiter.api.Assertions.assertThrows;
         "KAKAO_REDIRECT_URI=http://localhost:8080/callback",
         "OPENAI_API_KEY=test_openai_key"
 })
+/**
+ * 기능: 복용 알림(푸시, 운영에서 꺼 둠) — 시험
+ * 하는 일: FCM 토큰 저장과 푸시 발송 통합 시험.
+ * 주의: 지금 실패한다 (시험용 스프링 환경이 뜨지 않음)
+ */
 @Transactional
 @DisplayName("FCM 알림 통합 테스트")
 public class FcmNotificationTest {

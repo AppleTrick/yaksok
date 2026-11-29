@@ -6,12 +6,17 @@ import org.springframework.stereotype.Component;
 import java.util.Map;
 
 /**
+ * 기능: DB에 없는 제품 찾기
+ * 하는 일: 페이지 글자에서 성분 행만 골라 나누게 하는 AI 프롬프트. 결과는 원문 대조로 다시 확인한다.
+ * 연결: WebProductSearcher.readIngredients
+ *
  * 인터넷 페이지 글자에서 성분표 행만 골라 나누게 한다. AI는 "읽기"만 한다.
  * 결과의 숫자는 그대로 믿지 않고, 원문 줄에 실제로 있는지 {@link WebProductSearcher}가 다시 확인한다.
  */
 @Component
 public class WebIngredientPrompt implements PromptTemplate {
 
+    /** 제품명과 페이지 글자를 넣어 프롬프트를 만든다 */
     @Override
     public String build(Map<String, Object> p) {
         return """
@@ -30,6 +35,7 @@ public class WebIngredientPrompt implements PromptTemplate {
                 """.formatted(p.get("product"), p.get("text"));
     }
 
+    /** 프롬프트 이름 */
     @Override
     public String getName() {
         return "web-ingredient-rows";

@@ -14,6 +14,11 @@ import org.springframework.transaction.annotation.Transactional;
 
 import java.util.List;
 
+/**
+ * 기능: 내 영양제
+ * 하는 일: 제품 검색과 상세 조회.
+ * 연결: ProductController, UserProductService
+ */
 @Slf4j
 @Service
 @RequiredArgsConstructor

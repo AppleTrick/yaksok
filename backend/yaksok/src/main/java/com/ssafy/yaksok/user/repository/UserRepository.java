@@ -6,6 +6,10 @@ import org.springframework.stereotype.Repository;
 
 import java.util.Optional;
 
+/**
+ * 기능: 계정
+ * 하는 일: 사용자 조회 (이메일, 카카오 번호).
+ */
 @Repository
 public interface UserRepository extends JpaRepository<User, Long> {
 

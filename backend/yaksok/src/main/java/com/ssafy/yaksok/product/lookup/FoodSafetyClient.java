@@ -17,6 +17,11 @@ import java.util.ArrayList;
 import java.util.List;
 
 /**
+ * 기능: DB에 없는 제품 찾기
+ * 하는 일: 식품안전나라 Open API(C003)에 제품명으로 묻는다. 키가 없거나 실패하면 빈 목록.
+ * 연결: ProductLookupService. 설정 foodsafety.api-key
+ * 주의: API 주소가 코드에 있다. 키가 들어간 주소는 로그에 남기지 않는다
+ *
  * 식품안전나라 Open API: 건강기능식품 품목제조신고(C003)를 제품명으로 찾는다 (부분 일치).
  * 키(FOODSAFETY_API_KEY)가 없으면 빈 목록. 실패해도 빈 목록 (찾기 단계 하나를 건너뛸 뿐 분석을 막지 않는다).
  */
@@ -32,14 +37,17 @@ public class FoodSafetyClient {
     private final ObjectMapper mapper = new ObjectMapper();
     private final String key;
 
+    /** 인증키를 받는다 */
     public FoodSafetyClient(@Value("${foodsafety.api-key:}") String key) {
         this.key = key == null ? "" : key.trim();
     }
 
+    /** 키가 있는지 */
     public boolean enabled() {
         return !key.isEmpty();
     }
 
+    /** 제품명 부분 일치로 10개까지 찾는다 */
     public List<MfdsProduct> searchByName(String name) {
         if (!enabled() || name == null || name.isBlank()) return List.of();
         String url = BASE + key + "/C003/json/1/10/PRDLST_NM=" + URLEncoder.encode(name.trim(), StandardCharsets.UTF_8);

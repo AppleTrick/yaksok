@@ -11,6 +11,10 @@ import com.ssafy.yaksok.global.common.llm.LLMServiceException;
 import java.util.Map;
 
 /**
+ * 기능: 공통(LLM)
+ * 하는 일: 프롬프트를 만들고 LLM(Groq)을 부른 뒤 응답을 객체로 바꾸는 한 곳. 재시도·실패 시 null 버전이 있다.
+ * 연결: GroqLLMServiceImpl, LLMResponseParser. 쓰는 곳: OcrAnalysisService(옛 방식), WebProductSearcher(인터넷 검색 행 나누기), LLMUnitConverter
+ *
  * LLM 서비스 Facade
  *
  * 프롬프트 템플릿과 응답 파싱을 통합하여 간편한 LLM 호출을 제공합니다.

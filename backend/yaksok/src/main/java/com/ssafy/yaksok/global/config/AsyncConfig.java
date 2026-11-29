@@ -11,6 +11,11 @@ import java.util.concurrent.Executor;
 import java.util.concurrent.ThreadPoolExecutor;
 
 /**
+ * 기능: 공통(설정)
+ * 하는 일: 비동기 작업용 스레드 풀 두 개 (LLM·병렬 분석용, 일반용).
+ * 연결: OcrAnalysisService(옛 방식 병렬 처리)
+ * 주의: 풀 크기(8, 4)가 코드에 박혀 있다
+ *
  * 비동기 처리 설정
  *
  * LLM 호출과 같은 시간이 오래 걸리는 작업을 백그라운드에서 처리하기 위한 설정

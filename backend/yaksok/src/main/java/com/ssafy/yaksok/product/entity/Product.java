@@ -9,6 +9,12 @@ import lombok.NoArgsConstructor;
 import java.util.ArrayList;
 import java.util.List;
 
+/**
+ * 기능: 내 영양제, DB에 없는 제품 찾기
+ * 하는 일: 제품 표(product). 식약처 데이터 39,794개 + 식약처 실시간 조회·인터넷 검색으로 찾은 제품(출처 칸으로 구분).
+ * 연결: ProductIngredient, UserProduct, ProductLookupService
+ * 주의: 이름에 고유 조건이 없다. 처음 넣은 제품은 품목제조번호가 없다
+ */
 @Entity
 @Getter
 @NoArgsConstructor(access = AccessLevel.PROTECTED)
@@ -53,6 +59,7 @@ public class Product {
     @OneToMany(mappedBy = "product", cascade = CascadeType.ALL)
     private List<ProductIngredient> productIngredients = new ArrayList<>();
 
+    /** 제품을 만든다 (이름, 기능성, 섭취 방법, 주의 사항) */
     @Builder
     public Product(String prdlstNm, String primaryFnclty, String ntkMthd, String iftknAtntMatrCn) {
         this.prdlstNm = prdlstNm;
@@ -78,6 +85,7 @@ public class Product {
         return "WEB".equals(source);
     }
 
+    /** 제품명 */
     public String getName() {
         return this.prdlstNm;
     }

@@ -18,7 +18,14 @@ import java.util.Objects;
 import java.util.function.Function;
 import java.util.stream.Collectors;
 
-/** ONNX 서버가 준 후보 이름을 DB 제품과 잇는다. 확정은 사용자가 화면에서 한다. */
+/**
+ * 기능: 사진 분석
+ * 하는 일: 새 방식(ONNX) AI 서버가 준 후보 이름을 DB 제품과 잇고 성분 상태를 붙인다. 확정은 사용자가 화면에서 한다.
+ * 연결: AnalyzeService, ProductRepository, OcrAnalysisService.ingredientsOf
+ * 주의: 이름이 같은 제품이 여럿이면 먼저 등록된 것을 쓴다 (품목제조번호가 없던 데이터)
+ *
+ * ONNX 서버가 준 후보 이름을 DB 제품과 잇는다. 확정은 사용자가 화면에서 한다.
+ */
 @Service
 @RequiredArgsConstructor
 public class ScanResultService {
@@ -26,6 +33,7 @@ public class ScanResultService {
     private final ProductRepository productRepository;
     private final OcrAnalysisService ocrAnalysisService;
 
+    /** 상자마다 후보를 DB 제품과 이어 화면용 결과를 만든다 */
     @Transactional(readOnly = true)
     public SupplementAnalysisResponse toResponse(Long userId, FastApiAnalysisResult ai) {
         List<FastApiAnalysisResult.RawAnalysisResult> found =

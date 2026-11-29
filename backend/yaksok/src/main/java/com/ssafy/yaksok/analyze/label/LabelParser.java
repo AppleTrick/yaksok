@@ -14,6 +14,11 @@ import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 
 /**
+ * 기능: 개인 등록(성분표), DB에 없는 제품 찾기
+ * 하는 일: 성분표 한 줄('비타민C 1,000mg')을 성분 사전에 맞춰 성분·함량·단위로 바꾼다. LLM을 쓰지 않는다.
+ * 연결: LabelService, StdrParser 결과, WebProductSearcher가 쓴다. 별칭은 IngredientNameNormalizer
+ * 주의: IU 환산표가 여기와 global/common/unit/IUConverter 두 곳에 있다 (FEATURES.md 문제 목록)
+ *
  * 성분표(영양·기능정보) 한 줄씩을 성분 사전에 맞춰 "성분, 함량, 단위"로 바꾼다.
  *
  * <p>LLM을 쓰지 않는다. 라벨에 적힌 숫자만 쓰고, 사전에 없는 이름은 추측하지 않고 따로 돌려준다.
@@ -46,6 +51,7 @@ public class LabelParser {
     private final Map<String, Entry> byKey = new HashMap<>();
     private final List<String> keysLongestFirst;
 
+    /** 성분 사전과 기존 별칭 표로 찾기 키를 만든다 (긴 키부터) */
     public LabelParser(List<Entry> dictionary) {
         Map<String, Entry> byName = new HashMap<>();
         for (Entry e : dictionary) {
@@ -60,6 +66,7 @@ public class LabelParser {
         keysLongestFirst = byKey.keySet().stream().sorted(Comparator.comparingInt(String::length).reversed()).toList();
     }
 
+    /** 줄마다 숫자와 단위를 찾고 그 앞을 성분 이름으로 맞춘다. 사전에 없으면 따로 모은다 */
     public Result parse(List<String> lines) {
         Map<Long, Item> items = new LinkedHashMap<>();
         List<String> unmatched = new ArrayList<>();
@@ -103,6 +110,7 @@ public class LabelParser {
         return null;
     }
 
+    /** 단위 표기를 하나로 맞춘다 (㎎ → mg, ㎍·mcg → μg) */
     private static String unit(String u) {
         String s = u.replaceAll("\\s+", "");
         return switch (s) {
@@ -115,6 +123,7 @@ public class LabelParser {
         };
     }
 
+    /** 라벨 단위를 성분의 기준 단위로 바꾼다 (g·mg·μg, 비타민 A·D·E의 IU) */
     private static BigDecimal convert(Entry e, BigDecimal value, String from) {
         String to = e.unit();
         if (to == null || to.equals(from)) return value;

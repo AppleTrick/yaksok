@@ -7,6 +7,11 @@ import lombok.NoArgsConstructor;
 
 import java.time.LocalTime;
 
+/**
+ * 기능: 복용 알림
+ * 하는 일: 방해금지 시간(notification_setting). 사용자마다 하나.
+ * 주의: user_id에 고유 조건이 없어 DB로는 둘 이상 생길 수 있다 (코드는 하나만 만든다)
+ */
 @Entity
 @Getter
 @NoArgsConstructor(access = AccessLevel.PROTECTED)
@@ -49,10 +54,12 @@ public class NotificationSetting {
         this.enabled = true;
     }
 
+    /** 끄기 */
     public void disable() {
         this.enabled = false;
     }
 
+    /** 시작·끝 시각을 바꾼다 */
     public void changeQuietTime(LocalTime quietStart, LocalTime quietEnd) {
         this.quietStart = quietStart;
         this.quietEnd = quietEnd;

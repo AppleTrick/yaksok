@@ -7,6 +7,9 @@ import lombok.Getter;
 import java.math.BigDecimal;
 
 /**
+ * 기능: 사진 분석(옛 방식) 단위 환산
+ * 하는 일: 단위 환산 결과 (성공 여부, 값, 단위, 어느 변환기가 했는지).
+ *
  * 단위 변환 결과 DTO
  */
 @Getter

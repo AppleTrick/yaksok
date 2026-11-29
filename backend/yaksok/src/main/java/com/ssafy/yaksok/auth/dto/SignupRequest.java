@@ -8,6 +8,10 @@ import jakarta.validation.constraints.Size;
 import lombok.Getter;
 import lombok.Setter;
 
+/**
+ * 기능: 로그인·가입
+ * 하는 일: 가입 요청과 입력 검사 규칙.
+ */
 @Getter
 @Setter
 public class SignupRequest {

@@ -8,6 +8,9 @@ import lombok.NoArgsConstructor;
 import java.time.LocalDateTime;
 
 /**
+ * 기능: 개인 등록(성분표)
+ * 하는 일: DB에 없어 직접 등록한 제품 이름 기록(unknown_product_report). 사용자 정보는 남기지 않는다.
+ *
  * DB에 없어 사용자가 직접 등록한 제품 기록. 많이 들어온 이름부터 공용 제품 DB를 보강하는 데 쓴다.
  * 사용자 정보는 남기지 않는다 (이름과 라벨에서 읽은 성분 수만).
  */

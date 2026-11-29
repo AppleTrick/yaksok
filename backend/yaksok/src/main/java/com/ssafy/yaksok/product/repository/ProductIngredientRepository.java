@@ -10,6 +10,10 @@ import org.springframework.data.repository.query.Param;
 
 import java.util.List;
 
+/**
+ * 기능: 내 영양제
+ * 하는 일: 여러 제품의 성분을 한 번에 읽는다.
+ */
 public interface ProductIngredientRepository extends JpaRepository<ProductIngredient, Long> {
 
     boolean existsByProductAndIngredient(Product product, Ingredient ingredient);

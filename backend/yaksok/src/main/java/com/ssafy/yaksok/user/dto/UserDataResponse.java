@@ -1,10 +1,13 @@
 package com.ssafy.yaksok.user.dto;
 
 import com.ssafy.yaksok.user.enums.UserEnums;
-import lombok.AllArgsConstructor;
 import lombok.Builder;
 import lombok.Getter;
 
+/**
+ * 기능: 계정
+ * 하는 일: 내 기본 정보 (이메일, 이름, 나이대, 성별).
+ */
 @Getter
 public class UserDataResponse {
     private String email;

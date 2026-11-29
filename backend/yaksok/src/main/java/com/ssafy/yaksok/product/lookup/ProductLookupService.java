@@ -23,6 +23,11 @@ import java.util.function.Function;
 import java.util.stream.Collectors;
 
 /**
+ * 기능: DB에 없는 제품 찾기
+ * 하는 일: 우리 DB → 식약처 실시간 조회 → 인터넷 검색 순서로 찾는다. 찾은 제품은 출처를 붙여 저장한다.
+ * 연결: ProductController /lookup, FoodSafetyClient, WebProductSearcher, StdrParser, LabelParser
+ * 주의: 같은 제품 기준(숫자 일치, 글자 80%)을 바꾸면 WebLookupTest를 함께 고친다
+ *
  * 제품 찾기: 우리 DB → 식약처 실시간 조회 → 인터넷 검색 (믿을 수 있는 것부터).
  * 식약처·인터넷에서 찾은 제품은 출처(source)를 붙여 제품 DB에 저장해, 다음 사람은 바로 쓴다.
  * 인터넷 정보는 90일이 지나면 다시 찾는다.
@@ -44,6 +49,7 @@ public class ProductLookupService {
     private final OcrAnalysisService ocrAnalysisService;
     private final TransactionTemplate tx;
 
+    /** 세 단계로 찾아 후보와 안내 문구를 돌려준다 */
     public LookupResponse lookup(Long userId, String rawQuery) {
         String query = rawQuery == null ? "" : rawQuery.replaceAll("\\s+", " ").trim();
         if (query.length() < 2) return new LookupResponse("NONE", null, List.of());
@@ -87,6 +93,7 @@ public class ProductLookupService {
         return new LookupResponse("NONE", null, List.of());
     }
 
+    /** 식약처에서 찾은 제품을 성분과 함께 저장한다 (같은 품목제조번호가 있으면 그것을 쓴다) */
     private Product saveMfds(FoodSafetyClient.MfdsProduct r, LabelParser parser) {
         return tx.execute(s -> productRepository.findFirstByReportNo(r.reportNo()).orElseGet(() -> {
             Product p = productRepository.save(Product.found(r.name(), r.function(), r.intakeMethod(), r.caution(),
@@ -97,6 +104,7 @@ public class ProductLookupService {
         }));
     }
 
+    /** 인터넷에서 찾은 제품을 출처와 함께 저장한다 */
     private Product saveWeb(String query, WebProductSearcher.Finding f) {
         return tx.execute(s -> {
             String name = query.length() > 100 ? query.substring(0, 100) : query;
@@ -108,6 +116,7 @@ public class ProductLookupService {
         });
     }
 
+    /** 성분 줄을 하루 양 배수만큼 곱해 붙인다 */
     private void addIngredients(Product p, List<LabelParser.Item> items, BigDecimal factor) {
         Map<Long, Ingredient> dict = ingredientRepository.findAllById(items.stream().map(LabelParser.Item::ingredientId).toList())
                 .stream().collect(Collectors.toMap(Ingredient::getId, Function.identity()));
@@ -121,6 +130,7 @@ public class ProductLookupService {
         productRepository.save(p);
     }
 
+    /** 제품을 화면용 후보로 바꾼다 (내 섭취량과 합친 성분 상태 포함) */
     private List<CandidateInfo> toCandidates(Long userId, List<Product> products) {
         return tx.execute(s -> products.stream().map(p -> {
             Product fresh = productRepository.findById(p.getId()).orElse(p);
@@ -133,6 +143,7 @@ public class ProductLookupService {
         }).toList());
     }
 
+    /** 성분 사전으로 해석기를 만든다 */
     private LabelParser parser() {
         return new LabelParser(ingredientRepository.findAll().stream()
                 .map(i -> new LabelParser.Entry(i.getId(), i.getIngredientName(), i.getDisplayUnit())).toList());
@@ -151,6 +162,7 @@ public class ProductLookupService {
         return brandOk && WebProductSearcher.NameMatch.score(rest, r.name()) >= 0.8;
     }
 
+    /** 가져온 지 90일이 지났는지 */
     private static boolean isStale(Product p) {
         return p.getFetchedAt() != null && p.getFetchedAt().isBefore(LocalDateTime.now().minusDays(90));
     }

@@ -7,6 +7,10 @@ import lombok.NoArgsConstructor;
 
 import java.time.LocalTime;
 
+/**
+ * 기능: 복용 알림
+ * 하는 일: 영양제 하나의 알림 정보 (요일 포함).
+ */
 @Getter
 @AllArgsConstructor
 @NoArgsConstructor

@@ -17,6 +17,10 @@ import java.time.LocalTime;
 import java.util.List;
 
 /**
+ * 기능: 개인 등록(성분표)
+ * 하는 일: 성분표로 확인한 성분과 함께 등록하는 요청. 성분 60개까지, 함량은 0보다 커야 한다.
+ * 연결: UserProductService.registerCustomProduct
+ *
  * DB에 없는 제품을 성분과 함께 등록한다. 성분 값은 사용자가 화면에서 확인한 것이다.
  */
 @Getter

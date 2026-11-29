@@ -14,6 +14,10 @@ import org.springframework.security.core.annotation.AuthenticationPrincipal;
 import org.springframework.web.bind.annotation.*;
 
 /**
+ * 기능: 계정
+ * 하는 일: 내 이름, 내 정보(질환 포함), 정보 수정 API.
+ * 연결: UserService. 화면 mypage, settings
+ *
  * 사용자 정보 관리 Controller
  */
 @Slf4j

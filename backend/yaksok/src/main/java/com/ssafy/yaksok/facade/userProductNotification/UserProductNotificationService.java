@@ -14,6 +14,11 @@ import org.springframework.transaction.annotation.Transactional;
 import java.time.LocalTime;
 import java.time.format.DateTimeFormatter;
 
+/**
+ * 기능: 내 영양제, 복용 알림
+ * 하는 일: 영양제 등록과 알림 만들기를 한 번에 한다 (DB 제품, 이름만, 성분표와 함께).
+ * 연결: ProductController, UserProductService, NotificationService
+ */
 @Service
 @RequiredArgsConstructor
 public class UserProductNotificationService {
@@ -21,12 +26,14 @@ public class UserProductNotificationService {
     private final UserProductService userProductService;
     private final NotificationService notificationService;
 
+    /** 이름만으로 영양제를 등록한다 (성분 없음) */
     public void registerUserProductSelf(Long userId, RegisterUserProductSelfRequest request) {
         UserProduct userProduct = UserProduct.create(userService.findByUserId((userId)), request.getNickname());
         userProductService.registerUserProductSelf(userProduct);
     }
 
-    public void registerNotificaion(Long userId, RegisterUserProductSelfRequest request) {
+    /** 이름으로 등록한 영양제에 알림을 만든다 */
+    public void registerNotification(Long userId, RegisterUserProductSelfRequest request) {
         UserProduct userProduct = userProductService.findByUserIdAndNickname(userId, request.getNickname());
         notificationService.createNotification(userId, userProduct.getId(), request.getNickname(), request.getTime(),
                 request.getCategory());
@@ -43,6 +50,7 @@ public class UserProductNotificationService {
         return saved.getId();
     }
 
+    /** DB 제품을 등록하고, 시간이 있으면 알림도 만든다 */
     @Transactional
     public void registerUserProductWithNotification(Long userId, RegisterUserProductRequest request) {
         // 1. 제품 등록

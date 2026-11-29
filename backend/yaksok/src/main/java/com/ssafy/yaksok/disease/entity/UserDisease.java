@@ -6,6 +6,11 @@ import lombok.AccessLevel;
 import lombok.Getter;
 import lombok.NoArgsConstructor;
 
+/**
+ * 기능: 질환
+ * 하는 일: 사용자와 질환을 잇는 표(user_disease).
+ * 연결: User, Disease
+ */
 @Entity
 @Getter
 @NoArgsConstructor(access = AccessLevel.PROTECTED)

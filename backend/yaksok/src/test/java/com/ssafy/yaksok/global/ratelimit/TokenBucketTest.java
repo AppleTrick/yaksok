@@ -6,6 +6,10 @@ import java.time.Duration;
 
 import static org.assertj.core.api.Assertions.assertThat;
 
+/**
+ * 기능: 공통(요청 제한) — 시험
+ * 하는 일: 토큰 버킷이 몰아 쓰기와 다시 차기를 지키는지.
+ */
 class TokenBucketTest {
 
     private static final long SECOND = 1_000_000_000L;

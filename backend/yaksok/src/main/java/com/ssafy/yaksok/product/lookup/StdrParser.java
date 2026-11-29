@@ -7,6 +7,11 @@ import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 
 /**
+ * 기능: DB에 없는 제품 찾기
+ * 하는 일: 식약처 기준·규격에서 성분 표시량을 뽑고, 섭취 방법으로 하루 양 배수를 계산한다.
+ * 연결: ProductLookupService.saveMfds
+ * 주의: 배수는 2·3·4배로 딱 떨어질 때만 쓴다
+ *
  * 식약처 기준·규격(STDR_STND)과 섭취 방법(NTK_MTHD)을 읽는다.
  *
  * <p>기준·규격 한 줄 예: "4. 칼슘 : 표시량(285.9mg/1500mg)의 80~150%".
@@ -33,6 +38,7 @@ public final class StdrParser {
     private static final Pattern DAILY_PLAIN = Pattern.compile(
             "1\\s*일\\s*([0-9]+)\\s*회[^.]*?1\\s*회\\s*([0-9][0-9,]*(?:\\.[0-9]+)?)\\s*(mg|g)\\b");
 
+    /** 기준·규격 줄을 '칼슘 285.9mg' 꼴로 뽑고 하루 양 배수를 정한다 */
     public static Result parse(String stdr, String ntkMthd) {
         List<String> lines = new ArrayList<>();
         BigDecimal basis = null;
@@ -73,6 +79,7 @@ public final class StdrParser {
         return 1;
     }
 
+    /** 숫자와 단위를 mg로 바꾼다 */
     private static BigDecimal mg(String number, String unit) {
         BigDecimal v = new BigDecimal(number.replace(",", ""));
         return switch (unit.toLowerCase()) {

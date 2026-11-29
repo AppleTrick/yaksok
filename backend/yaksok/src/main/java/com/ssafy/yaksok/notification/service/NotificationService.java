@@ -28,6 +28,12 @@ import java.util.Optional;
 import java.util.Set;
 import java.util.stream.Collectors;
 
+/**
+ * 기능: 복용 알림
+ * 하는 일: 알림의 중심. 매분 보낼 알림을 골라 사용자별로 묶고, 방해금지를 지키고, 실시간 연결이 있으면 SSE·없으면 푸시로 보낸다. 실제로 보냈을 때만 기록한다.
+ * 연결: NotificationController, NotificationScheduler, SseService, FcmSender, IntakeService
+ * 주의: sendTestNotification, verifyNotificationLog는 쓰는 곳이 없다
+ */
 @Slf4j
 @Service
 @RequiredArgsConstructor
@@ -41,6 +47,7 @@ public class NotificationService {
     private final FcmSender fcmSender;
     private final SseService sseService;
 
+    /** 켜기·끄기를 뒤집는다 */
     @Transactional
     public NotificationEnableToggleResponse enableToggleNotification(long userId, long notificationId) {
         Notification notification = verifyNotification(userId, notificationId);
@@ -54,6 +61,7 @@ public class NotificationService {
         return new NotificationEnableToggleResponse(notification.getId(), notification.getEnabled());
     }
 
+    /** 먹음 표시를 뒤집는다 */
     @Transactional
     public NotificationTakenToggleResponse takenToggleNotification(long userId, long notificationId) {
         Notification notification = verifyNotification(userId, notificationId);
@@ -67,18 +75,21 @@ public class NotificationService {
         return new NotificationTakenToggleResponse(notification.getId(), notification.getIntaken());
     }
 
+    /** 10분 뒤로 미룬다 */
     @Transactional
     public void snoozeNotification(long userId, long notificationId) {
         Notification notification = verifyNotification(userId, notificationId);
         notification.snooze(LocalDateTime.now());
     }
 
+    /** 미루기를 지운다 */
     @Transactional
     public void clearSnooze(long userId, long notificationId) {
         Notification notification = verifyNotification(userId, notificationId);
         notification.clearSnooze();
     }
 
+    /** 먹음으로 표시한다 */
     @Transactional
     public NotificationTakenToggleResponse intake(long userId, long notificationId) {
         Notification notification = verifyNotification(userId, notificationId);
@@ -87,10 +98,12 @@ public class NotificationService {
         return new NotificationTakenToggleResponse(notificationId, notification.getIntaken());
     }
 
+    /** 내 알림 전체 */
     public NotificationListResponse getUserNotification(long userId) {
         return new NotificationListResponse(findAllByUserId(userId));
     }
 
+    /** 영양제 하나의 알림 (없으면 오류) */
     public NotificationProductResponse getUserProductNotification(long userId, long productId) {
         Notification notification = findByUserIdAndUserProductId(userId, productId);
 
@@ -104,6 +117,7 @@ public class NotificationService {
                 notification.days().stream().map(DayOfWeek::getValue).sorted().toList());
     }
 
+    /** 식전후·시각·요일을 고친다 */
     @Transactional
     public NotificationResponse editNotification(long userId, NotificationEditRequest request) {
         Notification notification = verifyNotification(userId, request.getNotificationId());
@@ -117,6 +131,7 @@ public class NotificationService {
         return new NotificationResponse(request.getNotificationId(), notification.getEnabled());
     }
 
+    /** 방해금지 설정 (없으면 기본값) */
     @Transactional(readOnly = true)
     public NotificationSettingResponse getNotificationSetting(long userId) {
         return notificationSettingRepository.findByUserId(userId)
@@ -134,10 +149,12 @@ public class NotificationService {
         return NotificationSettingResponse.from(notificationSettingRepository.save(setting));
     }
 
+    /** 요일 숫자(1~7)를 요일 집합으로 */
     private static Set<DayOfWeek> toDays(List<Integer> days) {
         return days.stream().map(DayOfWeek::of).collect(Collectors.toSet());
     }
 
+    /** 내 알림인지 확인하고 돌려준다 (남의 것이면 없는 것으로) */
     public Notification verifyNotification(long userId, long notificationId) {
         Notification notification = notificationRepository.findById(notificationId)
                 .orElseThrow(() -> new BusinessException(ErrorCode.NOTIFICATION_NOT_FOUND));
@@ -149,6 +166,7 @@ public class NotificationService {
         return notification;
     }
 
+    /** 내 알림 기록인지 확인 (쓰는 곳 없음) */
     public NotificationLog verifyNotificationLog(long userId, long notificationLogId) {
         NotificationLog notificationLog = notificationLogRepository.findById(notificationLogId)
                 .orElseThrow(() -> new BusinessException(ErrorCode.NOTIFICATION_LOG_NOT_FOUND));
@@ -160,6 +178,7 @@ public class NotificationService {
         return notificationLog;
     }
 
+    /** 시험 알림 (쓰는 곳 없음) */
     public void sendTestNotification(long userId, NotificationEnums.Platform platform) {
 
         boolean isSseConnected = sseService.isUserConnected(userId);
@@ -235,6 +254,7 @@ public class NotificationService {
         return sent;
     }
 
+    /** 지금 방해금지 시간인지 */
     private boolean isQuietTime(Long userId, LocalTime now) {
         return notificationSettingRepository.findByUserId(userId)
                 .filter(NotificationSetting::getEnabled)
@@ -242,6 +262,7 @@ public class NotificationService {
                 .orElse(false);
     }
 
+    /** 시각이 범위 안인지 (자정을 넘는 범위 포함) */
     private boolean isBetween(LocalTime now, LocalTime start, LocalTime end) {
         // 같은 날 (예: 22:00 ~ 07:00 같은 케이스 처리)
         if (start.isBefore(end)) {
@@ -251,6 +272,7 @@ public class NotificationService {
         return !now.isBefore(start) || !now.isAfter(end);
     }
 
+    /** 푸시 토큰 찾기 */
     public Optional<UserFcmToken> findByUserIdAndPlatform(long userId, NotificationEnums.Platform platform) {
         return fcmTokenService.findByUserIdAndPlatform(userId, platform);
     }
@@ -268,6 +290,7 @@ public class NotificationService {
         return notificationConverter.from(notification);
     }
 
+    /** 영양제 등록 때 알림을 만든다 */
     public void createNotification(long userId, long userProductId, String nickName, LocalTime inTakeTime,
             NotificationEnums.Category category) {
         Notification notification = Notification.create(userId, userProductId, nickName, inTakeTime,
@@ -275,14 +298,17 @@ public class NotificationService {
         notificationRepository.save(notification);
     }
 
+    /** 사용자의 알림 전부 */
     public List<Notification> findAllByUserId(long userId) {
         return notificationRepository.findAllByUserId(userId);
     }
 
+    /** 영양제 하나의 알림 */
     public Notification findByUserIdAndUserProductId(long userId, long productId) {
         return notificationRepository.findByUserIdAndUserProductId(userId, productId);
     }
 
+    /** 내 알림을 지운다 */
     @Transactional
     public void deleteNotification(long userId, long notificationId) {
         notificationRepository.delete(verifyNotification(userId, notificationId));

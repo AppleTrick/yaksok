@@ -7,9 +7,14 @@ import lombok.Getter;
 import lombok.NoArgsConstructor;
 
 import java.math.BigDecimal;
-import java.time.LocalDate;
 import java.time.LocalDateTime;
 
+/**
+ * 기능: 내 영양제
+ * 하는 일: 내 영양제 표(user_product). DB 제품을 가리키거나(product_id), 직접 등록이면 비어 있다.
+ * 연결: Notification, UserProductIngredient, IntakeRecord(표만 있음)
+ * 주의: active를 '복용 중'과 '오늘 먹음' 두 뜻으로 쓴다 (FEATURES.md 문제 목록)
+ */
 @Entity
 @Getter
 @NoArgsConstructor(access = AccessLevel.PROTECTED)
@@ -43,6 +48,7 @@ public class UserProduct {
     @Column(updatable = false)
     private LocalDateTime createdAt;
 
+    /** DB 제품으로 내 영양제를 만든다 */
     public static UserProduct create(
             User user,
             Product product,
@@ -62,6 +68,7 @@ public class UserProduct {
         return up;
     }
 
+    /** 이름만으로 내 영양제를 만든다 */
     public static UserProduct create(User user, String nickname) {
         UserProduct up = new UserProduct();
         up.user = user;

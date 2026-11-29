@@ -8,6 +8,11 @@ import org.springframework.test.context.ActiveProfiles;
 
 import static org.assertj.core.api.Assertions.assertThat;
 
+/**
+ * 기능: (안 쓰임) 옛 성분 적재 — 시험
+ * 하는 일: 주석 처리된 옛 성분 적재를 시험하던 것.
+ * 주의: 지금 실패한다
+ */
 @SpringBootTest
 @ActiveProfiles("local") // Use the local profile to connect to MySQL
 class IngredientLoadingTest {

@@ -10,6 +10,11 @@ import org.springframework.stereotype.Repository;
 import java.util.List;
 
 /**
+ * 기능: 과다 섭취 판단
+ * 하는 일: 내 영양제의 성분별 하루 섭취량을 DB에서 더한다. 공용 제품 성분과 개인 등록 성분을 합친다.
+ * 연결: OverdoseCheckService, OcrAnalysisService
+ * 주의: 단위가 성분 기준 단위와 다른 줄은 더하지 않는다 (PR #22)
+ *
  * 과복용 체크를 위한 Repository
  */
 @Repository
@@ -54,6 +59,7 @@ public interface OverdoseRepository extends JpaRepository<UserProduct, Long> {
                 WHERE pi.product.id = :productId
                   AND pi.amountUnit = i.displayUnit
             """)
+    /** 제품 하나의 성분을 하루 횟수만큼 곱해 돌려준다 (미리 계산용) */
     List<IngredientSummary> findIngredientsByProductId(
             @Param("productId") Long productId,
             @Param("dailyDose") Integer dailyDose);

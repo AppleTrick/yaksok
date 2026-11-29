@@ -8,6 +8,10 @@ import org.springframework.data.repository.query.Param;
 import java.util.List;
 import java.util.Optional;
 
+/**
+ * 기능: 과다 섭취 판단
+ * 하는 일: 성분 사전 조회 (이름, 부분 일치).
+ */
 public interface IngredientRepository extends JpaRepository<Ingredient, Long> {
 
     boolean existsByIngredientName(String ingredientName);

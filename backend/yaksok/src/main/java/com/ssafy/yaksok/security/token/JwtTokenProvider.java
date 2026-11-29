@@ -16,6 +16,12 @@ import java.nio.charset.StandardCharsets;
 import java.security.Key;
 import java.util.Date;
 
+/**
+ * 기능: 인증
+ * 하는 일: JWT를 만들고 확인한다. 서명 키가 비었거나 예전 공개 기본값이면 서버가 뜨지 않는다.
+ * 연결: AuthController, JwtAuthenticationFilter
+ * 주의: 만료 시간(액세스 60분, 리프레시 24시간)이 코드에 박혀 있다. 리프레시 토큰은 만들기만 하고 쓰는 곳이 없다
+ */
 @Slf4j
 @Component
 public class JwtTokenProvider {
@@ -29,6 +35,7 @@ public class JwtTokenProvider {
     private final Key key;
     private final UserDetailsService userDetailsService;
 
+    /** 서명 키를 확인하고 준비한다 */
     public JwtTokenProvider(UserDetailsService userDetailsService, @Value("${jwt.secret}") String secret
     ) {
         this.userDetailsService = userDetailsService;
@@ -40,6 +47,7 @@ public class JwtTokenProvider {
 
     //지금 유저 ID를 이용해서 토큰들을 생성함. 다른 정보를 바탕으로 만들어서 활용가능하니까 확인하기.
 
+    /** 60분짜리 액세스 토큰 */
     public String createAccessToken(long userId) {
         Date now = new Date();
         Date expiry = new Date(now.getTime() + ACCESS_TOKEN_EXPIRE_TIME);
@@ -51,6 +59,7 @@ public class JwtTokenProvider {
                 .compact();
     }
 
+    /** 24시간짜리 리프레시 토큰 (쓰는 곳 없음) */
     public String createRefreshToken(String userId) {
         Date now = new Date();
         Date expiry = new Date(now.getTime() + REFRESH_TOKEN_EXPIRE_TIME);
@@ -65,6 +74,7 @@ public class JwtTokenProvider {
 
 
 
+    /** 토큰 서명·만료 확인 */
     public boolean validateToken(String token) {
         try {
             Jwts.parserBuilder()
@@ -94,6 +104,7 @@ public class JwtTokenProvider {
         }
     }
 
+    /** 토큰으로 로그인 정보를 만든다 */
     public Authentication getAuthentication(String token) {
         String userId = getUserId(token);
 
@@ -107,6 +118,7 @@ public class JwtTokenProvider {
         );
     }
 
+    /** 토큰에서 사용자 번호를 꺼낸다 */
     public String getUserId(String token) {
         Claims claims = Jwts.parserBuilder()
                 .setSigningKey(key)

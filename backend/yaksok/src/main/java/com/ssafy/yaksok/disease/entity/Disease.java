@@ -6,6 +6,11 @@ import lombok.Builder;
 import lombok.Getter;
 import lombok.NoArgsConstructor;
 
+/**
+ * 기능: 질환
+ * 하는 일: 질환 표(disease). 이름은 겹치지 않는다.
+ * 연결: UserDisease
+ */
 @Entity
 @Getter
 @NoArgsConstructor(access = AccessLevel.PROTECTED)

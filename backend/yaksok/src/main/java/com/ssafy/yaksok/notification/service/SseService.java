@@ -8,6 +8,12 @@ import java.io.IOException;
 import java.util.Map;
 import java.util.concurrent.ConcurrentHashMap;
 
+/**
+ * 기능: 복용 알림
+ * 하는 일: 앱을 연 사용자와의 실시간 연결(SSE)을 들고, 알림과 15초마다 하트비트를 보낸다.
+ * 연결: NotificationController.subscribe, NotificationService.deliver
+ * 주의: 연결은 서버 메모리에 있다. 서버를 여러 대로 늘리면 옮겨야 한다
+ */
 @Slf4j
 @Service
 public class SseService {
@@ -15,6 +21,7 @@ public class SseService {
     private static final Long DEFAULT_TIMEOUT = 60L * 1000 * 60; // 1시간
     private final Map<Long, SseEmitter> emitters = new ConcurrentHashMap<>();
 
+    /** 사용자의 새 연결을 연다 (이전 연결은 닫는다) */
     public SseEmitter subscribe(Long userId) {
         // 기존 연결이 있으면 제거 (새로운 연결로 대체)
         if (emitters.containsKey(userId)) {
@@ -109,6 +116,7 @@ public class SseService {
         });
     }
 
+    /** 지금 연결이 있는지 */
     public boolean isUserConnected(Long userId) {
         return emitters.containsKey(userId);
     }

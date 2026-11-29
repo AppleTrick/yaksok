@@ -24,6 +24,10 @@ import static org.mockito.ArgumentMatchers.anyString;
 import static org.mockito.BDDMockito.given;
 import static org.mockito.Mockito.*;
 
+/**
+ * 기능: 계정 — 시험
+ * 하는 일: UserService 단위 시험 (로그인 확인, 가입, 정보 수정, 질환).
+ */
 @ExtendWith(MockitoExtension.class)
 @DisplayName("UserService 단위 테스트")
 class UserServiceTest {
@@ -234,7 +238,7 @@ class UserServiceTest {
             // when & then
             assertThatThrownBy(() -> userService.kakaoSignUp(kakaoUserInfo))
                     .isInstanceOf(BusinessException.class)
-                    .hasFieldOrPropertyWithValue("errorCode", ErrorCode.USER_DUPLICATE_OUATHID);
+                    .hasFieldOrPropertyWithValue("errorCode", ErrorCode.USER_DUPLICATE_OAUTHID);
 
             verify(userRepository).existsByOauthId(kakaoId);
             verify(userRepository, never()).save(any(User.class));

@@ -15,6 +15,10 @@ import java.util.List;
 import java.util.Map;
 
 /**
+ * 기능: 공통(LLM)
+ * 하는 일: Groq(OpenAI 호환 API)를 부른다. 첫 모델이 실패하면 예비 모델로 다시 부른다.
+ * 연결: LLMServiceFacade. 설정 groq.api.key, groq.model.primary/fallback
+ *
  * Groq LLM 서비스 구현체 (OpenAI 호환 API)
  * - 기본 모델(openai/gpt-oss-120b) 호출이 실패하면 폴백 모델(openai/gpt-oss-20b)로 자동 전환
  * - 401 에러 자동 보정 (따옴표 제거, 공백 제거)
@@ -79,11 +83,13 @@ public class GroqLLMServiceImpl implements LLMService {
         return clean;
     }
 
+    /** 기본 온도로 LLM을 부른다 */
     @Override
     public String query(String prompt) {
         return query(prompt, 1);
     }
 
+    /** 첫 모델, 실패하면 예비 모델로 부른다 */
     @Override
     public String query(String prompt, double temperature) {
         String cleanKey = getCleanKey();
@@ -107,6 +113,7 @@ public class GroqLLMServiceImpl implements LLMService {
         }
     }
 
+    /** 모델 하나에 요청을 보내 답 글자를 꺼낸다 */
     private String callModel(String model, String prompt, double temperature, String cleanKey) {
         HttpHeaders headers = new HttpHeaders();
         headers.setContentType(MediaType.APPLICATION_JSON);

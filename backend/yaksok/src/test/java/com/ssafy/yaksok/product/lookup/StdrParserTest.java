@@ -4,6 +4,10 @@ import org.junit.jupiter.api.Test;
 
 import static org.assertj.core.api.Assertions.assertThat;
 
+/**
+ * 기능: DB에 없는 제품 찾기 — 시험
+ * 하는 일: 식약처 기준·규격 해석과 하루 양 배수.
+ */
 class StdrParserTest {
 
     @Test

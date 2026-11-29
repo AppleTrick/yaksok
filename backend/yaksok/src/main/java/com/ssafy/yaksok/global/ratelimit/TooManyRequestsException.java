@@ -2,6 +2,10 @@ package com.ssafy.yaksok.global.ratelimit;
 
 import lombok.Getter;
 
+/**
+ * 기능: 공통(요청 제한)
+ * 하는 일: 요청 제한 초과. 다시 시도할 때까지 남은 초를 담는다.
+ */
 @Getter
 public class TooManyRequestsException extends RuntimeException {
 

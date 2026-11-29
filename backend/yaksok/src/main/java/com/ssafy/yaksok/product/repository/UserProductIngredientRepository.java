@@ -8,6 +8,10 @@ import org.springframework.data.repository.query.Param;
 
 import java.util.List;
 
+/**
+ * 기능: 개인 등록(성분표)
+ * 하는 일: 내 제품 성분 조회와 지우기.
+ */
 public interface UserProductIngredientRepository extends JpaRepository<UserProductIngredient, Long> {
 
     @Query("""
