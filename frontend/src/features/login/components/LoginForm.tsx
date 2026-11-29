@@ -1,3 +1,7 @@
+/**
+ * 기능: 로그인
+ * 하는 일: 이메일·비밀번호 입력과 카카오 로그인 버튼 (카카오 값이 있을 때만)
+ */
 import React, { useState } from 'react';
 import { VStack } from '@astryxdesign/core/VStack';
 import { HStack } from '@astryxdesign/core/HStack';
@@ -18,6 +22,7 @@ interface LoginFormProps {
     error?: string;
 }
 
+/** 로그인 폼 */
 export default function LoginForm({ onSubmit, isLoading, error }: LoginFormProps) {
     const [email, setEmail] = useState('');
     const [password, setPassword] = useState('');
@@ -38,6 +43,7 @@ export default function LoginForm({ onSubmit, isLoading, error }: LoginFormProps
         return '';
     };
 
+    /** 이메일을 받고 맞는지 본다 */
     const handleEmailChange = (value: string) => {
         setEmail(value);
         // 입력 중일 때는 에러 메시지를 부드럽게 업데이트하거나 지움
@@ -46,6 +52,7 @@ export default function LoginForm({ onSubmit, isLoading, error }: LoginFormProps
         }
     };
 
+    /** 비밀번호를 받고 맞는지 본다 */
     const handlePasswordChange = (value: string) => {
         setPassword(value);
         if (errors.password) {
@@ -53,6 +60,7 @@ export default function LoginForm({ onSubmit, isLoading, error }: LoginFormProps
         }
     };
 
+    /** 둘 다 맞으면 로그인을 요청한다 */
     const handleSubmit = (e: React.FormEvent) => {
         e.preventDefault();
 

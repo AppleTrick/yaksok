@@ -1,3 +1,9 @@
+/**
+ * 기능: 내 영양제
+ * 하는 일: 내 영양제 목록·등록·삭제, 오늘 복용 API
+ * 연결: /api/v1/products/user/*, /api/v1/intakes/*
+ * 주의: 이 중 쓰는 곳이 있는 것은 등록(self)과 삭제뿐이다
+ */
 import axiosInstance from '@/lib/axios';
 
 // --- Base URLs ---

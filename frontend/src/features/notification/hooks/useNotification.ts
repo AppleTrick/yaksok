@@ -1,6 +1,12 @@
+/**
+ * 기능: 복용 알림 (예전)
+ * 하는 일: 브라우저 알림을 직접 띄우던 훅
+ * 주의: 어디서도 쓰지 않는다
+ */
 import { useEffect, useRef, useState } from 'react';
 import { useNotificationSettings } from './useNotificationSettings';
 
+/** 브라우저 알림 훅 */
 export function useNotification() {
     const { settings } = useNotificationSettings();
     const [activeAlert, setActiveAlert] = useState<{ title: string; body: string } | null>(null);

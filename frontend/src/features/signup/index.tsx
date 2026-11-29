@@ -1,3 +1,8 @@
+/**
+ * 기능: 회원가입
+ * 하는 일: 예전 가입 흐름
+ * 주의: 어디서도 쓰지 않는다. 화면은 app/signup/page가 맡는다
+ */
 'use client';
 
 import { useState } from 'react';
@@ -5,10 +10,12 @@ import { useRouter } from 'next/navigation';
 import axios from 'axios';
 import SignupForm from './components/SignupForm';
 
+/** 예전 가입 흐름 */
 export default function SignupFeature() {
     const [isLoading, setIsLoading] = useState(false);
     const router = useRouter();
 
+    /** 가입을 요청한다 */
     const handleSignup = async (data: any) => {
         setIsLoading(true);
         try {

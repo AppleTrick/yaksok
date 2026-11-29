@@ -1,3 +1,8 @@
+/**
+ * 기능: 내 영양제
+ * 하는 일: /my-supplements 화면. 등록한 영양제 목록, 상세 보기, 직접 등록, 삭제
+ * 연결: ScheduleContext(목록), my-supplements/api/supplementApi(삭제), SupplementList, SupplementDetailModal, ManualRegistrationForm
+ */
 "use client";
 
 import React, { useState, useMemo } from 'react';
@@ -17,6 +22,7 @@ import { deleteUserProduct } from '@/features/my-supplements/api/supplementApi';
 import '@/features/page.css';
 import '@/features/my-supplements/supplements.css';
 
+/** 내 영양제 화면 */
 export default function MySupplementsPage() {
     const { schedules, refreshSchedules, toggleMedicationStatus } = useScheduleContext();
     const [searchTerm, setSearchTerm] = useState('');
@@ -83,23 +89,9 @@ export default function MySupplementsPage() {
         }
     };
 
-    // 5. Handle Edit
-    const handleEdit = () => {
-        if (!selectedItem) return;
-        setIsRegisterModalOpen(true);
-        // We keep selectedItem set so the modal stays open? 
-        // No, we want to open RegisterModal with data. And Close DetailModal?
-        // Let's close DetailModal first.
-        setSelectedItem(null);
-        // Wait, if we close detail modal, we lose selectedItem context for initialData.
-        // We need a separate state for `editingItem` or just pass `selectedItem` to the form BEFORE clearing it.
-        // Actually, `isRegisterModalOpen` controls the form using `ManualRegistrationForm`.
-        // We need to pass `initialData` to it.
-        // I'll add a `itemToEdit` state.
-    };
-
     const [itemToEdit, setItemToEdit] = useState<MedicationItem | undefined>(undefined);
 
+    /** 직접 등록 창을 연다 (고친다면 기존 값을 채워서) */
     const openRegisterModal = (item?: MedicationItem) => {
         setItemToEdit(item);
         setIsRegisterModalOpen(true);

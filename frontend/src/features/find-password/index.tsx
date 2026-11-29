@@ -1,6 +1,11 @@
+/**
+ * 기능: 비밀번호 찾기
+ * 하는 일: 이메일, 인증 번호, 새 비밀번호 세 단계 흐름 (모두 흉내만 낸다)
+ * 주의: 어디서도 쓰지 않는다. 화면은 app/find-password/page가 맡는다
+ */
 'use client';
 
-import React, { useState } from 'react';
+import { useState } from 'react';
 import { useRouter } from 'next/navigation';
 import axios from 'axios';
 import FindPasswordForm from './components/FindPasswordForm';
@@ -10,6 +15,7 @@ import './styles.css';
 
 type Step = 'EMAIL_INPUT' | 'VERIFY_CODE' | 'RESET_PASSWORD';
 
+/** 비밀번호 찾기 세 단계 */
 export default function FindPasswordFeature() {
     const router = useRouter();
     const [step, setStep] = useState<Step>('EMAIL_INPUT');

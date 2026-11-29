@@ -1,3 +1,8 @@
+/**
+ * 기능: 화면 공통
+ * 하는 일: 모든 화면의 뼈대. 테마, 일정·리포트 상태, 알림 토스트, 아래 탭을 감싼다
+ * 연결: AstryxRoot, ScheduleProvider, ReportProvider, NotificationManagerEnhanced, layout/AppContainer
+ */
 import React from "react";
 import type { Metadata, Viewport } from "next";
 import { Geist, Geist_Mono } from "next/font/google";
@@ -50,6 +55,7 @@ import AppContainer from "@/layout/AppContainer";
 import { ThemeProvider } from "../contexts/ThemeContext";
 import AstryxRoot from "./AstryxRoot";
 
+/** 모든 화면을 감싸는 최상위 틀 */
 export default function RootLayout({
   children,
 }: Readonly<{

@@ -1,3 +1,8 @@
+/**
+ * 기능: 내 정보
+ * 하는 일: /mypage/edit 화면. 이름·성별·나이대를 고친다
+ * 연결: services/useUserInfo, services/userService.updateUserInfo, PUT /api/v1/user/edit
+ */
 'use client';
 
 import React, { useState } from 'react';
@@ -16,6 +21,7 @@ import { updateUserInfo, Disease, UserInfo } from '@/services/userService';
 import { useUserInfo, clearUserInfo, loadUserInfo } from '@/services/useUserInfo';
 import '@/features/page.css';
 
+/** 내 정보 고치기 화면 (정보를 읽은 뒤 폼을 띄운다) */
 export default function EditProfilePage() {
     const { userInfo } = useUserInfo();
     // 정보가 오기 전에는 칸을 만들지 않는다. 받은 값으로 처음부터 채워 입력 중인 값을 덮지 않게 한다.
@@ -31,6 +37,7 @@ export default function EditProfilePage() {
     return <EditProfileForm initial={userInfo} />;
 }
 
+/** 내 정보 입력 폼 */
 function EditProfileForm({ initial }: { initial: UserInfo }) {
     const router = useRouter();
     const [submitting, setSubmitting] = useState(false);
@@ -44,6 +51,7 @@ function EditProfileForm({ initial }: { initial: UserInfo }) {
 
     const [nameError, setNameError] = useState('');
 
+    /** 고친 정보를 서버에 저장한다 */
     const handleSubmit = async (e: React.FormEvent) => {
         e.preventDefault();
         if (!name.trim()) {

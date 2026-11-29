@@ -1,6 +1,10 @@
+/**
+ * 기능: 복용 알림
+ * 하는 일: 화면 위에 뜨는 알림 (먹음, 나중에, 닫기)
+ */
 'use client';
 
-import React, { useEffect } from 'react';
+import { useEffect } from 'react';
 import Image from 'next/image';
 
 interface NotificationToastProps {
@@ -15,6 +19,7 @@ interface NotificationToastProps {
     onClose: () => void;
 }
 
+/** 알림 토스트 */
 export default function NotificationToast({ data, onConfirm, onSnooze, onClose }: NotificationToastProps) {
     // 15초 후 자동 닫기
     useEffect(() => {

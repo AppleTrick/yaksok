@@ -1,3 +1,9 @@
+/**
+ * 기능: 내 정보
+ * 하는 일: 내 이름·정보 읽기, 고치기, 비밀번호 변경, 탈퇴, 로그아웃 API
+ * 연결: /api/v1/user/*, /api/v1/auth/logout
+ * 주의: changePassword(PUT /user/password)와 withdrawUser(DELETE /user/me)는 백엔드에 없는 주소를 부른다
+ */
 import axios from '@/lib/axios';
 
 export interface Disease {
@@ -39,6 +45,7 @@ export interface UserUpdateData {
     diseaseIds: number[];
 }
 
+/** 내 이름 */
 export const fetchUserName = async (): Promise<UserName | null> => {
     try {
         const response = await axios.get('/api/v1/user/me');
@@ -51,6 +58,7 @@ export const fetchUserName = async (): Promise<UserName | null> => {
     return null;
 };
 
+/** 내 정보 */
 export const fetchUserInfo = async (): Promise<UserInfo | null> => {
     try {
         const response = await axios.get('/api/v1/user/info');
@@ -63,6 +71,7 @@ export const fetchUserInfo = async (): Promise<UserInfo | null> => {
     return null;
 };
 
+/** 내 정보 고치기 */
 export const updateUserInfo = async (data: UserUpdateData): Promise<boolean> => {
     try {
         const response = await axios.put('/api/v1/user/edit', data);
@@ -75,6 +84,7 @@ export const updateUserInfo = async (data: UserUpdateData): Promise<boolean> => 
     return false;
 };
 
+/** 비밀번호 변경 (백엔드에 없는 API) */
 export const changePassword = async (currentPassword: string, newPassword: string): Promise<boolean> => {
     try {
         const response = await axios.put('/api/v1/user/password', { currentPassword, newPassword });
@@ -87,6 +97,7 @@ export const changePassword = async (currentPassword: string, newPassword: strin
     return false;
 };
 
+/** 탈퇴 (백엔드에 없는 API) */
 export const withdrawUser = async (): Promise<boolean> => {
     try {
         const response = await axios.delete('/api/v1/user/me');
@@ -99,6 +110,7 @@ export const withdrawUser = async (): Promise<boolean> => {
     return false;
 };
 
+/** 로그아웃 */
 export const logout = async (): Promise<boolean> => {
     try {
         const response = await axios.get('/api/v1/auth/logout');

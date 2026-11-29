@@ -1,3 +1,9 @@
+/**
+ * 기능: 성분표 등록
+ * 하는 일: DB에 없는 영양제를 성분표 사진으로 읽어 성분과 양을 고친 뒤 등록한다
+ * 연결: features/label/api, 백엔드 LabelController·ProductController(/user/custom)
+ * 주의: 이 기능의 대표 화면. 읽은 값은 사람이 확인해야 한다
+ */
 'use client';
 
 import { useEffect, useState } from 'react';
@@ -29,6 +35,7 @@ const CATEGORIES: { value: Category; label: string }[] = [
     { value: 'BEFORESLEEP', label: '자기 전' },
 ];
 
+/** 양을 보기 좋게 */
 const fmt = (n: number) => n.toLocaleString('ko-KR', { maximumFractionDigits: 3 });
 
 /**
@@ -57,6 +64,7 @@ export default function LabelRegisterScreen() {
         return () => clearTimeout(t);
     }, [wait]);
 
+    /** 사진을 보내 성분표를 읽는다 */
     const read = async (file: File | null) => {
         setPhoto(file);
         if (!file) return;
@@ -74,6 +82,7 @@ export default function LabelRegisterScreen() {
         }
     };
 
+    /** 이름·성분을 확인하고 등록한다 */
     const save = async () => {
         setError('');
         setSaving(true);
@@ -94,7 +103,9 @@ export default function LabelRegisterScreen() {
         }
     };
 
+    /** 성분 양을 고친다 */
     const setAmount = (id: number, amount: number) => setItems((v) => v.map((x) => (x.ingredientId === id ? { ...x, amount } : x)));
+    /** 성분 한 줄을 뺀다 */
     const remove = (id: number) => setItems((v) => v.filter((x) => x.ingredientId !== id));
 
     return (

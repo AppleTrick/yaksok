@@ -1,3 +1,7 @@
+/**
+ * 기능: 회원가입
+ * 하는 일: 이름, 이메일, 비밀번호, 성별, 나이대 입력과 확인
+ */
 import React, { useState } from 'react';
 import { VStack } from '@astryxdesign/core/VStack';
 import { HStack } from '@astryxdesign/core/HStack';
@@ -15,6 +19,7 @@ interface SignupFormProps {
     isLoading: boolean;
 }
 
+/** 가입 폼 */
 export default function SignupForm({ onSubmit, isLoading }: SignupFormProps) {
     const [name, setName] = useState('');
     const [email, setEmail] = useState('');
@@ -26,11 +31,13 @@ export default function SignupForm({ onSubmit, isLoading }: SignupFormProps) {
     const [emailError, setEmailError] = useState('');
     const [choiceError, setChoiceError] = useState('');
 
+    /** 이메일 모양인지 */
     const validateEmail = (email: string) => {
         const regex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
         return regex.test(email);
     };
 
+    /** 이메일을 받고 확인한다 */
     const handleEmailChange = (newEmail: string) => {
         setEmail(newEmail);
         if (newEmail && !validateEmail(newEmail)) {
@@ -40,12 +47,14 @@ export default function SignupForm({ onSubmit, isLoading }: SignupFormProps) {
         }
     };
 
+    /** 8자 이상, 영문·숫자·특수문자 */
     const validatePassword = (password: string) => {
         // 영문, 숫자, 특수문자 포함 8자 이상
         const regex = /^(?=.*[a-zA-Z])(?=.*[0-9])(?=.*[!@#$%^&*]).{8,}$/;
         return regex.test(password);
     };
 
+    /** 비밀번호를 받고 확인한다 */
     const handlePasswordChange = (newPassword: string) => {
         setPassword(newPassword);
         if (newPassword && !validatePassword(newPassword)) {
@@ -57,6 +66,7 @@ export default function SignupForm({ onSubmit, isLoading }: SignupFormProps) {
         }
     };
 
+    /** 확인 칸이 같은지 본다 */
     const handleConfirmPasswordChange = (newConfirmPassword: string) => {
         setConfirmPassword(newConfirmPassword);
         if (password !== newConfirmPassword) {
@@ -66,6 +76,7 @@ export default function SignupForm({ onSubmit, isLoading }: SignupFormProps) {
         }
     };
 
+    /** 모두 맞으면 가입을 요청한다 */
     const handleSubmit = (e: React.FormEvent) => {
         e.preventDefault();
         setPasswordError('');
@@ -97,6 +108,7 @@ export default function SignupForm({ onSubmit, isLoading }: SignupFormProps) {
 
     const ageGroups = ['10대', '20대', '30대', '40대', '50대', '60대+'];
 
+    /** 오류 글을 입력칸 표시로 */
     const err = (m: string) => (m ? { type: 'error' as const, message: m } : undefined);
 
     return (

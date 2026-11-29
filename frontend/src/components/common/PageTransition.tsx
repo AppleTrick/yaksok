@@ -1,3 +1,8 @@
+/**
+ * 기능: 화면 공통
+ * 하는 일: 화면이 바뀔 때 살짝 움직이는 효과
+ * 연결: app/layout.tsx
+ */
 'use client';
 
 import { motion } from 'framer-motion';
@@ -8,6 +13,7 @@ interface PageTransitionProps {
     children: ReactNode;
 }
 
+/** 화면 전환 효과로 감싼다 */
 export default function PageTransition({ children }: PageTransitionProps) {
     const pathname = usePathname();
 

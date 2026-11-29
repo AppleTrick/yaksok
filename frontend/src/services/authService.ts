@@ -1,3 +1,8 @@
+/**
+ * 기능: 로그인
+ * 하는 일: 이메일 로그인 API
+ * 연결: POST /api/v1/auth/login
+ */
 import axios from 'axios';
 
 interface LoginResponse {
@@ -9,6 +14,7 @@ interface LoginResponse {
     error?: string;
 }
 
+/** 이메일·비밀번호로 로그인한다 */
 export const login = async (email: string, password: string): Promise<LoginResponse> => {
     try {
         const response = await axios.post('/api/v1/auth/login', { email, password });

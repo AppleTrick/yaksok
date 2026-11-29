@@ -1,3 +1,7 @@
+/**
+ * 기능: 화면 공통
+ * 하는 일: 아래 탭 (홈, 내 영양제, 찍기, 알림, 나)
+ */
 "use client";
 
 import Link from 'next/link';
@@ -15,6 +19,7 @@ const ITEMS = [
     { href: '/settings', icon: UserRound, label: '나' },
 ];
 
+/** 아래 탭 */
 export default function BottomTabBar() {
     const pathname = usePathname();
     if (HIDDEN.includes(pathname)) return null;

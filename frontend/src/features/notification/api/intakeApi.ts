@@ -1,3 +1,8 @@
+/**
+ * 기능: 복용 기록
+ * 하는 일: 먹음 표시와 오늘 먹을 목록 API
+ * 연결: /api/v1/intakes/check, /today, ScheduleContext
+ */
 import axiosInstance from '@/lib/axios';
 
 const API_BASE = '/api/v1/intakes';

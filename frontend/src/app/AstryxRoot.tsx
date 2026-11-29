@@ -1,3 +1,8 @@
+/**
+ * 기능: 화면 공통
+ * 하는 일: Astryx 부품에 약속 테마와 밝은·어두운 모드를 입힌다
+ * 연결: contexts/ThemeContext, astryx-themes.ts, app/layout.tsx
+ */
 "use client";
 
 import Link from 'next/link';

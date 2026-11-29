@@ -1,5 +1,10 @@
+/**
+ * 기능: 사진 분석 (예전 화면)
+ * 하는 일: 예전 분석 결과 화면. 사진 위 상자와 제품 카드를 보여 준다
+ * 주의: features/camera/index에서만 쓰는데 그 파일을 아무도 쓰지 않는다. 지금은 features/scan이 이 일을 한다
+ */
 import React, { useEffect, useRef, useState } from 'react';
-import { RotateCcw, ShieldCheck, AlertTriangle, ScanText, SearchX, ArrowRight, Pill, Sparkles } from 'lucide-react';
+import { RotateCcw, ShieldCheck, AlertTriangle, SearchX, ArrowRight, Pill, Sparkles } from 'lucide-react';
 import { motion, AnimatePresence, useAnimation, PanInfo } from 'framer-motion';
 import '../styles.css';
 import CameraHeader from './common/CameraHeader';
@@ -36,6 +41,7 @@ interface ResultStepProps {
     onRegister: () => void;
 }
 
+/** 예전 분석 결과 화면 */
 export default function ResultStep({ imageSrc, result, onRetake, onRegister }: ResultStepProps) {
     const { theme } = useTheme();
     const isDark = theme === 'dark';
@@ -46,6 +52,7 @@ export default function ResultStep({ imageSrc, result, onRetake, onRegister }: R
     const controls = useAnimation();
     const [isExpanded, setIsExpanded] = useState(false);
 
+    /** 사진 크기를 재서 상자 위치를 맞춘다 */
     const handleImageLoad = (e: React.SyntheticEvent<HTMLImageElement>) => {
         const { width, height } = e.currentTarget.getBoundingClientRect();
         setImageSize({ width, height });
@@ -75,6 +82,7 @@ export default function ResultStep({ imageSrc, result, onRetake, onRegister }: R
         visible: { opacity: 1, y: 0 }
     };
 
+    /** 결과 카드를 끌어 올리거나 내린다 */
     const onDragEnd = (event: MouseEvent | TouchEvent | PointerEvent, info: PanInfo) => {
         const threshold = 100;
         if (info.offset.y < -threshold) {

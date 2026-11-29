@@ -1,13 +1,19 @@
+/**
+ * 기능: 복용 알림
+ * 하는 일: SSE로 받은 알림을 토스트로 띄우고 먹음·나중에를 서버에 보낸다
+ * 연결: hooks/useSSE, NotificationToast, notificationApi(taken, snooze), app/layout.tsx
+ * 주의: 화면이 열려 있을 때만 받는다. 닫혀 있으면 백엔드가 FCM으로 보낸다
+ */
 "use client";
 
-import React, { useState, useCallback, useRef } from 'react';
-import NotificationModal from '@/components/NotificationModal';
+import { useState, useCallback, useRef } from 'react';
 import NotificationToast from './NotificationToast';
 import { useNotificationHandlers } from '../hooks/useNotificationHandlers';
 import { useSSE } from '../hooks/useSSE';
 import { useFCM } from '../hooks/useFCM';
 import { markNotificationTaken } from '../api/notificationApi';
 
+/** 알림 토스트 관리 */
 export default function NotificationManagerEnhanced() {
     const [activeToast, setActiveToast] = useState<{
         title: string;
@@ -19,7 +25,7 @@ export default function NotificationManagerEnhanced() {
     // 중복 방지를 위한 ID 추적 (전역적 관리)
     const processedIds = useRef<Set<number>>(new Set());
 
-    const { handleConfirm, handleSnooze, snoozeBanner, dismissSnoozeBanner } = useNotificationHandlers();
+    const { handleSnooze, snoozeBanner, dismissSnoozeBanner } = useNotificationHandlers();
 
     // 알림 노출 통합 컨트롤러
     const handleNewNotification = useCallback((data: any) => {
@@ -93,6 +99,7 @@ export default function NotificationManagerEnhanced() {
     useSSE(handleNewNotification);
     useFCM(handleNewNotification);
 
+    /** 먹음을 서버에 보내고 일정을 새로 읽는다 */
     const onToastConfirm = async (notificationIds: number[], productIds: number[]) => {
         try {
             // 1. 모든 알림 레코드를 '확인됨'으로 마킹 (Notification.intaken = true)
@@ -119,6 +126,7 @@ export default function NotificationManagerEnhanced() {
         }
     };
 
+    /** 나중에 알림을 서버에 보낸다 */
     const onToastSnooze = async (notificationIds: number[]) => {
         try {
             // 모든 알림에 대해 미루기 처리

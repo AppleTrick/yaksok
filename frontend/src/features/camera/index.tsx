@@ -1,3 +1,8 @@
+/**
+ * 기능: 사진 분석 (예전 화면)
+ * 하는 일: 촬영, 확인, 결과를 잇던 예전 흐름
+ * 주의: 어디서도 쓰지 않는다. 지금 흐름은 app/camera/page가 맡는다
+ */
 "use client";
 
 import { useState } from "react";
@@ -8,17 +13,20 @@ import ResultStep from "./components/ResultStep";
 
 type CameraFlowStep = 'capture' | 'review' | 'result';
 
+/** 예전 촬영 흐름 */
 export default function CameraFeature() {
     const [step, setStep] = useState<CameraFlowStep>('capture');
     const [capturedImage, setCapturedImage] = useState<string | null>(null);
     const [analysisResult, setAnalysisResult] = useState<any>(null);
     const [isAnalyzing, setIsAnalyzing] = useState(false);
 
+    /** 찍은 사진을 받아 확인 단계로 */
     const handleCapture = (imageDataUrl: string) => {
         setCapturedImage(imageDataUrl);
         setStep('review');
     };
 
+    /** 다시 찍기 */
     const handleRetake = () => {
         setCapturedImage(null);
         setAnalysisResult(null);
@@ -26,6 +34,7 @@ export default function CameraFeature() {
         setIsAnalyzing(false);
     };
 
+    /** 분석을 요청한다 */
     const handleConfirm = async () => {
         if (!capturedImage) return;
 
@@ -63,6 +72,7 @@ export default function CameraFeature() {
         }
     };
 
+    /** 등록했다고 알리고 홈으로 */
     const handleRegister = () => {
         alert("영양제가 등록되었습니다! (홈으로 이동)");
         window.location.href = "/";

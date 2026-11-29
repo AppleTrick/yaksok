@@ -1,3 +1,8 @@
+/**
+ * 기능: 복용 알림 (예전)
+ * 하는 일: 시간·주기 입력 확인
+ * 주의: 어디서도 쓰지 않는다
+ */
 import { MedicationItem, Cycle } from '../types';
 
 export interface ValidationError {

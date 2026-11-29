@@ -1,6 +1,12 @@
+/**
+ * 기능: 내 영양제·홈
+ * 하는 일: 오늘 먹을 영양제를 시간대별 일정으로 묶어 화면끼리 나눠 준다
+ * 연결: intakeApi(/api/v1/intakes/today, check), 홈, 내 영양제, 리포트
+ * 주의: 먹음 표시는 서버에서 user_product.active를 바꾼다 (복용 중과 오늘 먹음이 한 칸)
+ */
 "use client";
 
-import React, { createContext, useContext, useState, ReactNode, useEffect, useCallback } from 'react';
+import { createContext, useContext, useState, ReactNode, useEffect, useCallback } from 'react';
 import { MedicationItem, MealCategory } from '../types';
 import { getTodayIntakes, checkIntake } from '../api/intakeApi';
 import { Alarm, fetchAlarms, formatTime, parseDays } from '@/features/alarms/api';
@@ -222,12 +228,14 @@ export const ScheduleProvider = ({ children }: { children: ReactNode }) => {
         }
     }, [refreshSchedules]);
 
+    /** 일정 하나를 켜고 끈다 (화면에서만) */
     const toggleScheduleActive = useCallback((scheduleId: string) => {
         setSchedules(prev => prev.map(s =>
             s.id === scheduleId ? { ...s, isActive: !s.isActive } : s
         ));
     }, []);
 
+    /** 영양제를 복용 중·중단으로 바꾼다 (화면에서만) */
     const toggleMedicationStatus = async (medicationName: string, newStatus: 'taking' | 'stopped') => {
         // Optimistic UI Update: Update status in all schedules containing this medication
         setSchedules(prev => prev.map(schedule => ({
@@ -267,6 +275,7 @@ export const ScheduleProvider = ({ children }: { children: ReactNode }) => {
     );
 }
 
+/** 일정 상태를 읽는 훅 */
 export function useScheduleContext() {
     const context = useContext(ScheduleContext);
     if (!context) {

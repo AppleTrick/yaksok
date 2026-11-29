@@ -1,3 +1,9 @@
+/**
+ * 기능: 내 정보
+ * 하는 일: 마이페이지. 내 정보, 화면 모드, 알림, 보안, 로그아웃으로 가는 메뉴
+ * 연결: services/useUserInfo, services/userService.logout, contexts/ThemeContext
+ * 주의: 이 기능의 대표 화면
+ */
 "use client";
 
 import { useState } from 'react';

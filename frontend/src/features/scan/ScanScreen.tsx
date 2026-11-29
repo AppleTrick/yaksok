@@ -1,3 +1,9 @@
+/**
+ * 기능: 사진 분석
+ * 하는 일: 사진을 분석 서버에 보내고, 찾은 제품마다 후보를 고르거나 찾아보게 한 뒤 리포트로 넘긴다
+ * 연결: scan/types(analyze, lookup), ScanStage, 백엔드 /api/v1/analyze, /api/v1/products/lookup
+ * 주의: 이 기능의 대표 화면. 후보가 없으면 DB, 식약처, 웹 순서로 찾아본다. 웹에서 찾은 정보는 그렇다고 표시한다
+ */
 'use client';
 
 import { useEffect, useState } from 'react';
@@ -24,6 +30,7 @@ const STEPS: { key: string; label: string; icon: React.ReactNode; phases: Phase[
     { key: 'match', label: '제품 찾기', icon: <Search size={16} />, phases: ['done'] },
 ];
 
+/** 밀리초를 "1.23초"로 */
 const sec = (ms: number) => `${(ms / 1000).toFixed(2)}초`;
 
 /** 예전 AI 결과이거나 서버가 유력하다고 본 제품은 미리 골라 둔다 */
@@ -53,6 +60,7 @@ export default function ScanScreen({ src, onRetake, onReport }: {
         return () => clearTimeout(t);
     }, [wait]);
 
+    /** 분석을 시작한다 */
     const start = async () => {
         setError('');
         setAnalyzing(true);
@@ -174,6 +182,7 @@ function Summary({ result, items }: { result: ScanResult; items: ReportItem[] })
     );
 }
 
+/** 요약 숫자 한 칸 */
 function SummaryStat({ value, label, warn }: { value: React.ReactNode; label: string; warn?: boolean }) {
     return (
         <Card className={`sc-stat ${warn ? 'warn' : ''}`} padding={3}>
@@ -238,11 +247,13 @@ function LookupPanel({ found, auto = false, onFound }: { found: Found; auto?: bo
     const [out, setOut] = useState<LookupResult | null>(null);
     const [error, setError] = useState('');
 
+    /** 검색어로 제품을 찾아본다 */
     const fetchResult = (q: string) => lookup(q.trim())
         .then((r) => setOut(r))
         .catch((e) => setError(e instanceof ScanError ? e.message : '찾지 못했어요.'))
         .finally(() => setBusy(false));
 
+    /** 두 글자 이상이면 찾아본다 */
     const run = (q: string) => {
         if (q.trim().length < 2) return;
         setBusy(true);

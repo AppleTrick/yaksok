@@ -1,6 +1,10 @@
+/**
+ * 기능: 영양제 리포트 (예전)
+ * 하는 일: 성분 목록 칸
+ * 주의: 어디서도 쓰지 않는다
+ */
 "use client";
 
-import React from 'react';
 import { ListChecks } from 'lucide-react';
 
 interface Ingredient {
@@ -13,6 +17,7 @@ interface IngredientSectionProps {
     ingredients: Ingredient[];
 }
 
+/** 성분 목록 */
 export default function IngredientSection({ ingredients }: IngredientSectionProps) {
     return (
         <section className="report-section-wrap">

@@ -1,3 +1,8 @@
+/**
+ * 기능: 복용 알림 (푸시)
+ * 하는 일: 푸시 권한을 묻는 띠
+ * 주의: 어디서도 쓰지 않는다 (지금은 alarms/PushStatus)
+ */
 'use client';
 
 import { useFCM } from '../hooks/useFCM';
@@ -26,11 +31,13 @@ export default function FCMPermissionBanner() {
         }
     }, [isSupported, permission, isDismissed]);
 
+    /** 권한을 요청한다 */
     const handleRequestPermission = async () => {
         await requestPermission();
         setShowBanner(false);
     };
 
+    /** 띠를 닫는다 */
     const handleDismiss = () => {
         setIsDismissed(true);
         setShowBanner(false);

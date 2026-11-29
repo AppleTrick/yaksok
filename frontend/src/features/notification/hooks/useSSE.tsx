@@ -1,3 +1,9 @@
+/**
+ * 기능: 복용 알림
+ * 하는 일: 서버와 SSE로 이어 두고 알림이 오면 넘긴다
+ * 연결: GET /api/v1/notification/subscribe, 백엔드 SseService
+ * 주의: 로그인 화면에서는 잇지 않는다
+ */
 'use client';
 
 import { useEffect, useCallback, useState } from 'react';
@@ -19,6 +25,7 @@ export function useSSE(onNotification?: (data: SseData) => void) {
     const [isConnected, setIsConnected] = useState(false);
     const [error, setError] = useState<string | null>(null);
 
+    /** 받은 알림을 넘긴다 */
     const processNotification = useCallback((data: SseData) => {
         console.warn('📨 [useSSE] 데이터 수신:', data);
 

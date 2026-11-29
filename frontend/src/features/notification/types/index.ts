@@ -1,3 +1,7 @@
+/**
+ * 기능: 복용 알림
+ * 하는 일: 알림 설정 모양과 기본값
+ */
 export type MealCategory = 'empty_stomach' | 'post_meal' | 'pre_sleep';
 
 export type CycleType = 'daily' | 'weekly' | 'interval';

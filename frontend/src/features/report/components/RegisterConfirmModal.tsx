@@ -1,6 +1,10 @@
+/**
+ * 기능: 영양제 리포트 (예전)
+ * 하는 일: 등록 확인 창
+ * 주의: 어디서도 쓰지 않는다
+ */
 "use client";
 
-import React from 'react';
 import { Pill, X } from 'lucide-react';
 
 interface Product {
@@ -15,6 +19,7 @@ interface RegisterConfirmModalProps {
     onClose: () => void;
 }
 
+/** 등록 확인 창 */
 export default function RegisterConfirmModal({ isOpen, products, onConfirm, onCancel, onClose }: RegisterConfirmModalProps) {
     if (!isOpen) return null;
 

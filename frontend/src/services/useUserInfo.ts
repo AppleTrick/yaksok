@@ -1,3 +1,8 @@
+/**
+ * 기능: 내 정보
+ * 하는 일: 사용자 정보를 한 번 읽어 화면끼리 나눠 쓴다
+ * 연결: services/userService.fetchUserInfo
+ */
 'use client';
 
 import { useEffect, useState } from 'react';
@@ -14,6 +19,7 @@ let cache: UserInfo | null = null;
 let inflight: Promise<UserInfo | null> | null = null;
 const listeners = new Set<(s: State) => void>();
 
+/** 기다리는 화면들에 새 상태를 알린다 */
 function emit(s: State) {
     listeners.forEach((l) => l(s));
 }
@@ -44,6 +50,7 @@ export function clearUserInfo() {
     cache = null;
 }
 
+/** 사용자 정보를 읽는 훅 */
 export function useUserInfo() {
     const [state, setState] = useState<State>({ data: cache, failed: false });
 

@@ -1,3 +1,7 @@
+/**
+ * 기능: 홈
+ * 하는 일: 지금 먹을 차례인 영양제와 오늘 먹은 개수
+ */
 "use client";
 
 import { Check, PartyPopper, Pill } from 'lucide-react';
@@ -11,7 +15,9 @@ import { Button } from '@astryxdesign/core/Button';
 import { Schedule, isItemDue } from '@/features/notification/contexts/ScheduleContext';
 
 const MEAL = { empty_stomach: '식전', post_meal: '식후', pre_sleep: '자기 전' } as const;
+/** 시각으로 아침·점심·저녁 */
 const slotName = (h: number) => (h >= 18 ? '저녁' : h >= 12 ? '점심' : '아침');
+/** "09:30"을 하루 몇 분째인지로 */
 const minutes = (hhmm: string) => { const [h, m] = hhmm.split(':').map(Number); return h * 60 + m; };
 
 /** 지금 몇 분 지났는지, 몇 분 남았는지를 사람 말로 */

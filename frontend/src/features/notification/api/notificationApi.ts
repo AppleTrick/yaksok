@@ -1,3 +1,9 @@
+/**
+ * 기능: 복용 알림
+ * 하는 일: 알림 API 모음 (만들기, 켜고 끄기, 먹음, 나중에, 방해금지, 토큰)
+ * 연결: /api/v1/notification/*
+ * 주의: alarms/api.ts와 겹친다. 쓰는 곳은 직접 등록 폼과 알림 토스트뿐이다
+ */
 import axiosInstance from '@/lib/axios';
 
 const API_BASE = '/api/v1/notification';

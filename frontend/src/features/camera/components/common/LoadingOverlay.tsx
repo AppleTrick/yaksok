@@ -1,6 +1,10 @@
+/**
+ * 기능: 사진 분석 (예전 화면)
+ * 하는 일: 분석 중 가림막
+ * 주의: 예전 ReviewStep에서만 쓴다
+ */
 "use client";
 
-import React from 'react';
 import { Loader2, Sparkles } from 'lucide-react';
 
 interface LoadingOverlayProps {
@@ -8,6 +12,7 @@ interface LoadingOverlayProps {
     message?: string;
 }
 
+/** 분석 중 가림막 */
 export default function LoadingOverlay({ visible, message = "분석 중..." }: LoadingOverlayProps) {
     if (!visible) return null;
 

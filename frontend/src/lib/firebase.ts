@@ -1,3 +1,8 @@
+/**
+ * 기능: 복용 알림 (푸시)
+ * 하는 일: Firebase 앱과 메시징을 필요할 때 만든다
+ * 주의: NEXT_PUBLIC_FIREBASE_* 값이 없으면 null을 돌려준다 (운영에서 꺼 둠)
+ */
 import { initializeApp, getApps, FirebaseApp } from 'firebase/app';
 import { getMessaging, getToken, onMessage, Messaging, isSupported } from 'firebase/messaging';
 
@@ -19,6 +24,7 @@ const firebaseConfig = {
 export const pushConfigured = Boolean(process.env.NEXT_PUBLIC_FIREBASE_VAPID_KEY);
 
 let app: FirebaseApp | undefined;
+/** Firebase 앱을 한 번만 만든다 */
 const firebaseApp = () => (app ??= getApps()[0] ?? initializeApp(firebaseConfig));
 
 /**

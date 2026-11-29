@@ -1,4 +1,9 @@
-import React, { useState } from 'react';
+/**
+ * 기능: 비밀번호 찾기
+ * 하는 일: 인증 번호 입력 폼
+ * 주의: 아무도 쓰지 않는 find-password/index에서만 쓴다
+ */
+import { useState } from 'react';
 import { VStack } from '@astryxdesign/core/VStack';
 import { TextInput } from '@astryxdesign/core/TextInput';
 import { Button } from '@astryxdesign/core/Button';
@@ -11,6 +16,7 @@ interface VerifyCodeFormProps {
     email: string;
 }
 
+/** 인증 번호 폼 */
 export default function VerifyCodeForm({ onSubmit, isLoading, email }: VerifyCodeFormProps) {
     const [code, setCode] = useState('');
     return (

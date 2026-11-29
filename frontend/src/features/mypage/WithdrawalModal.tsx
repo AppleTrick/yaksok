@@ -1,6 +1,12 @@
+/**
+ * 기능: 내 정보
+ * 하는 일: 회원 탈퇴 확인 창
+ * 연결: services/userService.withdrawUser
+ * 주의: 탈퇴 API(DELETE /api/v1/user/me)가 백엔드에 없어 늘 실패한다. 입력한 비밀번호도 서버에 보내지 않는다
+ */
 'use client';
 
-import React, { useState } from 'react';
+import { useState } from 'react';
 import { Dialog, DialogHeader } from '@astryxdesign/core/Dialog';
 import { VStack } from '@astryxdesign/core/VStack';
 import { HStack } from '@astryxdesign/core/HStack';
@@ -10,19 +16,19 @@ import { TextInput } from '@astryxdesign/core/TextInput';
 import { Button } from '@astryxdesign/core/Button';
 import { login } from '@/services/authService';
 import { withdrawUser } from '@/services/userService';
-import { useRouter } from 'next/navigation';
 
 interface Props {
     email: string;
     onClose: () => void;
 }
 
+/** 탈퇴 확인 창 */
 export default function WithdrawalModal({ email, onClose }: Props) {
-    const router = useRouter(); // Use App Router hook
     const [password, setPassword] = useState('');
     const [isConsentChecked, setIsConsentChecked] = useState(false);
     const [isLoading, setIsLoading] = useState(false);
 
+    /** 동의하면 탈퇴를 요청한다 */
     const handleWithdraw = async () => {
         if (!isConsentChecked) return;
         if (!password) {

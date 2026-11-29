@@ -1,3 +1,7 @@
+/**
+ * 기능: 비밀번호 찾기
+ * 하는 일: 로고·제목이 있는 인증 화면 틀
+ */
 import { ReactNode } from 'react';
 import { VStack } from '@astryxdesign/core/VStack';
 import { Heading } from '@astryxdesign/core/Heading';

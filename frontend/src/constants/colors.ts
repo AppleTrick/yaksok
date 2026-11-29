@@ -1,3 +1,8 @@
+/**
+ * 기능: 화면 공통
+ * 하는 일: 예전 색 상수
+ * 주의: 어디서도 쓰지 않는다. 색은 약속 테마가 정한다
+ */
 export const COLORS = {
     // Main Brand Colors
     primary: '#FF5722',      // Vivid Orange (CTA, Heading, Active)

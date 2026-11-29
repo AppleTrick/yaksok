@@ -1,6 +1,9 @@
+/**
+ * 기능: 사진 분석
+ * 하는 일: 촬영 화면 머리 (뒤로, 닫기, 단계)
+ */
 "use client";
 
-import React from 'react';
 import { ArrowLeft, X } from 'lucide-react';
 
 interface CameraHeaderProps {
@@ -11,6 +14,7 @@ interface CameraHeaderProps {
     theme?: 'light' | 'dark';
 }
 
+/** 촬영 화면 머리 */
 export default function CameraHeader({ title, onBack, onClose, stepInfo, theme = 'dark' }: CameraHeaderProps) {
     return (
         <header className={`cam-header-pwa ${theme === 'dark' ? 'theme-dark-header' : ''}`}>

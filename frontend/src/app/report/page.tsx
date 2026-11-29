@@ -1,6 +1,12 @@
+/**
+ * 기능: 영양제 리포트
+ * 하는 일: /report 화면. 고른 제품의 성분을 합쳐 권장량·상한과 견주고, 알림 시간을 정해 한꺼번에 등록한다
+ * 연결: ReportContext(고른 제품), features/scan/types.register, POST /api/v1/products/user
+ * 주의: 넘어온 제품이 없으면 촬영 화면으로 돌려보낸다
+ */
 'use client';
 
-import React, { useEffect, useRef, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { useRouter } from 'next/navigation';
 import { ArrowLeft, Clock, Pill } from 'lucide-react';
 import { VStack } from '@astryxdesign/core/VStack';
@@ -28,7 +34,9 @@ const CATEGORIES = [
     { value: 'BEFORESLEEP', label: '자기 전' },
 ];
 
+/** 글자 숫자를 숫자로 (없으면 0) */
 const num = (v?: string) => Number(v ?? 0) || 0;
+/** 양을 보기 좋게 (소수 둘째 자리까지) */
 const fmt = (v: number) => (Number.isInteger(v) ? v.toLocaleString() : v.toFixed(2).replace(/\.?0+$/, ''));
 
 /**
@@ -64,12 +72,14 @@ export default function ReportPage() {
     const registrable = items.filter((x) => x.productId !== null);
     const item = items[tab];
 
+    /** 리포트를 비우고 다른 화면으로 간다 */
     const leave = (to: string) => {
         leaving.current = true;
         clearReportData();
         router.push(to);
     };
 
+    /** 고른 제품을 모두 내 영양제로 등록한다 */
     const registerAll = async () => {
         if (warned.length) {
             setWarning(warned);
@@ -95,6 +105,7 @@ export default function ReportPage() {
         }
     };
 
+    /** 알림 시간·끼니를 바꾼다 */
     const setTime = (patch: Partial<{ time: string; category: string }>) =>
         setTimes((v) => v.map((t, i) => (i === tab ? { ...t, ...patch } : t)));
 
@@ -201,6 +212,7 @@ function IngredientRow({ g }: { g: Ingredient }) {
     const max = g.maxAmount ? num(g.maxAmount) : 0;
     // 막대 눈금: 합친 양과 상한 중 큰 쪽이 막대의 85%가 되게
     const scale = Math.max(mine + add, max) / 0.85 || 1;
+    /** 막대 길이를 % 로 (100% 넘지 않게) */
     const pct = (v: number) => `${Math.min(100, (v / scale) * 100)}%`;
     const ul = g.upperLimit ? num(g.upperLimit) : 0;
     const label = g.status === 'danger' ? '위험' : g.status === 'warning' ? '범위 넘음' : g.status === 'unknown' ? '기준 정보 없음' : '안전';

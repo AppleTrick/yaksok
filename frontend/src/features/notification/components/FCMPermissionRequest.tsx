@@ -1,3 +1,8 @@
+/**
+ * 기능: 복용 알림 (푸시)
+ * 하는 일: 푸시 권한을 묻는 창
+ * 주의: 어디서도 쓰지 않는다
+ */
 'use client';
 
 import { useState, useEffect } from 'react';
@@ -68,6 +73,7 @@ export default function FCMPermissionRequest() {
     }, [isSettingsLoading, settings.pushEnabled, isDismissed]);
 
 
+    /** 권한을 요청한다 */
     const handleAllow = async () => {
         try {
             // FCM 권한 요청
@@ -92,6 +98,7 @@ export default function FCMPermissionRequest() {
         }
     };
 
+    /** 다시 묻지 않게 기억한다 */
     const handleDismiss = () => {
         // "나중에" -> 새로고침/재방문해도 다시 뜨지 않도록 localStorage에 저장
         localStorage.setItem('fcm_permission_dismissed', 'true');
@@ -101,6 +108,7 @@ export default function FCMPermissionRequest() {
         console.log('⏭️ 알림 권한 나중에 선택');
     };
 
+    /** 거절 안내를 닫는다 */
     const handleReconsider = () => {
         // 다시 시도
         setShowDeniedMessage(false);
