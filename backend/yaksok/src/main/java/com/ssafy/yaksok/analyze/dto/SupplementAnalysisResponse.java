@@ -53,6 +53,9 @@ public class SupplementAnalysisResponse {
         private String name;
         private double score;
         private String intakeMethod; // 성분량의 기준이 되는 섭취 방법 (식약처, 예: "1일 1회, 1회 1포")
+        private String source; // null/MFDS_CSV/MFDS_API = 식약처, WEB = 인터넷 검색 정보
+        private String sourceUrl; // 인터넷 정보의 출처 페이지
+        private String manufacturer;
         private List<ProductIngredientInfo> ingredients;
     }
 

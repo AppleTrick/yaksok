@@ -24,6 +24,8 @@ public class ProductController {
     private final ProductService productService;
     private final UserProductService userProductService;
     private final UserProductNotificationService userProductNotificationService;
+    private final com.ssafy.yaksok.product.lookup.ProductLookupService productLookupService;
+    private final com.ssafy.yaksok.global.ratelimit.RateLimiter rateLimiter;
 
     /**
      * 영양제 검색
@@ -89,6 +91,19 @@ public class ProductController {
             @jakarta.validation.Valid @RequestBody com.ssafy.yaksok.product.dto.RegisterCustomProductRequest request) {
         log.info("DB에 없는 제품 등록 요청: userId={}, 성분 {}개", principal.getUserId(), request.getIngredients().size());
         return ResponseUtil.ok(userProductNotificationService.registerCustomProduct(principal.getUserId(), request));
+    }
+
+    /**
+     * DB에 없는 제품 찾기: 우리 DB → 식약처 실시간 조회 → 인터넷 검색
+     * POST /api/v1/products/lookup {"query": "제품명"}
+     */
+    @PostMapping("/lookup")
+    public ResponseEntity<ApiResponse<com.ssafy.yaksok.product.lookup.ProductLookupService.LookupResponse>> lookup(
+            @AuthenticationPrincipal UserPrincipal principal,
+            @RequestBody java.util.Map<String, String> body) {
+        // 외부 검색을 부르므로 사용자별로 묶는다: 3번 연속, 그 뒤 20초에 1번
+        rateLimiter.check("lookup", principal.getUserId(), 3, java.time.Duration.ofSeconds(20));
+        return ResponseUtil.ok(productLookupService.lookup(principal.getUserId(), body.get("query")));
     }
 
     @PostMapping("/user/self")

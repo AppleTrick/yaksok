@@ -46,6 +46,7 @@ public class ScanResultService {
                         .productId(p == null ? null : p.getId())
                         .name(c.getName()).score(c.getScore())
                         .intakeMethod(p == null ? null : p.getNtkMthd())
+                        .source(p == null ? null : p.getSource()).sourceUrl(p == null ? null : p.getSourceUrl())
                         .ingredients(p == null ? List.of() : ocrAnalysisService.ingredientsOf(userId, p))
                         .build();
             }).toList();

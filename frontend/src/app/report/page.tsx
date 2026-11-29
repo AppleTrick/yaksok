@@ -134,10 +134,14 @@ export default function ReportPage() {
                         <VStack gap={0.5}>
                             <Heading level={2}>{item.name}</Heading>
                             <Text color="secondary" size="sm">{item.productId === null ? 'DB에 없는 제품이라 등록할 수 없어요' : `성분 ${item.ingredients.length}개`}</Text>
-                            {item.intakeMethod && <Text color="secondary" size="sm">성분량은 하루 먹는 양 기준이에요 · {item.intakeMethod.replace(/\s+/g, ' ').slice(0, 60)}</Text>}
+                            {item.source !== 'WEB' && item.intakeMethod && <Text color="secondary" size="sm">성분량은 하루 먹는 양 기준이에요 · {item.intakeMethod.replace(/\s+/g, ' ').slice(0, 60)}</Text>}
                         </VStack>
                     </HStack>
 
+                    {item.source === 'WEB' && (
+                        <Banner status="warning" title="식약처 정보에 없어서 인터넷으로 검색한 정보입니다."
+                            description={`판매처 상품 정보의 1회 제공량 기준이에요. 포장의 성분표와 꼭 비교해 주세요.${item.sourceUrl ? ` 출처: ${new URL(item.sourceUrl).hostname}` : ''}`} />
+                    )}
                     <HStack hAlign="between" vAlign="center"><Heading level={3}>성분 {item.ingredients.length}개</Heading><Text size="sm" color="secondary">세로 선 = 권장 범위 끝</Text></HStack>
                     {item.ingredients.length ? (
                         <VStack gap={4} as="ul" className="rp-ings">{item.ingredients.map((g) => <IngredientRow key={g.name} g={g} />)}</VStack>
