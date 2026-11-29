@@ -2,7 +2,7 @@
 기능: 사진 분석 (AI 서버, 예전 방식)
 하는 일: 예전 AI 서버의 시작점. /ai/v1/analyze(YOLO+PaddleOCR), /ai/v1/analyze2(Google Vision+Gemini), 시험 화면 /test, /test2
 연결: api/endpoints, services/*, observability, Dockerfile
-주의: 운영은 main_onnx로 바꿨다 (2026-11-29). 되돌릴 때만 쓴다. CORS가 모든 주소를 허용한다
+주의: 운영은 main_onnx로 바꿨다 (2026-11-29). 되돌릴 때만 쓴다.
 
 Yaksok AI Server - 메인 애플리케이션
 
