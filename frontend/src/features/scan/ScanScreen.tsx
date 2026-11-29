@@ -260,7 +260,7 @@ function LookupPanel({ found, auto = false, onFound }: { found: Found; auto?: bo
         <VStack gap={2} className="sc-lookup">
             <HStack gap={2} vAlign="end">
                 <TextInput label="제품 이름으로 찾기" value={query} onChange={setQuery} placeholder="포장에 적힌 이름" width="100%" />
-                <Button icon={<Search size={18} />} label="찾기" isLoading={busy} isDisabled={query.trim().length < 2} onClick={() => run(query)} />
+                <IconButton variant="primary" size="lg" icon={<Search size={20} />} label="찾기" isLoading={busy} isDisabled={query.trim().length < 2} onClick={() => run(query)} />
             </HStack>
             {busy && <Text size="sm" color="secondary">식약처와 인터넷에서 찾고 있어요…</Text>}
             {error && <Banner status="error" title={error} />}
