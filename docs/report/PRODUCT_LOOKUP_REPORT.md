@@ -51,4 +51,4 @@
 - **인터넷 정보의 기준.** 판매처 제목의 함량은 보통 1회 제공량 기준이다. 리포트에 그렇게 적는다.
 - **영어 성분 이름.** 해외 제품의 영어 성분표를 정확히 읽으려면 [성분 이름 통일](../plan/INGREDIENT_NORMALIZATION_PLAN.md)이 먼저 필요하다.
 
-설계와 구현 상세: [인터넷 제품 검색 설계](../plan/WEB_PRODUCT_SEARCH_PLAN.md). 겪은 문제: [트러블슈팅 #23, #24](../TROUBLESHOOTING.md)
+설계와 구현 상세: [인터넷 제품 검색 설계](../plan/WEB_PRODUCT_SEARCH_PLAN.md). 겪은 문제: [트러블슈팅 #23, #24](../troubleshooting/README.md)

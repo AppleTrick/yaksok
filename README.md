@@ -57,7 +57,7 @@ SSAFY 프로젝트(2026-01~02)와 운영 대응(~06)을 거쳐 2026-11부터 다
 | 외부 유료 API·키 | 필요 | 없음 |
 | 이 서버의 한계 | — | 동시 분석 2명까지 p95 10초 안, 4명부터 일부 503 |
 
-AI 서버만 보면 옛 경로가 빠르다. 새 경로로 바꾼 이유는 외부 API 의존과 비용, 요청 중 LLM이 성분을 추측해 저장하던 문제, 몰릴 때 자원을 묶을 수 없던 문제다 ([트러블슈팅 #17](./docs/TROUBLESHOOTING.md)).
+AI 서버만 보면 옛 경로가 빠르다. 새 경로로 바꾼 이유는 외부 API 의존과 비용, 요청 중 LLM이 성분을 추측해 저장하던 문제, 몰릴 때 자원을 묶을 수 없던 문제다 ([트러블슈팅 #17](./docs/troubleshooting/017-wrong-speed-comparison.md)).
 
 정확도는 아직 자랑할 수준이 아니다. 이름이 보이는 실제 사진 18장 중 **정답 8, 판별 불가 6, 틀린 후보 4**다. 자세한 내용: [AI 분석 리포트](./docs/report/AI_ONNX_REPORT.md)
 
@@ -86,19 +86,19 @@ AI 서버만 보면 옛 경로가 빠르다. 새 경로로 바꾼 이유는 외�
 
 | 문제 | 해결 |
 |---|---|
-| PaddleOCR가 ARM 서버에서 세그폴트 | 원인 추적 후 ONNX + RapidOCR로 다시 만듦 ([#1](./docs/TROUBLESHOOTING.md), [#9](./docs/TROUBLESHOOTING.md)) |
+| PaddleOCR가 ARM 서버에서 세그폴트 | 원인 추적 후 ONNX + RapidOCR로 다시 만듦 ([#1](./docs/troubleshooting/001-arm-paddleocr-segfault.md), [#9](./docs/troubleshooting/009-yolo-paddle-dll-subprocess.md)) |
 | 알림이 두 번 울리거나 끝없이 다시 감, 밤에 만든 아침 알림이 안 옴 | 묶음 발송·실제 발송만 기록·날짜 있는 상태 ([알림 리포트](./docs/report/NOTIFICATION_REPORT.md)) |
 | 다른 사람의 과다 섭취 정보를 볼 수 있던 API | 로그인한 사람 기준으로 고정 (#12) |
 | 운영 제품 DB가 1개 | 적재 다시 만들기, 적재율 52% → 84.8% |
-| "새 경로가 빠르다"는 단위가 다른 비교 | k6로 같은 조건에서 다시 재고 고쳐 적음 ([#17](./docs/TROUBLESHOOTING.md)) |
-| 서비스 하나 바꾸다 공유 MySQL이 2~3분 내려감 | compose 버전 차이 원인 확인, `--no-deps`·`--dry-run` 규칙 ([#18](./docs/TROUBLESHOOTING.md)) |
-| 모르는 제품이 과다 섭취 계산에서 빠지거나, LLM이 추측해 저장 | 성분표 + 사람 확인 ([#19](./docs/TROUBLESHOOTING.md)) |
-| "상한"이 두 기준으로 섞여 있었다 | 주의(식약처 범위)와 위험(2025 섭취기준 상한)으로 나눔 ([#20](./docs/TROUBLESHOOTING.md)) |
-| 제품 성분 22%의 단위가 달라 잘못 더해짐 | 단위를 맞추고 못 맞추는 줄은 계산에서 뺌 ([#21](./docs/TROUBLESHOOTING.md)) |
-| 하루 3번 먹는 제품을 1번 양으로 셈 | 144개를 하루 양으로 고치고 기준을 화면에 표시 ([#22](./docs/TROUBLESHOOTING.md)) |
-| 다른 회사 제품을 같은 제품으로 고름 | 숫자·브랜드까지 맞아야 같은 제품 ([#23](./docs/TROUBLESHOOTING.md)) |
+| "새 경로가 빠르다"는 단위가 다른 비교 | k6로 같은 조건에서 다시 재고 고쳐 적음 ([#17](./docs/troubleshooting/017-wrong-speed-comparison.md)) |
+| 서비스 하나 바꾸다 공유 MySQL이 2~3분 내려감 | compose 버전 차이 원인 확인, `--no-deps`·`--dry-run` 규칙 ([#18](./docs/troubleshooting/018-compose-recreated-mysql.md)) |
+| 모르는 제품이 과다 섭취 계산에서 빠지거나, LLM이 추측해 저장 | 성분표 + 사람 확인 ([#19](./docs/troubleshooting/019-unknown-product-missing-in-overdose.md)) |
+| "상한"이 두 기준으로 섞여 있었다 | 주의(식약처 범위)와 위험(2025 섭취기준 상한)으로 나눔 ([#20](./docs/troubleshooting/020-upper-limit-mixed-standards.md)) |
+| 제품 성분 22%의 단위가 달라 잘못 더해짐 | 단위를 맞추고 못 맞추는 줄은 계산에서 뺌 ([#21](./docs/troubleshooting/021-ingredient-unit-mismatch.md)) |
+| 하루 3번 먹는 제품을 1번 양으로 셈 | 144개를 하루 양으로 고치고 기준을 화면에 표시 ([#22](./docs/troubleshooting/022-per-serving-vs-daily.md)) |
+| 다른 회사 제품을 같은 제품으로 고름 | 숫자·브랜드까지 맞아야 같은 제품 ([#23](./docs/troubleshooting/023-wrong-product-match.md)) |
 
-전체: [트러블슈팅](./docs/TROUBLESHOOTING.md) — 25건을 한 표로 먼저 보여 준다
+전체: [트러블슈팅](./docs/troubleshooting/README.md) — 25건을 한 표로 먼저 보여 준다
 
 ## 구조
 
@@ -130,7 +130,7 @@ Cloudflare → Traefik (ARM 서버, Docker Compose)
 |---|---|
 | [시스템 아키텍처](./docs/ARCHITECTURE.md) | 구성, 분석·알림·인증 흐름, 배포 |
 | [개발 여정](./docs/DEVELOPMENT_HISTORY.md) | 프로젝트 기간부터 이후 개선까지, 왜 그렇게 했는지 |
-| [트러블슈팅](./docs/TROUBLESHOOTING.md) | 문제별 증상 → 원인 → 수정 |
+| [트러블슈팅](./docs/troubleshooting/README.md) | 문제별 증상 → 원인 → 수정 |
 | [기능 지도](./docs/FEATURES.md) | 기능별 요구사항과 상태, 흐름, 코드에 박힌 값, 알려진 문제, 파일·함수별 설명 |
 | **보고서** | |
 | [AI 분석: 외부 API 없이](./docs/report/AI_ONNX_REPORT.md) | ONNX + RapidOCR로 바꾼 이유, 방식, 정확도, 한계 (2026-11) |

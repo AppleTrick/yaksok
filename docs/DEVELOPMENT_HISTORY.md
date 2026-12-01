@@ -28,7 +28,7 @@
 이 프로젝트의 진짜 엔지니어링은 여기 있다: `데이터 수집 크롤러 및 전처리 파이프라인 구축`, `YOLO-World 기반 자동 라벨러 및 시각적 검수 도구 추가`, `DataPipeLine 구조 체계화 및 Version 3 모델 통합`.
 
 **고민**: 영양제 탐지 모델을 만들려면 라벨링된 데이터가 필요한데, 수천 장을 손으로 라벨링할 수 없다.
-**선택**: YOLO-World로 자동 라벨링 → `review_labels.py` 검수 도구로 사람이 빠르게 교정하는 Human-in-the-loop. 그리고 V2에서 컵·텀블러 오탐지가 늘자 Negative Sampling으로 대응 ([TROUBLESHOOTING #2](./TROUBLESHOOTING.md#2)). 모델을 코드로 튜닝하는 대신 데이터로 문제를 푼 것.
+**선택**: YOLO-World로 자동 라벨링 → `review_labels.py` 검수 도구로 사람이 빠르게 교정하는 Human-in-the-loop. 그리고 V2에서 컵·텀블러 오탐지가 늘자 Negative Sampling으로 대응 ([트러블슈팅 #2](./troubleshooting/002-yolo-false-positive.md)). 모델을 코드로 튜닝하는 대신 데이터로 문제를 푼 것.
 
 ## 3장. OCR 삽질의 기록 (1/26 ~ 1/27)
 
@@ -64,7 +64,7 @@
 
 - 6/14 `Firebase 미설정 시 크래시 루프 방지` — FCM 설정 누락이 앱 전체를 죽이던 것을 방어
 - 6/16 `알림 무한 재발송 방지`, `CORS 운영 도메인 누락으로 POST/PUT/DELETE 차단`
-- 6/17 대규모 분석 세션: FastAPI Gemini를 공식 API로 직접 호출 전환, PNG(RGBA) 500 수정, **PaddleOCR ARM 세그폴트 발견**([TROUBLESHOOTING #1](./TROUBLESHOOTING.md#1)), 백엔드 "성분분석 안 됨"의 조용한 실패 추적 → **LLM을 Groq로 교체**([#5](./TROUBLESHOOTING.md#5))
+- 6/17 대규모 분석 세션: FastAPI Gemini를 공식 API로 직접 호출 전환, PNG(RGBA) 500 수정, **PaddleOCR ARM 세그폴트 발견**([트러블슈팅 #1](./troubleshooting/001-arm-paddleocr-segfault.md)), 백엔드 "성분분석 안 됨"의 조용한 실패 추적 → **LLM을 Groq로 교체**([#5](./troubleshooting/005-llm-silent-failure.md))
 
 **이 프로젝트를 관통하는 패턴**: ① AI를 별도 서버로 분리하고 시스템 경계(서킷 브레이커)로 감쌈, ② 모델 문제를 코드가 아니라 데이터로 해결(Negative Sampling), ③ 다채널(알림·OCR·LLM)을 상태/폴백으로 분기, ④ 배포 전에 끝까지 실행해 세그폴트 같은 회귀를 잡음.
 
@@ -72,7 +72,7 @@
 
 프로젝트를 마치고 다섯 달 뒤 다시 열었다. 출발점은 "핵심 기능을 외부 API에 맡긴 채로 끝났다"는 아쉬움이었다.
 
-1. **느렸던 이유를 다시 찾았다.** 당시 "YOLO와 PaddleOCR이 충돌해 느리다"던 것을 재현하니, 충돌을 피하려고 요청마다 프로세스를 띄운 우회가 진짜 원인이었다 ([TROUBLESHOOTING #9](./TROUBLESHOOTING.md#9)).
+1. **느렸던 이유를 다시 찾았다.** 당시 "YOLO와 PaddleOCR이 충돌해 느리다"던 것을 재현하니, 충돌을 피하려고 요청마다 프로세스를 띄운 우회가 진짜 원인이었다 ([트러블슈팅 #9](./troubleshooting/009-yolo-paddle-dll-subprocess.md)).
 2. **외부 API 없는 AI.** YOLO를 ONNX로, OCR을 RapidOCR로 바꾸고 제품명 맞추기를 직접 만들었다. p50 10.5초 → 1.6초. 흉내 실험의 92%를 믿지 않고 실제 사진으로 재니 18장 중 8장이었고, 틀리게 확정하지 않는 쪽으로 기준을 바꿨다 ([AI 분석 리포트](./report/AI_ONNX_REPORT.md)).
 3. **한계를 정했다.** 부하 시험으로 동시 12건을 한계로 잡고, 넘으면 503으로 거절해 메모리가 묶이게 했다. 사용자별 토큰 버킷을 앞에 뒀다 ([부하 시험 리포트](./report/LOAD_TEST_REPORT.md)).
 4. **알림이 안 오던 이유 12가지.** 날짜 없는 시각이 가장 컸다 ([알림 리포트](./report/NOTIFICATION_REPORT.md)).
