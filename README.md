@@ -98,7 +98,7 @@ AI 서버만 보면 옛 경로가 빠르다. 새 경로로 바꾼 이유는 외�
 | 하루 3번 먹는 제품을 1번 양으로 셈 | 144개를 하루 양으로 고치고 기준을 화면에 표시 ([#22](./docs/troubleshooting/022-per-serving-vs-daily.md)) |
 | 다른 회사 제품을 같은 제품으로 고름 | 숫자·브랜드까지 맞아야 같은 제품 ([#23](./docs/troubleshooting/023-wrong-product-match.md)) |
 
-전체: [트러블슈팅](./docs/troubleshooting/README.md) — 25건을 한 표로 먼저 보여 준다
+전체: [트러블슈팅](./docs/troubleshooting/README.md) — 문제마다 파일 하나, 목록 표로 먼저 보여 준다
 
 ## 구조
 
