@@ -17,7 +17,7 @@
 
 서버에서 먼저 고치고 나중에 적지 않는다. 적지 않으면 다음 사람이 덮어쓴다.
 
-**서버에서 compose를 직접 돌릴 때는 `--no-deps`를 붙이고, 먼저 `--dry-run`으로 무엇이 다시 만들어지는지 본다.** 서버 셸의 compose(v5.1.3)와 Jenkins 쪽 compose(v5.8.0)가 달라, 2026-11-29 약속 서비스만 바꾸려다 같이 쓰는 `mysql-db`가 다시 만들어지며 2~3분 내려갔다 ([트러블슈팅 #18](../docs/TROUBLESHOOTING.md)).
+**서버에서 compose를 직접 돌릴 때는 `--no-deps`를 붙이고, 먼저 `--dry-run`으로 무엇이 다시 만들어지는지 본다.** 서버 셸의 compose(v5.1.3)와 Jenkins 쪽 compose(v5.8.0)가 달라, 2026-11-29 약속 서비스만 바꾸려다 같이 쓰는 `mysql-db`가 다시 만들어지며 2~3분 내려갔다 ([트러블슈팅 #18](../docs/troubleshooting/018-compose-recreated-mysql.md)).
 
 ```bash
 cd /home/ubuntu/project
