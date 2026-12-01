@@ -78,12 +78,4 @@ OCR 관련 자세한 내용은 [OCR 리포트](../report/OCR_PIPELINE_TECHNICAL_
 
 ## 남은 문제
 
-| 문제 | 상태 |
-|---|---|
-| 옛 AI 서버 코드 (`app/main.py`, `Dockerfile`: analyze, analyze2) | 2026-11-29부터 운영은 새 경로. 되돌릴 때를 위해 남겨 둠. 안정되면 지운다 |
-| 제품을 이름으로만 구분 | 2026-11-29 제품 39,794개 적재. 품목제조번호로 구분하는 일은 [DB 재구축 계획](../plan/DB_REBUILD_PLAN.md) 3단계 |
-| 백엔드 테스트 48개 중 17개 실패 | 모두 테스트용 스프링 환경 기동 실패. 배포는 `-x test`로 건너뜀 |
-| SSE 연결, 요청 제한이 서버 메모리에 있음 | 서버를 늘리면 Redis |
-| 성분 이름 체계가 둘 (별칭 표 기준 이름 77개 중 54개가 DB에 없음, DB 성분 365개 중 105개가 묶음 행) | [성분 이름 통일 설계](../plan/INGREDIENT_NORMALIZATION_PLAN.md) |
-| README 화면 그림의 탭바가 가운데에 | 앱 문제가 아니라 화면 비교 도구의 fullPage 캡처 탓. 실제 뷰포트로 다시 찍음 (`frontend/tools/visual/readme.cjs`) — 해결 |
-| 쓰지 않는 코드 (`ProductMatchingService`, Redis 의존성, 주석 처리된 데이터 로더), 쓰지 않는 의존성 `recharts` | 정리 필요 |
+아직 고치지 않은 일은 [TODO](../TODO.md)에서 관리한다.
