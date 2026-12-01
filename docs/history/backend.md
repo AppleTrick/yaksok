@@ -49,7 +49,7 @@
 
 ## 2026-11-29 · 단위가 다른 성분은 계산에서 뺌 (PR #22, 운영 DB)
 
-- 무엇을: 성분마다 정한 단위로 바꿀 수 있는 줄은 운영 DB에서 바꾸고, 못 바꾸는 8,813줄은 과다 섭취 계산에서 뺀다.
+- 무엇을: 성분마다 정한 단위로 바꿀 수 있는 줄은 운영 DB에서 바꾸고 못 바꾸는 8,813줄은 과다 섭취 계산에서 뺀다.
 - 왜: 제품 성분 124,089줄 중 27,427줄(22%)의 단위가 달라 잘못 더해졌다.
 - 어디서: 운영 DB에서 직접 (백업 표 `product_ingredient_unit_bak_20261129`), `OverdoseRepository`
 - 확인: `./gradlew test` (전부터 같은 17개 실패), 배포 뒤 API
@@ -59,7 +59,7 @@
 ## 2026-11-29 · 2025 상한섭취량으로 "위험" 단계 (PR #21, 운영 DB)
 
 - 무엇을: 식약처 범위를 넘으면 주의, 2025 상한섭취량을 넘으면 위험이다. 코드에 박힌 기준표 `NutrientReferenceData`를 지웠다.
-- 왜: 2020년판 표에 출처 없는 값이 절반 넘게 섞여 있었고, 성분 사전의 상한 칸에는 두 기준이 섞여 있었다.
+- 왜: 2020년판 표에 출처 없는 값이 절반 넘게 섞여 있었고 성분 사전의 상한 칸에는 두 기준이 섞여 있었다.
 - 어디서: 새 표 `intake_upper_limit` (성인 17개 영양소를 운영 DB에 직접 넣음), `UpperLimitService`, 성분 사전 27개 값을 I2710으로 맞춤
 - 확인: 새 시험 `UpperLimitServiceTest` 3개 통과
 - 관련: [트러블슈팅 020](../troubleshooting/020-upper-limit-mixed-standards.md)
@@ -77,7 +77,7 @@
 ## 2026-11-29 · 질환 55개와 시험 계정 시연 데이터 (운영 DB)
 
 - 무엇을: 질환 목록 55개와, 시험 계정의 영양제·알림·방해금지·복용 기록을 넣었다.
-- 왜: 질환을 고를 수 없었고, 시연할 데이터가 없었다.
+- 왜: 질환을 고를 수 없었고 시연할 데이터가 없었다.
 - 어디서: 운영 DB에서 직접 (git에 넣지 않음)
 - 확인: 같은 SQL을 먼저 넣고 되돌려 본 뒤 적용
 - 관련: 없음
@@ -95,7 +95,7 @@
 ## 2026-11-29 · 빈 Firebase 설정에도 백엔드가 뜸 (PR #12)
 
 - 무엇을: `FIREBASE_CREDENTIALS_PATH`가 비어 있으면 Firebase만 끄고 나머지는 뜬다.
-- 왜: Firebase와 카카오를 운영에서 꺼 두기로 했는데, 빈 값이면 시작이 멈췄다.
+- 왜: Firebase와 카카오를 운영에서 꺼 두기로 했는데 빈 값이면 시작이 멈췄다.
 - 어디서: `FirebaseConfig`
 - 확인: 배포 뒤 변수를 비우고 백엔드 시작 확인
 - 관련: [보안 같은 날 항목](./security.md)
@@ -112,8 +112,8 @@
 
 ## 2026-11-26 · 외부 API 없는 AI 서버, 알림 고침 (PR #1)
 
-- 무엇을: YOLO(ONNX), RapidOCR, 제품 이름 맞추기로 도는 새 AI 서버를 만들었다. 다음 날 알림이 막히던 것을 고치고, 요일과 다시 알리기(10분 간격 3번)를 넣었다.
-- 왜: 예전 AI 서버는 Google Vision과 LLM에 기댔고, 요청마다 프로세스를 띄워 느렸다. 알림은 날짜 없이 시각만 저장해 밤에 만든 아침 알림이 오지 않았다.
+- 무엇을: YOLO(ONNX), RapidOCR, 제품 이름 맞추기로 도는 새 AI 서버를 만들었다. 다음 날 알림이 막히던 것을 고치고 요일과 다시 알리기(10분 간격 3번)를 넣었다.
+- 왜: 예전 AI 서버는 Google Vision과 LLM에 기댔고 요청마다 프로세스를 띄워 느렸다. 알림은 날짜 없이 시각만 저장해 밤에 만든 아침 알림이 오지 않았다.
 - 어디서: `fastapi/app/main_onnx.py`, `fastapi/app/scan/*`, `notification/*`, `notification`에 칸 4개
 - 확인: AI 서버 시험 9개, 백엔드 시험
 - 관련: [트러블슈팅 009](../troubleshooting/009-yolo-paddle-dll-subprocess.md), [010](../troubleshooting/010-night-alarm-missing.md), [AI 분석 리포트](../report/AI_ONNX_REPORT.md)
@@ -131,7 +131,7 @@
 ## 2026-06-17 · Gemini 직접 호출, PNG 오류, LLM을 Groq로
 
 - 무엇을: AI 서버의 Gemini 호출을 교육용 프록시에서 공식 API로 바꿨다. PNG(투명 배경)를 올리면 500이 나던 것을 고쳤다. 백엔드 LLM을 OpenAI에서 Groq로 바꿨다.
-- 왜: 교육용 프록시 키가 맞지 않았고, 백엔드는 키가 비어 성분 분석이 조용히 실패하고 있었다.
+- 왜: 교육용 프록시 키가 맞지 않았고 백엔드는 키가 비어 성분 분석이 조용히 실패하고 있었다.
 - 어디서: `fastapi/app/services/llm_service.py`, `vision_service.py`, `GroqLLMServiceImpl.java`
 - 확인: 운영 컨테이너 안에서 `/ai/v1/analyze2` 200, Groq 모델 200
 - 관련: [트러블슈팅 005](../troubleshooting/005-llm-silent-failure.md), [006](../troubleshooting/006-png-rgba-500.md), [008](../troubleshooting/008-gms-proxy-to-official-api.md), [그 시점 기록](./archive/20260617.md)
