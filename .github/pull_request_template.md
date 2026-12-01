@@ -21,6 +21,7 @@
 - [ ] AI 서버: `pytest tests`
 - [ ] 화면을 바꿨다면 앱을 실행해 직접 눌러 봤다
 - [ ] 기능 지도(`docs/FEATURES.md`)를 맞췄다: 새 기능은 요구사항·상태 표에 넣고, `node tools/features/build.mjs --check` 통과
+- [ ] 변경 이력(`docs/history/`)에 항목을 더했다. 고친 문제는 트러블슈팅에, 끝낸 일은 TODO에 체크했다
 - [ ] 토큰·비밀번호·개인정보·남의 사진을 넣지 않았다
 
 ## 배포 전 확인 (머지하면 Jenkins가 바로 배포한다)
