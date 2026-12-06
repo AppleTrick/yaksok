@@ -19,7 +19,7 @@
 | 성분표로 직접 등록 | 그래도 없으면 성분표 사진을 읽어 사람이 확인한 값만 내 제품으로 저장한다 | 운영 | `frontend/src/features/label/LabelRegisterScreen.tsx`, `backend/.../analyze/label/LabelService.java` |
 | 과다 섭취 판단 | 지금 먹는 영양제와 새 제품의 성분을 하루 양으로 맞춰 더한다. 주의(식약처 기능성 범위)와 위험(2025 섭취기준 상한)을 알린다 | 운영 | `backend/.../analyze/service/OverdoseCheckService.java` |
 | 영양제 리포트 | 고른 제품의 성분과 판단 결과를 보여 준다. 알림 시간을 정해 한 번에 등록한다 | 운영 | `frontend/src/app/report/page.tsx` |
-| 내 영양제 | 등록한 영양제 목록, 직접 등록, 삭제 | 운영 | `frontend/src/app/my-supplements/page.tsx`, `backend/.../product/controller/ProductController.java` |
+| 내 영양제 | 등록한 영양제 목록, 직접 등록, 삭제. 아이콘은 색 하나에 모양 9가지 중 사용자가 고르고, 고르지 않으면 이름으로 짐작한다 | 운영 | `frontend/src/app/my-supplements/page.tsx`, `frontend/src/features/my-supplements/icons.tsx`, `backend/.../product/controller/ProductController.java` |
 | 홈 | 지금 먹을 영양제와 오늘 일정, 먹음 표시 | 운영 | `frontend/src/app/page.tsx` |
 | 복용 알림 | 정한 시각에 알린다. 화면이 열려 있으면 SSE, 아니면 FCM 푸시. 방해금지 시간, 미루기 | 운영 (SSE), 꺼 둠 (FCM) | `frontend/src/features/alarms/AlarmsScreen.tsx`, `backend/.../notification/service/NotificationService.java` |
 | 복용 기록 | 오늘 무엇을 먹었는지 표시한다 | 운영 (뜻이 섞임, 아래 문제 2) | `backend/.../intake/service/IntakeService.java` |
@@ -142,7 +142,7 @@ YOLO 병 찾기 모델을 만든 기록이다. 서비스 코드에서는 부르�
 
 <!-- 파일별 목록: 자동 생성 시작 (node tools/features/build.mjs) -->
 
-코드 주석에서 만든 목록이다. 파일 309개 중 머리 설명이 있는 파일 291개, 한 줄 설명 480개.
+코드 주석에서 만든 목록이다. 파일 312개 중 머리 설명이 있는 파일 294개, 한 줄 설명 488개.
 
 경로 줄임: `back/` = backend/yaksok/src/main/java/com/ssafy/yaksok/, `back-test/` = 같은 곳의 test, `front/` = frontend/src/, `ai/` = fastapi/
 
@@ -153,7 +153,7 @@ YOLO 병 찾기 모델을 만든 기록이다. 서비스 코드에서는 부르�
 | [성분표로 직접 등록](#성분표로-직접-등록-13) | 13 |
 | [과다 섭취 판단](#과다-섭취-판단-14) | 14 |
 | [영양제 리포트](#영양제-리포트-8) | 8 |
-| [내 영양제](#내-영양제-25) | 25 |
+| [내 영양제](#내-영양제-28) | 28 |
 | [홈](#홈-4) | 4 |
 | [복용 알림](#복용-알림-58) | 58 |
 | [복용 기록](#복용-기록-5) | 5 |
@@ -1098,7 +1098,7 @@ DB에 없는 영양제를 성분표 사진으로 읽어 성분과 양을 고친 
 | `clearReportData` | 고른 제품을 비운다 |
 | `useReportContext` | 고른 제품을 읽는 훅 |
 
-### 내 영양제 (25)
+### 내 영양제 (28)
 
 #### `back/facade/userProductNotification/UserProductNotificationService.java` · 내 영양제, 복용 알림
 
@@ -1123,6 +1123,7 @@ DB에 없는 영양제를 성분표 사진으로 읽어 성분과 양을 고친 
 | 이름 | 하는 일 |
 |---|---|
 | `registerUserProductSelf()` | 이름과 시간만으로 영양제를 등록하고 알림을 만든다 (성분 없음) (`POST /api/v1/products/user/self`) |
+| `changeIcon()` | 내 영양제 아이콘 모양 바꾸기 {"icon": "EYE"} (`PATCH /api/v1/products/user/{userProductId}/icon`) |
 
 #### `back/product/dto/ProductDetailResponse.java`
 
@@ -1178,17 +1179,29 @@ DB 제품을 내 영양제로 등록하는 요청 (제품 번호, 이름, 하루
 |---|---|
 | `ProductIngredient()` | 제품 성분 한 줄을 만든다 |
 
+#### `back/product/entity/SupplementIcon.java`
+
+내 영양제 아이콘으로 고를 수 있는 모양 9가지. 색은 하나로 두고 모양으로 구분한다.
+
+- 연결: UserProduct.icon, PATCH /api/v1/products/user/{id}/icon, 화면 features/my-supplements/icons.ts
+- 주의: 화면의 아이콘 목록(icons.ts)과 이름을 맞춘다. 고르지 않았으면 비워 두고 화면이 이름으로 짐작한다
+
+| 이름 | 하는 일 |
+|---|---|
+| `from()` | 글자를 아이콘으로 바꾼다. 없는 이름이면 null |
+
 #### `back/product/entity/UserProduct.java`
 
 내 영양제 표(user_product). DB 제품을 가리키거나(product_id), 직접 등록이면 비어 있다.
 
-- 연결: Notification, UserProductIngredient, IntakeRecord(표만 있음)
+- 연결: Notification, UserProductIngredient, IntakeRecord(표만 있음), SupplementIcon
 - 주의: active를 '복용 중'과 '오늘 먹음' 두 뜻으로 쓴다 (FEATURES.md 문제 목록)
 
 | 이름 | 하는 일 |
 |---|---|
 | `create()` | DB 제품으로 내 영양제를 만든다 |
 | `create()` | 이름만으로 내 영양제를 만든다 |
+| `changeIcon()` | 아이콘 모양을 바꾼다 |
 
 #### `back/product/repository/ProductIngredientRepository.java`
 
@@ -1224,8 +1237,13 @@ DB 제품을 내 영양제로 등록하는 요청 (제품 번호, 이름, 하루
 
 | 이름 | 하는 일 |
 |---|---|
+| `changeIcon()` | 내 영양제의 아이콘 모양을 바꾼다. 본인 것만, 정해진 9가지만 |
 | `findByUserIdAndNickname()` | 이름으로 내 영양제 찾기 (없으면 오류) |
 | `registerUserProductSelf()` | 이름만으로 등록 (같은 이름이 있으면 오류) |
+
+#### `back-test/product/service/UserProductIconTest.java` · 내 영양제 — 시험
+
+아이콘 바꾸기. 본인 것만, 정해진 모양만 받는지 본다.
 
 #### `front/app/my-supplements/page.tsx`
 
@@ -1261,6 +1279,10 @@ DB 제품을 내 영양제로 등록하는 요청 (제품 번호, 이름, 하루
 - 연결: /api/v1/products/user/*, /api/v1/intakes/*
 - 주의: 이 중 쓰는 곳이 있는 것은 등록(self)과 삭제뿐이다
 
+| 이름 | 하는 일 |
+|---|---|
+| `changeSupplementIcon` | 내 영양제 아이콘 모양 바꾸기 (PATCH /api/v1/products/user/{id}/icon) |
+
 #### `front/features/my-supplements/components/ManualRegistrationForm.tsx`
 
 이름과 알림 시간으로 영양제를 직접 등록하거나 고친다
@@ -1274,11 +1296,14 @@ DB 제품을 내 영양제로 등록하는 요청 (제품 번호, 이름, 하루
 
 #### `front/features/my-supplements/components/SupplementDetailModal.tsx`
 
-영양제 하나의 요일과 복용 상태를 보고 고친다
+영양제 하나의 복용 시간, 복용 상태, 아이콘 모양을 보고 고친다
+
+- 연결: ScheduleContext, supplementApi.changeSupplementIcon, icons.tsx
 
 | 이름 | 하는 일 |
 |---|---|
 | `handleSave` | 고른 요일을 주기로 저장한다 |
+| `pickIcon` | 아이콘 모양을 바로 서버에 저장한다 (수정하기를 누르지 않아도 된다) |
 
 #### `front/features/my-supplements/components/SupplementList.tsx`
 
@@ -1286,12 +1311,24 @@ DB 제품을 내 영양제로 등록하는 요청 (제품 번호, 이름, 하루
 
 | 이름 | 하는 일 |
 |---|---|
-| `toneOf` | 이름으로 아이콘 색을 고른다 (같은 이름은 같은 색) |
 | `slot` | 시각으로 아침·점심·저녁 아이콘 |
 | `SupplementList` | 영양제 목록 |
 | `filteredItems` | 고른 탭의 영양제만 |
 | `displayedItems` | 보여 줄 만큼만 자른다 |
 | `changeTab` | 탭을 바꾸고 더 보기를 처음으로 |
+
+#### `front/features/my-supplements/icons.tsx`
+
+영양제 아이콘 모양 9가지와, 고르지 않았을 때 이름으로 모양을 짐작하는 규칙. 색은 하나로 둔다.
+
+- 연결: 백엔드 SupplementIcon(이름을 맞춘다), SupplementList, SupplementDetailModal, NowCard, 리포트
+- 주의: 모양을 더하면 백엔드 SupplementIcon에도 같은 이름을 더한다
+
+| 이름 | 하는 일 |
+|---|---|
+| `guessIcon` | 이름으로 모양을 짐작한다. 맞는 말이 없으면 캡슐 |
+| `iconKeyOf` | 고른 모양이 있으면 그것, 없으면 이름으로 짐작한 모양 |
+| `SupplementIcon` | 영양제 아이콘 하나 (색은 부모가 정한다) |
 
 #### `front/features/notification/contexts/ScheduleContext.tsx` · 내 영양제·홈
 

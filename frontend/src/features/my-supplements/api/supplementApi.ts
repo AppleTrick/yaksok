@@ -207,3 +207,7 @@ export const deleteUserProduct = async (userProductId: number): Promise<void> =>
     await axiosInstance.delete<ApiResponse<null>>(`/api/v1/products/user/${userProductId}`);
 };
 
+/** 내 영양제 아이콘 모양 바꾸기 (PATCH /api/v1/products/user/{id}/icon) */
+export const changeSupplementIcon = async (userProductId: number, icon: string): Promise<void> => {
+    await axiosInstance.patch<ApiResponse<null>>(`/api/v1/products/user/${userProductId}/icon`, { icon });
+};

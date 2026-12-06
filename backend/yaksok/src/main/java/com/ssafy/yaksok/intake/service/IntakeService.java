@@ -79,7 +79,8 @@ public class IntakeService {
                 up.getDoseAmount(),
                 up.getDoseUnit(),
                 up.isActive(),
-                isTaken);
+                isTaken,
+                up.getIcon() == null ? null : up.getIcon().name());
 
     }
 

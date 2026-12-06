@@ -1,9 +1,13 @@
 /**
  * 기능: 내 영양제
- * 하는 일: 영양제 하나의 요일과 복용 상태를 보고 고친다
+ * 하는 일: 영양제 하나의 복용 시간, 복용 상태, 아이콘 모양을 보고 고친다
+ * 연결: ScheduleContext, supplementApi.changeSupplementIcon, icons.tsx
  */
 import React, { useState, useEffect } from 'react';
-import { Pill, Coffee, Moon, Sun, Trash2 } from 'lucide-react';
+import { Coffee, Moon, Sun, Trash2 } from 'lucide-react';
+import { ToggleButton, ToggleButtonGroup } from '@astryxdesign/core/ToggleButton';
+import { SUPPLEMENT_ICONS, SupplementIcon, iconKeyOf } from '../icons';
+import { changeSupplementIcon } from '../api/supplementApi';
 import { Dialog, DialogHeader } from '@astryxdesign/core/Dialog';
 import { VStack } from '@astryxdesign/core/VStack';
 import { HStack } from '@astryxdesign/core/HStack';
@@ -14,6 +18,7 @@ import { SegmentedControl, SegmentedControlItem } from '@astryxdesign/core/Segme
 import { Button } from '@astryxdesign/core/Button';
 import { Divider } from '@astryxdesign/core/Divider';
 import { AlertDialog } from '@astryxdesign/core/AlertDialog';
+import { Banner } from '@astryxdesign/core/Banner';
 import { MedicationItem, Cycle, MealCategory } from '@/features/notification/types';
 import { useScheduleContext } from '@/features/notification/contexts/ScheduleContext';
 
@@ -36,7 +41,9 @@ const SupplementDetailModal: React.FC<SupplementDetailModalProps> = ({
     onToggleStatus,
     onSave
 }) => {
-    const { schedules, updateSchedule, addMedication } = useScheduleContext();
+    const { schedules, updateSchedule, addMedication, refreshSchedules } = useScheduleContext();
+    const [icon, setIcon] = useState<string>(iconKeyOf(item?.icon, item?.name));
+    const [iconError, setIconError] = useState('');
 
     const [mealCategory, setMealCategory] = useState<MealCategory>('post_meal');
     const [time, setTime] = useState('09:00');
@@ -62,6 +69,8 @@ const SupplementDetailModal: React.FC<SupplementDetailModalProps> = ({
             setCautions(item.cautions || '');
             setIsEditing(false);
             setShowDeleteConfirm(false);
+            setIcon(iconKeyOf(item.icon, item.name));
+            setIconError('');
         }
     }, [isOpen, item, schedules]);
 
@@ -90,6 +99,21 @@ const SupplementDetailModal: React.FC<SupplementDetailModalProps> = ({
     };
 
 
+    /** 아이콘 모양을 바로 서버에 저장한다 (수정하기를 누르지 않아도 된다) */
+    const pickIcon = async (next: string | null) => {
+        if (!next || next === icon) return;
+        const prev = icon;
+        setIcon(next);
+        setIconError('');
+        try {
+            await changeSupplementIcon(Number(item.id), next);
+            refreshSchedules();
+        } catch {
+            setIcon(prev);
+            setIconError('아이콘을 바꾸지 못했어요. 잠시 뒤 다시 해 주세요.');
+        }
+    };
+
     const mealOptions: { id: MealCategory; label: string; icon: typeof Sun }[] = [
         { id: 'empty_stomach', label: '식전', icon: Coffee },
         { id: 'post_meal', label: '식후', icon: Sun },
@@ -103,10 +127,15 @@ const SupplementDetailModal: React.FC<SupplementDetailModalProps> = ({
             <Dialog isOpen={isOpen} onOpenChange={(open) => !open && onClose()} width="min(440px, 100%)" purpose={isEditing ? 'form' : 'info'}>
                 <DialogHeader
                     title={isEditing ? '영양제 수정' : (name || '이름 없음')}
-                    startContent={<Pill size={22} color="var(--color-icon-accent)" aria-hidden="true" />}
+                    startContent={<span className="ms-art ms-art-sm" aria-hidden="true"><SupplementIcon icon={icon} name={item.name} size={20} /></span>}
                     onOpenChange={(open) => !open && onClose()}
                 />
                 <VStack gap={4} padding={4}>
+                    <Text type="label" weight="semibold">아이콘</Text>
+                    <ToggleButtonGroup label="아이콘 모양" type="single" value={icon} onChange={(v) => pickIcon(v as string | null)}>
+                        {SUPPLEMENT_ICONS.map(({ key, label, Icon }) => <ToggleButton key={key} value={key} label={label} icon={<Icon size={18} />} isIconOnly />)}
+                    </ToggleButtonGroup>
+                    {iconError && <Banner status="error" title={iconError} />}
                     {isEditing && <TextInput label="이름" value={name} onChange={setName} placeholder="영양제 이름을 입력하세요" size="lg" />}
                     <Text type="label" weight="semibold">섭취 일정</Text>
                     <SegmentedControl label="먹는 때" layout="fill" isDisabled={!isEditing} value={mealCategory} onChange={(v) => setMealCategory(v as MealCategory)}>

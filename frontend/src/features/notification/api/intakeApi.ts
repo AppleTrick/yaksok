@@ -18,6 +18,7 @@ export interface TodayIntake {
     ingredients?: string | null; // Add if backend supports
     cautions?: string | null;    // Add if backend supports
     taken: boolean;
+    icon?: string | null;        // 사용자가 고른 아이콘 모양 (없으면 이름으로 짐작)
 }
 
 // Common API Response Wrapper (assuming standard wrapper is used, check backend spec)

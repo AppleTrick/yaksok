@@ -125,6 +125,16 @@ public class ProductController {
         return ResponseUtil.ok();
     }
 
+    /** 내 영양제 아이콘 모양 바꾸기 {"icon": "EYE"} */
+    @PatchMapping("/user/{userProductId}/icon")
+    public ResponseEntity<ApiResponse<Void>> changeIcon(
+            @AuthenticationPrincipal UserPrincipal principal,
+            @PathVariable Long userProductId,
+            @RequestBody java.util.Map<String, String> body) {
+        userProductService.changeIcon(principal.getUserId(), userProductId, body.get("icon"));
+        return ResponseUtil.ok();
+    }
+
     /**
      * 영양제 삭제
      * DELETE /api/v1/products/user/{userProductId}

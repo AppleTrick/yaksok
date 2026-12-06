@@ -12,7 +12,7 @@ import java.time.LocalDateTime;
 /**
  * 기능: 내 영양제
  * 하는 일: 내 영양제 표(user_product). DB 제품을 가리키거나(product_id), 직접 등록이면 비어 있다.
- * 연결: Notification, UserProductIngredient, IntakeRecord(표만 있음)
+ * 연결: Notification, UserProductIngredient, IntakeRecord(표만 있음), SupplementIcon
  * 주의: active를 '복용 중'과 '오늘 먹음' 두 뜻으로 쓴다 (FEATURES.md 문제 목록)
  */
 @Entity
@@ -48,6 +48,11 @@ public class UserProduct {
     @Column(updatable = false)
     private LocalDateTime createdAt;
 
+    /** 사용자가 고른 아이콘 모양. 고르지 않았으면 null (화면이 이름으로 짐작) */
+    @Enumerated(EnumType.STRING)
+    @Column(length = 20)
+    private SupplementIcon icon;
+
     /** DB 제품으로 내 영양제를 만든다 */
     public static UserProduct create(
             User user,
@@ -80,6 +85,11 @@ public class UserProduct {
         up.active = true;
         up.createdAt = LocalDateTime.now();
         return up;
+    }
+
+    /** 아이콘 모양을 바꾼다 */
+    public void changeIcon(SupplementIcon icon) {
+        this.icon = icon;
     }
 
     /**

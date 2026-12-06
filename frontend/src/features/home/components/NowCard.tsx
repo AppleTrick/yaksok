@@ -4,7 +4,8 @@
  */
 "use client";
 
-import { Check, PartyPopper, Pill } from 'lucide-react';
+import { Check, PartyPopper } from 'lucide-react';
+import { SupplementIcon } from '@/features/my-supplements/icons';
 import { Card } from '@astryxdesign/core/Card';
 import { VStack } from '@astryxdesign/core/VStack';
 import { HStack } from '@astryxdesign/core/HStack';
@@ -83,7 +84,7 @@ export default function NowCard({ today, schedules, total, taken, onToggleItem }
                 <VStack gap={1.5}>
                     {next.items.map((item) => (
                         <HStack key={item.id} className={`hm-dose ${item.isTaken ? 'taken' : ''}`} gap={3} vAlign="center">
-                            <span className="hm-thumb" aria-hidden="true">{item.isTaken ? <Check size={18} /> : <Pill size={18} />}</span>
+                            <span className="hm-thumb" aria-hidden="true">{item.isTaken ? <Check size={18} /> : <SupplementIcon icon={item.icon} name={item.name} size={18} />}</span>
                             <VStack gap={0}>
                                 <Text weight="semibold" maxLines={1} hasStrikethrough={item.isTaken}>{item.name}</Text>
                                 {item.detail && <Text size="sm" color="secondary">{item.detail}</Text>}

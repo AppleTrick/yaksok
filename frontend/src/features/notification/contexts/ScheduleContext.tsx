@@ -117,7 +117,8 @@ export const ScheduleProvider = ({ children }: { children: ReactNode }) => {
                 cycle: { type: 'daily' },
                 efficacy: '',
                 category: '영양제',
-                status: 'taking'
+                status: 'taking',
+                icon: ti.icon || undefined,
             }));
 
             // 같은 시각의 약끼리 묶는다. 알림이 없는 약은 "시간 없음"으로 맨 뒤에 둔다.
