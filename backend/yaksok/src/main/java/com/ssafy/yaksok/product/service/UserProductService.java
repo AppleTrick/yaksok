@@ -20,6 +20,7 @@ import com.ssafy.yaksok.product.dto.ProductIngredientResponse;
 import com.ssafy.yaksok.product.dto.RegisterUserProductRequest;
 import com.ssafy.yaksok.product.dto.UserProductResponse;
 import com.ssafy.yaksok.product.entity.Product;
+import com.ssafy.yaksok.product.entity.SupplementIcon;
 import com.ssafy.yaksok.product.entity.UserProduct;
 import com.ssafy.yaksok.product.repository.UserProductRepository;
 import com.ssafy.yaksok.user.entity.User;
@@ -151,6 +152,21 @@ public class UserProductService {
 
         log.info("영양제 등록 완료: userProductId={}", saved.getId());
         return saved;
+    }
+
+    /** 내 영양제의 아이콘 모양을 바꾼다. 본인 것만, 정해진 9가지만 */
+    @Transactional
+    public void changeIcon(Long userId, Long userProductId, String icon) {
+        SupplementIcon value = SupplementIcon.from(icon);
+        if (value == null) {
+            throw new BusinessException(ErrorCode.INVALID_REQUEST);
+        }
+        UserProduct userProduct = userProductRepository.findById(userProductId)
+                .orElseThrow(() -> new BusinessException(ErrorCode.USER_PRODUCT_NOT_FOUND));
+        if (!userProduct.getUser().getId().equals(userId)) {
+            throw new BusinessException(ErrorCode.USER_PRODUCT_UNAUTHORIZED);
+        }
+        userProduct.changeIcon(value);
     }
 
     /**

@@ -29,6 +29,7 @@ export interface MedicationItem {
     ingredients?: string; // e.g., "비타민C 1000mg, 아연 10mg"
     dosage?: number; // e.g., 1 (pill count)
     status?: 'taking' | 'stopped'; // Default to 'taking' if undefined
+    icon?: string; // 사용자가 고른 아이콘 모양 (features/my-supplements/icons.tsx)
 }
 
 export interface MedicationSchedule {

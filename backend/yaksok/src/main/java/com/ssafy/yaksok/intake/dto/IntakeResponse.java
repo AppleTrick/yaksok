@@ -28,4 +28,5 @@ public class IntakeResponse {
 
     private boolean active;
     private boolean taken;      // 섭취 완료 여부
+    private String icon;        // 고른 아이콘 모양 (없으면 null, 화면이 이름으로 짐작)
 }
