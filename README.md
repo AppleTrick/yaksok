@@ -76,7 +76,7 @@
 
 ### 1. 외부 API 없이 사진 분석하기
 
-프로젝트 때 AI 서버는 사진 한 장에 10초가 넘게 걸렸다. 운영에서는 Google Vision과 Gemini를 불러 돌리고 있었다. 느린 이유를 다시 재현해 보니 두 라이브러리의 충돌을 피하려고 요청마다 새 프로세스를 띄우던 우회 코드가 원인이었다 ([009](./docs/troubleshooting/009-yolo-paddle-dll-subprocess.md)). YOLO와 OCR을 ONNX 실행기 하나로 다시 만들자 같은 PC에서 10.5초가 1.6초로 줄었고 이미지는 12GB에서 1.2GB가 됐다.
+프로젝트 때 AI 서버는 병 찾기(YOLO, PyTorch)와 글자 읽기(PaddleOCR)를 한 프로세스에서 돌렸고 사진 한 장에 10초가 넘게 걸렸다. 그래서 운영에서는 이 방식 대신 Google Vision과 Gemini를 부르고 있었다. 느린 이유를 다시 재현해 보니 PyTorch와 Paddle이 같은 이름의 DLL(`libiomp5md.dll`)을 서로 다른 버전으로 들고 있었고, 이 충돌을 피하려고 요청마다 새 프로세스를 띄우던 우회 코드가 원인이었다 ([009](./docs/troubleshooting/009-yolo-paddle-dll-subprocess.md)). YOLO와 OCR을 ONNX 실행기 하나로 다시 만들자 같은 PC에서 10.5초가 1.6초로 줄었고 이미지는 12GB에서 1.2GB가 됐다.
 
 운영 서버(ARM 2코어)에서는 k6로 옛 방식과 같은 조건으로 쟀다. AI 서버만 보면 일을 Google에 넘기는 옛 방식이 더 빨랐다 ([017](./docs/troubleshooting/017-wrong-speed-comparison.md)). 그래도 새 방식으로 바꿨다. 유료 API와 키가 필요 없다. 요청 중에 LLM이 성분을 지어내 저장하던 일도 사라졌다. 사람이 몰리면 받는 양을 정해 두고 넘치는 요청은 503으로 돌려보낸다. 지금 앱에서 사진 한 장은 5.4초가 걸리고 동시에 두 명까지 10초 안에 끝난다.
 
