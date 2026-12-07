@@ -2,6 +2,15 @@
 
 백엔드(`backend/yaksok`), AI 서버(`fastapi`), DB 구조와 데이터를 다룬다. 양식과 쓰는 법은 [README](./README.md)에 있다. 최신 항목이 위다.
 
+## 2026-12-07 · 내 영양제 아이콘 저장 (PR #38)
+
+- 무엇을: `user_product`에 `icon` 칸을 더하고, 아이콘을 바꾸는 `PATCH /api/v1/products/user/{id}/icon`을 만들었다. 오늘 먹을 목록(`GET /api/v1/intakes/today`)에 `icon`이 함께 나간다.
+- 왜: 사용자가 고른 아이콘 모양을 다른 기기와 다음 접속에서도 그대로 보여 주려고.
+- 어디서: `SupplementIcon`(새 enum), `UserProduct`, `UserProductService.changeIcon`, `ProductController`, `IntakeResponse`, `IntakeService`
+- 확인: 새 시험 `UserProductIconTest` 3개 통과(본인 것만, 정해진 모양만). 전체 68개 중 17개 실패는 전부터 같은 17개
+- 관련: [프론트 같은 날 항목](./frontend.md). 칸은 비어도 되고 JPA가 배포 때 만든다
+- 남은 것: 없음
+
 ## 2026-11-30 · Groq API 키 글자를 로그에 남기지 않음 (PR #32)
 
 - 무엇을: 시작 로그에 키 대신 "API Key 로드됨 (길이 N자)"만 남긴다.

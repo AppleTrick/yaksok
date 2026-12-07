@@ -8,7 +8,8 @@
 
 import { useEffect, useRef, useState } from 'react';
 import { useRouter } from 'next/navigation';
-import { ArrowLeft, Clock, Pill } from 'lucide-react';
+import { ArrowLeft, Clock } from 'lucide-react';
+import { SupplementIcon } from '@/features/my-supplements/icons';
 import { VStack } from '@astryxdesign/core/VStack';
 import { HStack } from '@astryxdesign/core/HStack';
 import { Heading } from '@astryxdesign/core/Heading';
@@ -141,7 +142,7 @@ export default function ReportPage() {
             <Card>
                 <VStack gap={4}>
                     <HStack gap={3} vAlign="center">
-                        <span className="rp-icon" aria-hidden="true"><Pill size={22} /></span>
+                        <span className="rp-icon" aria-hidden="true"><SupplementIcon name={item.name} size={22} /></span>
                         <VStack gap={0.5}>
                             <Heading level={2}>{item.name}</Heading>
                             <Text color="secondary" size="sm">{item.productId === null ? 'DB에 없는 제품이라 등록할 수 없어요' : `성분 ${item.ingredients.length}개`}</Text>

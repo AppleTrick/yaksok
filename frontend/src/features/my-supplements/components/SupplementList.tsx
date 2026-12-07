@@ -4,6 +4,7 @@
  */
 import { useState, useMemo, useRef, useEffect } from 'react';
 import { CloudSun, Moon, Pill, Plus, Sun } from 'lucide-react';
+import { SupplementIcon } from '../icons';
 import { VStack } from '@astryxdesign/core/VStack';
 import { HStack } from '@astryxdesign/core/HStack';
 import { ClickableCard } from '@astryxdesign/core/ClickableCard';
@@ -24,9 +25,6 @@ interface SupplementListProps {
 }
 
 // 카드 그림 색: 이름으로 고정해 매번 같은 색이 나오게
-const TONES = ['orange', 'blue', 'yellow', 'green', 'purple', 'pink'];
-/** 이름으로 아이콘 색을 고른다 (같은 이름은 같은 색) */
-const toneOf = (name: string) => TONES[[...name].reduce((n, c) => n + c.charCodeAt(0), 0) % TONES.length];
 /** 시각으로 아침·점심·저녁 아이콘 */
 const slot = (t: string) => { const h = Number(t.slice(0, 2)); return h >= 18 ? { Icon: Moon, label: '저녁' } : h >= 12 ? { Icon: CloudSun, label: '점심' } : { Icon: Sun, label: '아침' }; };
 
@@ -76,7 +74,7 @@ export default function SupplementList({ items, onItemClick, onAddClick, activeT
                         return (
                             <ClickableCard key={item.id} className="ms-card" label={`${item.nickname || item.name} 자세히`} onClick={() => onItemClick(item)} padding={4} elevation="low">
                                 <VStack gap={3} hAlign="start">
-                                    <span className={`ms-art ${toneOf(item.name)}`} aria-hidden="true"><Pill size={24} /></span>
+                                    <span className="ms-art" aria-hidden="true"><SupplementIcon icon={item.icon} name={item.name} /></span>
                                     <Text weight="bold" maxLines={2}>{item.nickname || item.name}</Text>
                                     {s && <HStack gap={1} vAlign="center" className="ms-when"><s.Icon size={14} aria-hidden="true" /><Text size="sm" color="secondary" weight="semibold">{s.label} {t}</Text></HStack>}
                                 </VStack>
